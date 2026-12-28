@@ -133,7 +133,7 @@ def strip_wrapper(s):
 
 def artifact(friends=False, standalone=False):
     s = APP.read_text(encoding="utf-8")
-    if not friends and IMG.exists():
+    if IMG.exists():
         imgs = json.loads(IMG.read_text(encoding="utf-8"))
         a, b = s.index("/* HERO-IMG:BEGIN */"), s.index("/* HERO-IMG:END */")
         s = s[:a] + "/* HERO-IMG:BEGIN */\nconst HERO_IMG = " + json.dumps(imgs, separators=(",", ":")) + ";\n" + s[b:]
@@ -144,7 +144,7 @@ def artifact(friends=False, standalone=False):
             s = s[:a] + "/* HERO-ART:BEGIN */\nconst HERO_ART = " + json.dumps(arts, separators=(",", ":")) + ";\n" + s[b:]
             print(f"{len(arts)} grosse Heldenbilder eingesetzt")
     else:
-        print("Ohne Heldenbilder" + ("" if friends else " (erst `icons` ausführen)"))
+        print("Ohne Heldenbilder (erst `icons` ausführen)")
     if not friends and PRIVATE.exists():
         for key, value in json.loads(PRIVATE.read_text(encoding="utf-8")).items():
             old = f'const {key} = ""; /* PRIVATE:{key} */'
