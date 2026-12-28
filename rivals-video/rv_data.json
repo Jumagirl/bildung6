@@ -1,5 +1,5 @@
 {
- "made": "2026-11-13",
+ "made": "2026-12-28",
  "groups": [
   "Position",
   "Fluchtweg/Cooldown",
@@ -219,6 +219,10 @@
   },
   {
    "name": "Doctor Strange",
+   "role": "Vanguard"
+  },
+  {
+   "name": "Dracula",
    "role": "Vanguard"
   },
   {
