@@ -993,6 +993,15 @@ details.cp[open] summary::after { transform: rotate(180deg); }
 .nmrec { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; padding: 8px 10px; border: 1px dashed var(--accent); border-radius: 10px; }
 .nmrec svg.i { flex: none; color: var(--accent-strong); }
 .nmlbl { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 2px 0 2px; }
+.impbadge { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 999px; font-size: .72rem; font-weight: 700; background: var(--surface-3); color: var(--text-2); white-space: nowrap; }
+.impbadge.top { background: var(--good); color: #fff; }
+.impbadge.low { background: var(--bad); color: #fff; }
+.impbar { height: 8px; border-radius: 6px; background: var(--surface-3); overflow: hidden; margin: 6px 0 2px; max-width: 320px; }
+.impbar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+.nmcue { margin: 6px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: .88rem; line-height: 1.45; }
+.nmcue .cuewd { font-weight: 700; color: var(--accent-strong); }
+.nmcue .chips { margin-top: 6px; }
+.nmcue input { margin-top: 6px; }
 .nmfocus { font-size: 1.12rem; font-weight: 700; line-height: 1.4; margin: 0 0 6px; text-wrap: pretty; }
 .nmpre { margin: 0 0 8px; padding: 6px 10px; border-radius: 10px; background: var(--surface-2); }
 .nmcont { margin: 0 0 6px; }
@@ -2237,6 +2246,11 @@ td.num, th.num { font-variant-numeric: tabular-nums; }
     <div class="card-head"><h2 data-icon="clock">Pro 10 Minuten</h2></div>
     <p class="lead">Wie im Spiel: Schaden, Heilung und Geblockt hochgerechnet auf 10 Minuten. So zählen kurze Quick Matches und lange Matches gleich fair. Ult-Wirkung ist der Anteil deiner Ults mit Wirkung (teilweise zählt halb).</p>
     <div class="table-wrap" id="aPer10"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2 data-icon="target">Dein Einfluss</h2><span class="muted small">Schätzung aus der Match-Tabelle</span></div>
+    <p class="lead">Lag eine Niederlage an dir, oder warst du trotzdem bei den Besten? Die App vergleicht deine Werte mit denen derselben Rolle im ganzen Match.</p>
+    <div id="aImpact"></div>
   </div>
   <div class="card">
     <div class="card-head"><h2 data-icon="sync">Abgleich mit Rivals Data</h2><span class="muted small" id="metaInfo"></span></div>
@@ -6021,6 +6035,86 @@ function dayNetHtml(n) {
     ${tied.length ? `<p style="margin:8px 0 0">Dazu läuft es als Grundregel mit, bis es von selbst läuft. Wähl unten bei «Wie sitzt es?» ehrlich «muss ich noch denken»: Dann kommt es unter den Grundregeln zuerst dran (höchstens vier laufen gleichzeitig), und nach jedem Match fragt dich die App danach.</p>` : ""}
     <p class="dnsrc">Warum: Wer im selben Durchgang weiterübt, bis es perfekt sitzt, weiss eine Woche später mehr, nach einigen Wochen ist der Vorsprung aber weitgehend weg (Rohrer et al., 2005). Mit Abstand wiederholen behält besser (Cepeda et al., 2006). Beide Studien sind aus dem Lernen von Fakten und Wörtern, nicht aus Videospielen.</p></div>`;
 }
+// ---------- Einfluss pro Match (Schätzung der App) ----------
+// Wunsch der Nutzerin (28.12.2026): Wie bei Rivals Vision («Impact») sehen, wie viel Einfluss sie in einem Match hatte, ob eine Niederlage an ihr lag
+// oder ob sie trotzdem zu den Besten gehörte. Rivals Vision liest Impact aus Replays und ist für die App nicht erreichbar (Cloudflare-Sperre, keine
+// Schnittstelle). Die App hat nur die Match-Tabelle aus dem Abgleich: pro Spieler Kills, Tode, Assists, Schaden und Heilung (Final Hits, Geblockt und
+// Genauigkeit fehlen bei den Mitspielern). Verfahren: Für jede Kennzahl der Anteil der Vergleichsspieler, die schlechter waren (Gleichstand halb, Tode
+// umgekehrt). Verglichen wird mit derselben Rolle im ganzen Match (beide Teams), ab drei Spielern dieser Rolle, sonst mit allen. Die Anteile werden nach
+// Rolle gewichtet (IMP_W, eine Festlegung der App, keine Quelle) zu 0 bis 100. Bots zählen nicht. MVP und SVP vergibt das Spiel selbst.
+const IMP_W = { Strategist: { heal: 0.4, d: 0.25, a: 0.15, dmg: 0.1, k: 0.1 }, Duelist: { dmg: 0.35, k: 0.3, d: 0.2, a: 0.15 }, Vanguard: { dmg: 0.3, d: 0.3, a: 0.2, k: 0.2 } };
+const impHas = (r, f) => r && r[f] !== null && r[f] !== undefined && isFinite(+r[f]);
+function impPct(pool, r, f, low) {
+  if (!impHas(r, f)) return null;
+  const v = +r[f], vals = pool.filter(x => x !== r && impHas(x, f)).map(x => +x[f]);
+  if (!vals.length) return null;
+  return vals.reduce((s, x) => s + ((low ? x > v : x < v) ? 1 : x === v ? 0.5 : 0), 0) / vals.length;
+}
+function impScore(r, all) {
+  const role = heroRole(r.h), w = IMP_W[role];
+  if (!w) return null;
+  const same = all.filter(x => heroRole(x.h) === role), pool = same.length >= 3 ? same : all;
+  let sw = 0, sum = 0;
+  Object.entries(w).forEach(([f, wt]) => { const p = impPct(pool, r, f, f === "d"); if (p !== null) { sum += p * wt; sw += wt; } });
+  return sw >= 0.5 ? Math.round(100 * sum / sw) : null;
+}
+let impCache = new WeakMap();
+function matchImpact(m) {
+  if (!hasSheet(m)) return null;
+  if (impCache.has(m)) return impCache.get(m);
+  const team = [sheetMe(m)].concat(m.team || []).filter(r => !r.bot), foes = (m.foes || []).filter(r => !r.bot), all = team.concat(foes);
+  let out = null;
+  if (all.length >= 6 && team.length >= 3) {
+    const sc = new Map(all.map(r => [r, impScore(r, all)])), mine = sc.get(team[0]);
+    if (mine !== null) {
+      const ts = team.map(r => sc.get(r)).filter(x => x !== null), as = all.map(r => sc.get(r)).filter(x => x !== null);
+      out = { score: mine, rankT: 1 + ts.filter(x => x > mine).length, nT: ts.length, rankA: 1 + as.filter(x => x > mine).length, nA: as.length,
+        full: (m.team || []).length === 5 && (m.foes || []).length === 6, mvp: !!m.mvp, svp: !!m.svp, win: m.result === "W", role: heroRole(m.hero) };
+    }
+  }
+  impCache.set(m, out);
+  return out;
+}
+const impTop = x => x.rankT <= Math.max(1, Math.round(x.nT / 3));
+const impLow = x => x.nT >= 3 && x.rankT === x.nT;
+function impVerdict(x) {
+  if (!x) return "";
+  const pl = `Platz ${x.rankT} von ${x.nT} in deinem Team`;
+  if (x.svp) return `Das Spiel hat dich zum SVP gewählt, also zur besten Leistung im Verliererteam. An dir lag die Niederlage nicht.`;
+  if (x.mvp) return `Das Spiel hat dich zum MVP gewählt, also zur besten Leistung im Siegerteam.`;
+  if (!x.win) return impTop(x) ? `Niederlage, aber nach den Zahlen warst du bei den Stärksten deines Teams (${pl}). An dir lag es eher nicht.`
+    : impLow(x) ? `Nach den Zahlen hattest du in deinem Team den kleinsten Einfluss (${pl}). Hier lohnt sich ein Blick ins Review.`
+    : `Mittelfeld in deinem Team (${pl}). An einer einzelnen Person lässt sich diese Niederlage nicht festmachen.`;
+  return impTop(x) ? `Sieg, und du hattest einen grossen Anteil daran (${pl}).` : impLow(x) ? `Sieg, nach den Zahlen aber mit dem kleinsten Einfluss in deinem Team (${pl}).` : `Sieg, ${pl}.`;
+}
+const IMP_HOW = "Schätzung der App aus der Match-Tabelle: Kills, Tode, Assists, Schaden und Heilung im Vergleich mit derselben Rolle im ganzen Match. Position, Ults, Ansagen, geblockter Schaden und Final Hits der anderen fehlen. Rivals Vision rechnet aus Replays und kann anders liegen.";
+function impBadge(m) {
+  const x = matchImpact(m);
+  if (!x) return "";
+  return `<br><span class="impbadge ${x.svp || x.mvp || impTop(x) ? "top" : impLow(x) ? "low" : ""}" title="${esc(impVerdict(x))}">${x.mvp ? "MVP · " : x.svp ? "SVP · " : ""}Einfluss ${x.rankT}/${x.nT}</span>`;
+}
+function impFactsHtml(m) {
+  const x = matchImpact(m);
+  if (!x) return hasSheet(m) ? `<p class="small muted" style="margin:0">Einfluss: In der Tabelle fehlen zu viele Spieler oder Werte für eine Schätzung.</p>` : "";
+  return `<div><b>Einfluss ${x.score} von 100</b> <span class="small muted">· Platz ${x.rankT} von ${x.nT} im Team · Platz ${x.rankA} von ${x.nA} im Match</span>
+    <div class="impbar" aria-hidden="true"><i style="width:${x.score}%"></i></div>
+    <p class="small" style="margin:2px 0 0">${esc(impVerdict(x))}</p>
+    <p class="small muted" style="margin:2px 0 0">${esc(IMP_HOW)}${x.full ? "" : " In diesem Match fehlen Spieler in der Tabelle, die Plätze sind ungenauer."}</p></div>`;
+}
+function impCardHtml(ms) {
+  const L = ms.map(m => [m, matchImpact(m)]).filter(([, x]) => x);
+  if (!L.length) return `<p class="muted small" style="margin:0">Noch keine Matches mit Match-Tabelle. Sie kommt mit dem Abgleich (Rivals Data oder Rivals Tracker).</p>`;
+  const loss = L.filter(([, x]) => !x.win), avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const lossTop = loss.filter(([, x]) => x.svp || impTop(x)).length, lossLow = loss.filter(([, x]) => !x.svp && impLow(x)).length;
+  const mvp = L.filter(([, x]) => x.mvp).length, svp = L.filter(([, x]) => x.svp).length;
+  const byHero = Object.entries(group(L.map(([m]) => m), m => m.hero)).filter(([, l]) => l.length >= 3)
+    .map(([h, l]) => { const xs = l.map(matchImpact); return [h, l.length, avg(xs.map(x => x.score)), avg(xs.map(x => x.rankT))]; }).sort((a, b) => b[2] - a[2]);
+  const n = L.length;
+  return `<p style="margin:0 0 6px">In ${plural(n, "Match", "Matches")} mit Tabelle: <b>Ø Einfluss ${Math.round(avg(L.map(([, x]) => x.score)))} von 100</b>, im Schnitt Platz ${numDe(avg(L.map(([, x]) => x.rankT)).toFixed(1))} in deinem Team. ${mvp || svp ? `Vom Spiel ausgezeichnet: ${mvp}× MVP, ${svp}× SVP.` : ""}</p>
+    ${loss.length ? `<p style="margin:0 0 6px">In ${plural(loss.length, "Niederlage", "Niederlagen")} warst du ${lossTop}× bei den Stärksten deines Teams (oberes Drittel oder SVP) und ${lossLow}× mit dem kleinsten Einfluss.${loss.length >= 5 ? lossTop > lossLow ? " Niederlagen liegen nach den Zahlen meist nicht an dir." : lossLow > lossTop ? " In Niederlagen lohnt sich der Blick auf dein eigenes Spiel." : "" : ""}</p>` : ""}
+    ${byHero.length ? `<div class="table-wrap">${table(["Held", "#Matches", "#Ø Einfluss", "#Ø Platz im Team"], byHero.map(([h, c, sc, rk]) => [heroChip(h), c, Math.round(sc), numDe(rk.toFixed(1))]))}</div>` : ""}
+    <p class="muted small" style="margin:6px 0 0">${esc(IMP_HOW)} Unter 10 Matches ist der Schnitt wenig aussagekräftig.</p>`;
+}
 function renderToday() {
   const el = $("#todayBody");
   const ms = state.matches, tdy = today(), tm = ms.filter(m => m.date === tdy), started = planStarted(), cur = planDay();
@@ -6801,7 +6895,7 @@ function sheetHtml(m) {
   ["fh", "dmg", "heal", "blk"].forEach(f => { best[f] = Math.max(0, ...all.map(r => +r[f] || 0)); });
   return `<div class="mshead"><div><h2 id="msTitle">${icon("analysis")}Match-Analyse</h2><p class="small muted" style="margin:2px 0 0">${esc(fmtDate(m.date))}${m.ts ? " · " + new Date(m.ts).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" }) : ""} · ${esc(m.map || m.type || "")} · ${esc(m.mode || "")}${m.dur > 0 ? ` · ${numDe(m.dur)} Min` : ""}</p></div>
       <span>${resultPill(m.result)}</span><button type="button" class="btn ghost small icon" data-msclose aria-label="Schliessen">${icon("x")}</button></div>
-    <div class="msfacts">${notes(sheetFacts(m))}</div>
+    <div class="msfacts">${impFactsHtml(m)}${notes(sheetFacts(m))}</div>
     ${sheetTable(team, "Euer Team", best)}${sheetTable(foes, "Gegner", best)}
     <p class="small muted" style="margin:10px 0 0">Quelle: Rivals Data (öffentliche Match-Daten). Fett: der höchste Wert im ganzen Match. Mitspieler ohne Namen sind nicht in deiner Teammate-Liste. Wer wann und wo gestorben ist, steht nur im Replay im Spiel.</p>`;
 }
@@ -8243,7 +8337,7 @@ function renderLog() {
     ${rows.map(m => `<tr>
       <td class="small">${fmtDate(m.date)}${planStarted() ? `<br><span class="muted" data-dayfor="${m.date}">${planDayOf(m.date) ? "Tag " + planDayOf(m.date) : "freies Spiel"}</span>` : ""}${m.source === "rivalsdata" ? `<br><span class="badge" title="Von Rivals Data importiert">RD</span>` : ""}</td>
       <td>${heroChip(m.hero)}${mixTag(m)}${(() => { const t = matesIn(m); return t.length ? `<div class="logmates">mit ${esc(t.map(x => x.name).join(", "))}</div>` : ""; })()}</td>
-      <td><button class="pill-btn" type="button" data-flip="${m.id}" title="Ergebnis ändern (Sieg ↔ Niederlage)" aria-label="Ergebnis ändern, aktuell ${m.result === "W" ? "Sieg" : "Niederlage"}">${resultPill(m.result)}</button></td>
+      <td><button class="pill-btn" type="button" data-flip="${m.id}" title="Ergebnis ändern (Sieg ↔ Niederlage)" aria-label="Ergebnis ändern, aktuell ${m.result === "W" ? "Sieg" : "Niederlage"}">${resultPill(m.result)}</button>${impBadge(m)}</td>
       <td class="num">${m.k}/${m.d}/${m.a}${matchExtra(m)}</td>
       <td class="small">${esc(m.map || m.type)}<br><span class="muted">${esc(m.mode)}</span></td>
       <td><span class="row" style="gap:3px;flex-wrap:nowrap">${m.enemies.map(e => `<span${e === m.nemesis ? ' style="outline:2px solid var(--bad);border-radius:50%"' : ""}>${av(e, "sm")}</span>`).join("") || '<span class="muted small">–</span>'}</span></td>
@@ -8687,6 +8781,7 @@ function renderAnalysis() {
   $("#aPer10").innerHTML = table(["Held", "#Mit Dauer", "#Ø Min", "#Schaden", "#Heilung", "#Geblockt", "#Ult-Wirkung"], per10Rows,
     "Noch nichts erfasst. Trag beim Loggen die Dauer und die Ults ein, dann erscheinen hier deine Werte pro 10 Minuten.");
 
+  $("#aImpact").innerHTML = impCardHtml(ms);
   const metaNotes = renderMetaCard(ms);
 
   const es = enemyStats(ms).sort((a, b) => b[1].n - a[1].n || a[1].wr - b[1].wr);
@@ -12803,6 +12898,47 @@ function focusNow(force) {
 const focusBlockLabel = key => key === "b4" ? "Block 4+" : "Block " + key[1];
 const focusRange = s => s.b === null ? `ab Match ${s.a}` : s.a === s.b ? `Match ${s.a}` : `Match ${s.a} bis ${s.b}`;
 // Heute: «Dein nächstes Match». Eine Sache gross, darunter was danach kommt; alles andere läuft eingeklappt nebenbei.
+// ---------- Daran denken: ein Auslöser, den du sowieso bemerkst ----------
+// Anlass (28.12.2026): Die Nutzerin vergisst im Match, an Aufgaben wie «Mach vor jedem Fight einen Fluchtweg-Check» zu denken. Das ist eine Aufgabe für das
+// prospektive Gedächtnis (im richtigen Moment an einen Vorsatz denken). Wenn-dann-Vorsätze helfen dabei mittelstark, mit Vorstellen des Moments stärker
+// (Chen et al. 2015, Meta-Analyse). Leichter fällt es, wenn der Auslöser etwas ist, das man bei der Aufgabe ohnehin bemerkt (fokaler Hinweisreiz,
+// Multiprozess-Modell von McDaniel & Einstein); «vor jedem Fight» verlangt dagegen dauerndes Aufpassen. Darum wählst du hier einen Moment, den du im
+// Match sowieso bemerkst, und die App zeigt die Aufgabe als «Wenn … dann …». Gespeichert pro Aufgabe in state.cues[seg.key]. Die Merkhilfe klappt von
+// selbst auf, wenn die letzte Antwort zu dieser Aufgabe «Nein» oder «Teilweise» war oder «Nicht daran gedacht» als Grund dastand.
+const CUE_OPTS = ["Wenn ich aus dem Spawn laufe", "Wenn ich den ersten Gegner sehe", "Wenn mein Tank stehen bleibt", "Wenn ich Schaden bekomme", "Wenn ich nach einem Tod zurücklaufe"];
+const cueStore = () => state.cues || (state.cues = {});
+function cueMissed(key) {   // letzte Antwort zu dieser Aufgabe heute: nicht oder nur teilweise, oder «nicht daran gedacht»
+  const k = "step:" + key, hits = [];
+  state.matches.forEach(m => { const q = m.qn || {}; if (m.date === today() && q.step && q.step.k === key) hits.push({ t: matchTime(m), v: q.step.v, why: (q.fxWhy || {})[k] || "" }); });
+  state.qnotes.forEach(q => { if (q.date === today() && q.fx && q.fx[k]) hits.push({ t: q.ts || 0, v: q.fx[k], why: (q.fxWhy || {})[k] || "" }); });
+  const last = hits.sort((a, b) => a.t - b.t).pop();
+  return !!last && (last.v === "nein" || last.v === "teils" || /nicht daran gedacht/i.test(last.why));
+}
+function nmCueHtml(seg) {
+  const key = seg.key, cue = cueStore()[key] || "", open = !cue && (cueMissed(key) || cueUi.open === key);
+  const task = String(seg.t || "").replace(/^(Vor jedem (grossen )?Fight|Wenn ein Fight beginnt)[,:]?\s*(dann\s*)?/i, "").replace(/\s+vor jedem (grossen )?Fight/gi, "").replace(/^./, c => c.toUpperCase());
+  if (cue) return `<div class="nmcue"><span class="cuewd">${esc(cue)}</span>, dann: ${esc(task)} <button class="linkbtn small" type="button" data-cue="edit" data-k="${esc(key)}">ändern</button></div>`;
+  if (!open) return `<p class="small muted" style="margin:0 0 4px">Vergisst du im Match daran zu denken? <button class="linkbtn small" type="button" data-cue="open" data-k="${esc(key)}">Auslöser wählen</button></p>`;
+  return `<div class="nmcue"><b>Wann genau denkst du daran?</b> Wähl einen Moment, den du im Match sowieso bemerkst. Dann musst du nicht dauernd an die Aufgabe denken.
+    ${cueMissed(key) ? `<br><span class="small muted">Letztes Mal hat es nicht geklappt. Ein klarer Auslöser hilft beim Daran-Denken.</span>` : ""}
+    <div class="chips">${CUE_OPTS.map(c => `<button type="button" class="chip" data-cue="set" data-k="${esc(key)}" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    <input type="text" data-cuein="${esc(key)}" maxlength="80" placeholder="Oder eigener Moment, zum Beispiel: Wenn ich die Ult-Ansage höre" aria-label="Eigener Auslöser">
+    <p class="small muted" style="margin:6px 0 0">Vor dem Match: Stell dir den Moment 10 Sekunden lang vor, als würdest du ihn spielen. Am Fernseher oder Bildschirm hilft ein Zettel mit einem Stichwort.</p></div>`;
+}
+const cueUi = { open: "" };
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-cue]"); if (!b) return;
+  const k = b.dataset.k, act = b.dataset.cue;
+  if (act === "open") cueUi.open = k;
+  else if (act === "edit") { delete cueStore()[k]; cueUi.open = k; }
+  else if (act === "set") { cueStore()[k] = b.dataset.v; cueUi.open = ""; }
+  save(); render();
+});
+document.addEventListener("change", e => {
+  const t = e.target; if (!t.matches || !t.matches("[data-cuein]")) return;
+  const v = t.value.trim(); if (!v) return;
+  cueStore()[t.dataset.cuein] = /^wenn\b/i.test(v) ? v : "Wenn " + v; cueUi.open = ""; save(); render();
+});
 function nmCardHtml() {
   const f = focusNow();
   if (!f || f.done) {
@@ -12824,6 +12960,7 @@ function nmCardHtml() {
     ${blk.pre && f.first ? `<p class="small nmpre"><b>Vorher:</b> ${linkify(esc(blk.pre), new Set())}</p>` : ""}
     <div class="nmlbl">${seg.rep ? "Wiederholung · achte nur auf eins" : "Achte nur auf eins"}</div>
     <p class="nmfocus">${linkify(esc(seg.t), new Set())}</p>
+    ${seg.bingo || seg.mini ? "" : nmCueHtml(seg)}
     ${ladNowHtml(f)}
     ${seg.rep ? `<p class="small" style="margin:0 0 4px">${esc(seg.rep)}${seg.plan ? ` <span class="muted">(Plan: ${esc(seg.plan)})</span>` : ""}</p>` : ""}
     ${seg.ex ? `<p class="small nmex"><b>Zum Beispiel:</b> ${esc(seg.ex)}</p>` : ""}
@@ -14281,7 +14418,7 @@ function rvMatchHtml(x, open, L) {
   let sn = 0; const num = () => ++sn;
   return `<div class="rvm open" data-m="${m.id}">${head}<div class="rvb">
     ${why ? `<ul class="wl small" style="margin:0">${why}</ul>` : ""}
-    ${hasSheet(m) ? `<div><button type="button" class="btn ghost small" data-msheet="${m.id}">${icon("analysis")}Match-Tabelle: alle 12 Spieler</button></div>` : ""}
+    ${hasSheet(m) ? `<div>${matchImpact(m) ? `<p class="small" style="margin:0 0 6px"><b>Einfluss ${matchImpact(m).score} von 100:</b> ${esc(impVerdict(matchImpact(m)))}</p>` : ""}<button type="button" class="btn ghost small" data-msheet="${m.id}">${icon("analysis")}Match-Tabelle: alle 12 Spieler</button></div>` : ""}
     ${mixText(m) ? `<p class="small muted" style="margin:0">${esc(mixText(m))} Ordne trotzdem alle Tode zu. Für Vergleiche pro Held zählt nur der Anteil von ${esc(m.hero)}.</p>` : ""}
     ${preset ? `<div class="note info" style="margin:0"><span class="ni" aria-hidden="true">i</span><div>Zu diesem Match stehen schon Angaben da. Prüf sie im Replay und schliess das Match dann ab.</div></div>` : ""}
     ${rvNoteHtml(m)}${vidRvHtml(m)}${rvCounterHint(m)}${rvRulesHtml(m)}
