@@ -2010,6 +2010,14 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 :root[data-look="klar"] .ring circle:nth-child(2), :root[data-look="klar"] .lesson-stats .ring circle:nth-child(2) { stroke: #f3cf6a; filter: drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 70%, transparent)); }
 :root[data-look="klar"] .ring { --ring-glow: #f3cf6a; --ring-glow-o: .9; }
 :root[data-look="klar"] .lesson-stats > div { overflow: visible; }
+
+/* ---------- App anpassen ---------- */
+.fhidebar { display: flex; justify-content: flex-end; margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.fhide { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; color: var(--muted) !important; text-decoration: none !important; }
+.fhide:hover { color: var(--text) !important; } .fhide svg.i { width: 13px; height: 13px; }
+.cgrp { margin: 10px 0 0; } .cgrp .chips { margin-top: 5px; }
+.chip.ctab, .chip[data-cblock] { display: inline-flex; align-items: center; gap: 4px; } .chip.ctab svg.i, .chip[data-cblock] svg.i { width: 13px; height: 13px; }
+.chip.ctab:not(.on) { opacity: .6; text-decoration: line-through; }
 .cardart { display: none; }
 /* ---------- Grosse Heldenbilder (Rivals-Vision-Idee: Figur rechts in der Karte) ---------- */
 :root[data-look="klar"] .cardart.big { filter: none; opacity: .95; background-size: contain; background-repeat: no-repeat; background-position: right bottom;
@@ -4917,6 +4925,22 @@ const AREAS = [
   { id: "all", label: "Alles", icon: "grid", q: "Was kann die App?", info: "Alle Seiten auf einen Blick, Daten & Sync und KI-Coach", tabs: ["hub", "data", "ai"] }
 ];
 const subMore = {};   // welcher Bereich seine «Mehr»-Zeile gerade offen hat
+// ---------- App anpassen: Seiten und Blöcke ausblenden ----------
+// Jede Person blendet aus, was sie nicht braucht (state.settings.hideTabs, state.settings.hideBlocks = {key: Titel}).
+// Ausgeblendete Seiten bleiben über Links und die Suche erreichbar; Heute, Übersicht und Daten & Sync bleiben immer.
+const TAB_ALWAYS = ["today", "hub", "data"];
+const TAB_PRESETS = {
+  all: { label: "Alles zeigen", hide: [] },
+  simple: { label: "Einfach", hide: ["training", "watch", "lexicon", "video", "analysis", "progress", "dashboard", "squad", "top", "teamups", "ai"] }
+};
+const hideSet = () => { const st = state.settings; st.hideTabs = st.hideTabs && typeof st.hideTabs === "object" ? st.hideTabs : {}; st.hideBlocks = st.hideBlocks && typeof st.hideBlocks === "object" ? st.hideBlocks : {}; return st; };
+const tabHidden = t => !TAB_ALWAYS.includes(t) && !!(state.settings.hideTabs || {})[t];
+const visTabs = (a, cur) => a.tabs.filter(t => !tabHidden(t) || t === cur);
+const firstTab = a => visTabs(a)[0] || a.tabs[0];
+// Blöcke: nicht ausblendbar sind die Lernschritte im Trainingstag (Abrufen, Tipp, Warum, Rückblick) und die Pool-Einstellungen
+const blockHideable = k => !!k && !/^(nug-|refl-)/.test(k) && k !== "pool";
+const blockHidden = k => blockHideable(k) && !!(state.settings.hideBlocks || {})[k];
+const plainText = h => String(h || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
 const NAV_LABEL = { profile: "Profil", video: "Video-Review", today: "Heute", plan: "Trainingsplan", lessons: "Lektionen", quiz: "Quiz", bootcamp: "Helden-Bootcamp", watch: "Zuschauen", review: "Review", top: "Rang-Weg", weak: "Schwächen", lexicon: "Lexikon", log: "Matches", analysis: "Auswertung", dashboard: "Dashboard", squad: "Squad", crew: "Mein Team", progress: "Verlauf", heroes: "Helden-Guide", team: "Team & Counter", meta: "Meta & Patch", teamups: "Team-Ups", maps: "Karten", goals: "Woche", training: "Training", ai: "KI-Coach", data: "Daten & Sync", hub: "Übersicht" };
 const areaOf = tab => AREAS.find(a => a.tabs.includes(tab)) || AREAS[0];
 const areaLast = {};
@@ -4924,19 +4948,20 @@ function renderNav(name) {
   const area = areaOf(name);
   areaLast[area.id] = name;
   const btn = a => `<button type="button" role="tab" data-area="${a.id}" aria-selected="${a.id === area.id}">${icon(a.icon)}<span>${a.label}</span></button>`;
-  $("#areaNav").innerHTML = AREAS.map(btn).join("");
-  $("#bottomNav").innerHTML = AREAS.map(btn).join("");
-  const sub = $("#subNav");
-  sub.hidden = area.tabs.length < 2;
+  const areas = AREAS.filter(a => a.id === area.id || visTabs(a).length);
+  $("#areaNav").innerHTML = areas.map(btn).join("");
+  $("#bottomNav").innerHTML = areas.map(btn).join("");
+  const sub = $("#subNav"), tabs = visTabs(area, name);
+  sub.hidden = tabs.length < 2;
   const tb = t => `<button type="button" role="tab" data-tab="${t}" aria-selected="${t === name}">${esc(NAV_LABEL[t] || TITLES[t][0])}</button>`;
-  const core = area.tabs.slice(0, area.core || area.tabs.length), more = area.tabs.slice(core.length), inMore = more.includes(name), open = inMore || !!subMore[area.id];
+  const core = tabs.slice(0, area.core || tabs.length), more = tabs.slice(core.length), inMore = more.includes(name), open = inMore || !!subMore[area.id];
   sub.innerHTML = core.map(tb).join("") + (more.length ? `<button type="button" class="submore${inMore ? " on" : ""}" data-submore="${area.id}" aria-expanded="${open}" aria-controls="subRow2">Mehr<span class="chev${open ? " up" : ""}" aria-hidden="true"></span></button>
     <div class="subrow2" id="subRow2"${open ? "" : " hidden"}>${more.map(tb).join("")}</div>` : "");
 }
 document.addEventListener("click", e => {
   // Nur Bereichs-Knöpfe: <html> trägt data-area für die Farben und würde sonst jeden Klick auf die erste Seite des Bereichs umleiten
   const a = e.target.closest("button[data-area], a[data-area]");
-  if (a) { const ar = AREAS.find(x => x.id === a.dataset.area), here = areaOf(currentTabSafe()).id === ar.id; showTab(ar.home || here ? ar.tabs[0] : areaLast[ar.id] || ar.tabs[0]); window.scrollTo({ top: 0 }); return; }
+  if (a) { const ar = AREAS.find(x => x.id === a.dataset.area), here = areaOf(currentTabSafe()).id === ar.id; showTab(ar.home || here ? firstTab(ar) : (areaLast[ar.id] && !tabHidden(areaLast[ar.id]) ? areaLast[ar.id] : firstTab(ar))); window.scrollTo({ top: 0 }); return; }
   const t = e.target.closest("#subNav [data-tab]");
   if (t) { showTab(t.dataset.tab); window.scrollTo({ top: 0 }); return; }
   const m = e.target.closest("[data-submore]");
@@ -7038,22 +7063,44 @@ function renderHub() {
       <div class="hubmeta"><button type="button" class="level-chip lv${lv}" data-go-tab="plan"><span class="dot"></span>Stufe ${lv} · ${esc(lvInfo(lv).name)}</button><span class="hubsave" id="hubSave">${hubSaveHtml()}</span></div>
       <p class="small muted hubleg"><span class="hubdot st-todo"></span>steht an <span class="hubdot st-ok"></span>erledigt <span class="hubdot"></span>nur Info · <button type="button" class="linkbtn" data-opensearch>Alles durchsuchen (auch Helden und Begriffe)</button></p></div>
     ${(() => { const cur = planStarted() ? Math.min(PLAN_N, planDoneCount() + 1) : 0, ln = Object.keys(lessonsDone()).length, lt = (typeof LESSONS !== "undefined" ? LESSONS.length : 0), W = kpiWeek();
-      const todo = AREAS.flatMap(a => a.tabs).filter(t => t !== "hub" && (hubStatus(t) || [])[0] === "todo").length;
+      const todo = AREAS.flatMap(a => a.tabs).filter(t => t !== "hub" && !tabHidden(t) && (hubStatus(t) || [])[0] === "todo").length;
       return `<h2 class="hubkh">Dein Stand</h2>` + kpiRow([
         { l: "Trainingsplan", v: planStarted() ? `Tag ${cur}<i>/${PLAN_N}</i>` : "–", p: planStarted() ? planDoneCount() / PLAN_N : null, s: planStarted() ? `Phase ${phaseOf(cur).id}: ${esc(phaseOf(cur).name)}` : "noch nicht gestartet", go: "plan" },
         { l: "Lektionen", v: `${ln}<i>/${lt}</i>`, p: lt ? ln / lt : null, s: "abgeschlossen", go: "lessons" },
         { l: "Matches", v: String(W.n), s: W.n ? `${W.w} S · ${W.l} N · letzte 7 Tage` : "letzte 7 Tage", go: "profile" },
         { l: "Steht an", v: String(todo), t: todo ? "todo" : "good", s: todo ? (todo === 1 ? "Seite mit gelbem Punkt" : "Seiten mit gelbem Punkt") : "alles erledigt" }
       ]); })()}
-    ${AREAS.map(a => `<section class="hubgrp" data-garea="${a.id}"><h2>${icon(a.icon)}<span>${esc(a.label)}</span><small>${esc(a.q)}</small></h2><div class="hublist">${a.tabs.filter(t => t !== "hub").map(hubRowHtml).join("")}</div></section>`).join("")}
+    ${AREAS.map(a => { const ts = a.tabs.filter(t => t !== "hub" && !tabHidden(t)); return ts.length ? `<section class="hubgrp" data-garea="${a.id}"><h2>${icon(a.icon)}<span>${esc(a.label)}</span><small>${esc(a.q)}</small></h2><div class="hublist">${ts.map(hubRowHtml).join("")}</div></section>` : ""; }).join("")}
     <p class="small muted hubnone" id="hubNone" hidden>Keine Seite passt. <button type="button" class="linkbtn" data-opensearch>In allen Inhalten suchen</button></p>
     ${steps}${tour}
+    ${customHtml()}
     <div class="card hubfoot"><div class="row"><button type="button" class="btn ghost small" data-hublook>${icon("sparkle")}<span class="look-name">Stil</span></button><button type="button" class="btn ghost small" data-hubtheme>${icon("theme")}Hell / Dunkel</button></div>
       <p class="small muted" style="margin:8px 0 0">${BUILD_STAMP ? "Version vom " + esc(BUILD_STAMP) + " · " : ""}Season ${esc(META.season)}</p></div>
   </div>`;
   applyLook(document.documentElement.dataset.look);
   hubFilter();
 }
+function customHtml() {
+  const st = hideSet(), nHid = Object.keys(st.hideTabs).filter(tabHidden).length, blocks = Object.entries(st.hideBlocks);
+  const cur = Object.entries(TAB_PRESETS).find(([, p]) => AREAS.flatMap(a => a.tabs).every(t => TAB_ALWAYS.includes(t) || p.hide.includes(t) === tabHidden(t)));
+  const body = `<p class="small muted" style="margin:0 0 10px">Blende aus, was du nicht brauchst. Ausgeblendete Seiten verschwinden aus den Reitern; über die Suche und Links findest du sie trotzdem. Blöcke blendest du direkt im Block aus («Diesen Block ausblenden» ganz unten im aufgeklappten Block).</p>
+    <div class="chips" style="margin-bottom:10px">${Object.entries(TAB_PRESETS).map(([k, p]) => `<button type="button" class="chip ${cur && cur[0] === k ? "on" : ""}" data-cpreset="${k}">${esc(p.label)}</button>`).join("")}</div>
+    ${AREAS.map(a => { const ts = a.tabs.filter(t => !TAB_ALWAYS.includes(t)); return ts.length ? `<div class="cgrp"><b class="small">${esc(a.label)}</b><div class="chips">${ts.map(t => `<button type="button" class="chip ctab ${tabHidden(t) ? "" : "on"}" data-ctab="${t}" aria-pressed="${!tabHidden(t)}">${tabHidden(t) ? "" : icon("check")}${esc(NAV_LABEL[t] || TITLES[t][0])}</button>`).join("")}</div></div>` : ""; }).join("")}
+    ${tabHidden("quiz") || tabHidden("review") ? `<p class="small note-lite" style="margin:8px 0 0">Tipp: ${tabHidden("quiz") ? "Im Quiz holst du Wissen aus dem Kopf. Abrufen hat in der Lernforschung den grössten Nutzen (für Spiele nicht eigens untersucht)." : "Im Review siehst du deine Fehler im Replay; das ist der Kern des Trainingsplans."} Lass die Seite lieber an.</p>` : ""}
+    <div class="cgrp"><b class="small">Ausgeblendete Blöcke</b>${blocks.length ? `<div class="chips">${blocks.map(([k, t]) => `<button type="button" class="chip" data-cblock="${esc(k)}" title="Wieder zeigen">${icon("plus")}${esc(t || k)}</button>`).join("")}</div><p class="small muted" style="margin:4px 0 0">Antippen zeigt den Block wieder.</p>` : `<p class="small muted" style="margin:4px 0 0">Keine.</p>`}</div>
+    ${nHid || blocks.length ? `<button type="button" class="btn ghost small" data-creset style="margin-top:10px">Alles wieder zeigen</button>` : ""}`;
+  return foldHtml("custom", "App anpassen", body, { icon: "edit", nohide: true, sub: nHid || blocks.length ? `${plural(nHid, "Seite", "Seiten")} und ${plural(blocks.length, "Block", "Blöcke")} ausgeblendet` : "Seiten und Blöcke ausblenden, die du nicht brauchst" });
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest ? e.target.closest("[data-fhide],[data-ctab],[data-cpreset],[data-cblock],[data-creset]") : null; if (!t) return;
+  const st = hideSet();
+  if (t.dataset.fhide) { if (!blockHideable(t.dataset.fhide)) return; e.preventDefault(); st.hideBlocks[t.dataset.fhide] = t.dataset.ft || t.dataset.fhide; save(); render(); toast("Block ausgeblendet. Zurückholen: Alles › App anpassen"); return; }
+  if (t.dataset.ctab) { const k = t.dataset.ctab; if (TAB_ALWAYS.includes(k)) return; if (st.hideTabs[k]) delete st.hideTabs[k]; else st.hideTabs[k] = true; }
+  else if (t.dataset.cpreset) { const p = TAB_PRESETS[t.dataset.cpreset]; if (!p) return; st.hideTabs = {}; p.hide.forEach(k => { st.hideTabs[k] = true; }); }
+  else if (t.dataset.cblock) delete st.hideBlocks[t.dataset.cblock];
+  else if (t.dataset.creset !== undefined) { st.hideTabs = {}; st.hideBlocks = {}; }
+  UIFOLD.custom = true; save(); renderNav(currentTab()); render();
+});
 function hubFilter() {
   const q = normQ(hubUi.q), toks = q.split(" ").filter(Boolean); let any = false;
   document.querySelectorAll("#hubBody .hubgrp").forEach(g => {
@@ -12109,15 +12156,18 @@ const UIFOLD = (() => { try { const o = JSON.parse(localStorage.getItem(STORE_KE
 document.querySelectorAll("details.cfold[data-cf]").forEach(d => { if (UIFOLD[d.dataset.cf]) d.open = true; });
 const planUi = { day: null, read: new Set(), drill: null, fold: UIFOLD };
 function foldInner(title, body, o = {}) {
+  if (o.key && blockHideable(o.key) && !o.nohide) body += `<div class="fhidebar"><button type="button" class="linkbtn fhide" data-fhide="${esc(o.key)}" data-ft="${esc(plainText(o.hideTitle || title))}">${icon("x")}Diesen Block ausblenden</button></div>`;
   return `<summary>${o.pre || ""}<span class="ft"><h2>${o.icon ? icon(o.icon) : ""}${title}</h2>${o.sub ? `<span class="fs">${o.sub}</span>` : ""}</span><span class="fr">${o.right || ""}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></summary><div class="fbody">${body}</div>`;
 }
 function foldHtml(key, title, body, o = {}) {
+  // Ausgeblendet: trotzdem aufbauen, nur verstecken. Viele Seiten füllen Teile im Block erst danach (z. B. #deathDash).
   const open = key in UIFOLD ? UIFOLD[key] : !!o.open;
-  return `<details class="fold ${o.cls || ""}" data-f="${key}" ${open ? "open" : ""}>${foldInner(title, body, o)}</details>`;
+  return `<details class="fold ${o.cls || ""}" data-f="${key}" ${open ? "open" : ""}${blockHidden(key) ? " hidden" : ""}>${foldInner(title, body, Object.assign({ key }, o))}</details>`;
 }
 // Für Karten, die schon im Seitengerüst stehen: Inhalt füllen, den Offen-Zustand nur beim ersten Mal setzen
 function foldFill(el, title, body, o = {}) {
-  el.innerHTML = foldInner(title, body, o);
+  el.hidden = blockHidden(el.dataset.f);
+  el.innerHTML = foldInner(title, body, Object.assign({ key: el.dataset.f }, o));
   if (!el.dataset.init) { el.dataset.init = "1"; const k = el.dataset.f; el.open = k in UIFOLD ? UIFOLD[k] : !!o.open; }
 }
 document.addEventListener("click", e => {
