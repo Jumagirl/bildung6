@@ -2040,6 +2040,20 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .crewplan .wl { margin: 0; }
 @media (max-width: 560px) { .cprow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cprow .cpk { grid-column: 1 / -1; } .cprow .cpa { grid-column: 1 / -1; }
   .cpsess { grid-template-columns: 84px minmax(0, 1fr) auto; } .cpsess input { grid-column: 1 / 3; } }
+
+/* ---------- Saisonplan und Runde ---------- */
+.sbar { position: relative; display: flex; gap: 3px; margin: 12px 0 4px; }
+.sph { min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 8px 6px; border-radius: 8px; background: var(--surface-2, rgba(127,127,127,.12)); border-top: 3px solid var(--border); }
+.sph.on { border-top-color: var(--gold, var(--accent)); }
+.sph b { font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sph small { font-size: .7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.snow { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); border-radius: 2px; }
+.sol { margin: 4px 0 0; padding-left: 20px; } .sol li { margin: 2px 0; }
+.sphl { display: grid; gap: 8px; } .sphr { padding: 8px 10px; border-left: 3px solid var(--border); } .sphr.on { border-left-color: var(--gold, var(--accent)); }
+.sesscard .seg, .crewtop .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; }
+.sesscard .seg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 36px; }
+.sesscard .seg button.on { background: var(--surface-2, rgba(127,127,127,.15)); color: var(--text); font-weight: 600; }
+.sessout { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.sesslu { display: grid; gap: 6px; } .sesslr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .sesslr > b { min-width: 34px; }
 .cardart { display: none; }
 /* ---------- Grosse Heldenbilder (Rivals-Vision-Idee: Figur rechts in der Karte) ---------- */
 :root[data-look="klar"] .cardart.big { filter: none; opacity: .95; background-size: contain; background-repeat: no-repeat; background-position: right bottom;
@@ -7881,8 +7895,11 @@ const CREW_ROLES = ["Vanguard", "Duelist", "Strategist"];
 const CREW_MAX = 12;
 const crewUi = { code: "", share: "", pick: null, plan: "" };
 function crewState() {
-  state.crew = Object.assign({ me: "", members: {}, coach: false, lead: "", name: "", notes: {}, hist: {}, cplan: null, plan: null }, state.crew);
-  ["members", "notes", "hist"].forEach(k => { if (!state.crew[k] || typeof state.crew[k] !== "object") state.crew[k] = {}; });
+  // Fehlende Felder ergänzen, ohne ein neues Objekt zu bauen: sonst gehen Änderungen an einer älteren Referenz verloren
+  if (!state.crew || typeof state.crew !== "object") state.crew = {};
+  const D = { me: "", members: {}, coach: false, lead: "", name: "", notes: {}, hist: {}, cplan: null, plan: null, season: null, sess: [], link: {} };
+  Object.keys(D).forEach(k => { if (!(k in state.crew)) state.crew[k] = D[k]; });
+  ["members", "notes", "hist", "link"].forEach(k => { if (!state.crew[k] || typeof state.crew[k] !== "object") state.crew[k] = {}; });
   return state.crew;
 }
 const crewKey = k => String(k || "").normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 12);
@@ -7943,7 +7960,7 @@ async function crewImport(text) {
       const r = await crewDecode(t); if (!r) { bad++; continue; }
       if (r.plan) { const x = coachPlanClean(r.data); if (!x) { bad++; continue; }
         if (c.plan && c.plan.d > x.d) { old++; continue; }
-        c.plan = x; if (x.name) c.name = x.name; if (x.lead) c.lead = x.lead; plan++; ok++; continue; }
+        c.plan = x; if (x.name) c.name = x.name; if (x.lead) c.lead = x.lead; if (x.season && !c.coach) c.season = x.season; plan++; ok++; continue; }
       const list = r.team ? (Array.isArray(r.data && r.data.m) ? r.data.m : []) : [r.data];
       list.forEach(o => { const x = crewClean(o); if (!x) { bad++; return; }
         if (x.k === crewKey(c.me) && !r.team) { bad++; return; }
@@ -8093,9 +8110,9 @@ function coachPlanClean(o) {
   const m = {}; Object.entries(o.m && typeof o.m === "object" ? o.m : {}).slice(0, CREW_MAX + 1).forEach(([k, x]) => { const kk = crewKey(k); if (!kk || !x || typeof x !== "object") return;
     m[kk] = { t: topicById(x.t) ? x.t : "", l: lessonById(x.l) ? x.l : "", a: clip(x.a, 140) }; });
   const sess = (Array.isArray(o.s) ? o.s : []).filter(x => x && COACH_SESS.some(k => k.id === x.k) && x.day >= 0 && x.day <= 6).slice(0, 6).map(x => ({ day: Math.floor(x.day), k: x.k, txt: clip(x.txt, 80) }));
-  return { v: 1, d, w, by: crewKey(o.by), lead: crewKey(o.lead), name: clip(o.name, 24), team: topicById(o.team) ? o.team : "", m, s: sess };
+  return { v: 1, d, w, by: crewKey(o.by), lead: crewKey(o.lead), name: clip(o.name, 24), team: topicById(o.team) ? o.team : "", m, s: sess, season: seasonOf({ season: o.season }) };
 }
-const coachPlanOut = () => { const c = crewState(), pl = c.cplan; return { v: 1, d: today(), w: pl.w, by: crewKey(c.me), lead: crewKey(c.lead), name: clip(c.name, 24), team: pl.team, m: pl.m, s: pl.s }; };
+const coachPlanOut = () => { const c = crewState(), pl = c.cplan; return { v: 1, d: today(), w: pl.w, by: crewKey(c.me), lead: crewKey(c.lead), name: clip(c.name, 24), team: pl.team, m: pl.m, s: pl.s, season: seasonOf(c) }; };
 function coachPlanText(pl, P) {
   const c = crewState(), t = topicById(pl.team), L = [];
   L.push(`${c.name ? c.name + ": " : ""}Coaching-Plan für die Woche ab ${fmtDate(pl.w)}`);
@@ -8129,6 +8146,7 @@ function coachMemberHtml(p, pl) {
     + `<h3 class="crewsub">Diese Woche im Plan</h3><p class="small" style="margin:0">${tt ? `<b>${esc(tt.name)}</b>` : "Kein Thema"}${l ? ` · Lektion «${esc(l.title)}» ${lDone ? `<span class="crewflag good"><i></i>gemacht</span>` : `<span class="crewflag todo"><i></i>offen</span>`}` : ""}${a.a ? ` · ${esc(a.a)}` : ""}</p>
        ${sg.t && sg.t !== a.t ? `<p class="small muted" style="margin:4px 0 0">Vorschlag aus dem Code: ${esc(topicById(sg.t).name)} (${esc(sg.why)})</p>` : ""}`
     + `<h3 class="crewsub">Deine Notiz</h3><textarea class="crewnote" data-crewnote="${esc(p.k)}" rows="2" maxlength="500" placeholder="Nur für dich, wird nie geteilt" aria-label="Notiz zu ${esc(p.k)}">${esc(c.notes[p.k] || "")}</textarea>
+       ${!p.you && mateNames().length ? `<label class="small" style="display:block;margin-top:10px">Im Match-Log ist das<select data-crewlink="${esc(p.k)}"><option value="">– nicht verknüpft –</option>${mateNames().map(n => `<option value="${esc(n)}" ${c.link[p.k] === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label><p class="small muted" style="margin:2px 0 0">Nur in deiner App. Damit zeigt «Wer spielt gerade mit?», wie es in genau dieser Gruppe bisher lief.</p>` : ""}
        <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" data-crew="lead" data-k="${esc(p.k)}">${crewKey(c.lead) === p.k ? "Teamleader entfernen" : "Zum Teamleader machen"}</button></div>`;
   const flag = !p.you && age != null && age > 7 ? `Code ${age} Tage alt` : !p.w7[0] ? "diese Woche noch nicht gespielt" : `${p.w7[0]} Matches in 7 Tagen`;
   return foldHtml("crew-m-" + p.k, `${crewName(p)}${crewKey(c.lead) === p.k ? ` <span class="badge gold">Teamleader</span>` : ""}`, body,
@@ -8187,15 +8205,164 @@ function crewPlanCardHtml(compact) {
     ${mine ? `<ul class="wl">${mt ? `<li><b>Dein Thema:</b> ${esc(mt.name)}${hasGoal ? " ✓ als Wochenziel" : ` <button type="button" class="btn small ghost" data-crew="goal">Als Wochenziel</button>`}</li>` : ""}
       ${l ? `<li><b>Lektion:</b> ${esc(l.title)} ${done ? "✓" : `<button type="button" class="btn small" data-lesson="${l.id}">Starten</button>`}</li>` : ""}
       ${mine.a ? `<li><b>Auftrag:</b> ${esc(mine.a)}</li>` : ""}</ul>` : `<p class="small muted" style="margin:0">Für dein Kürzel «${esc(crewKey(crewState().me) || "–")}» steht nichts im Plan. Stimmt das Kürzel?</p>`}
+    ${pl.season ? (() => { const ph = seasonPhaseAt(pl.season, today()), nx = seasonTrainings(pl.season).find(q => q.d >= today()); return `<p class="small" style="margin:6px 0 0"><span class="muted">Saison:</span> Phase «${esc(ph.name)}» · Turnier ${esc(fmtDate(pl.season.end))}${nx ? ` · nächstes Team-Training ${esc(WD[pl.season.wd])} ${esc(fmtDate(nx.d).slice(0, 5))}` : ""}</p>`; })() : ""}
     ${t || sess.length ? `<p class="small" style="margin:6px 0 0">${t ? `<span class="muted">Teamthema:</span> ${esc(t.name)}` : ""}${t && sess.length ? " · " : ""}${sess.length ? `<span class="muted">Termine:</span> ${sess.join(", ")}` : ""}</p>` : ""}`;
   if (compact) return inner;
   return `<div class="card crewplan"><div class="card-head"><h2>${icon("week")}${pl.name ? esc(pl.name) + ": " : ""}Plan von ${esc(pl.by || "deinem Coach")}</h2><span class="badge">ab ${esc(fmtDate(pl.w))}</span></div>${inner}</div>`;
 }
+// ---------- Saisonplan (3 bis 4 Monate) und «Wer spielt gerade mit?» ----------
+// Wunsch der Nutzerin: Vorbereitung über 3 bis 4 Monate, aber locker: nicht jede Woche Training und nicht jeder gemeinsame Abend ist Training.
+// Dazu: Wer gerade zusammen spielt, wählt die Personen und bekommt einen Vorschlag nur für diese Gruppe.
+const SEASON_PHASES = [
+  { id: "base", name: "Fundament", part: 0.3, topics: ["survive", "pool"], goal: "Rollen klären, jede Person hat 2 bis 3 sichere Helden, alle schicken ihren Code.",
+    train: ["10 Minuten Besprechung: Jede Person nennt aus dem Kopf ihre 2 sicheren Helden und eine Regel zum Phasenthema.", "3 Matches in der Stammaufstellung mit einem Mini-Ziel.", "5 Minuten Rückblick: Was hat geklappt?"] },
+  { id: "together", name: "Zusammenspiel", part: 0.3, topics: ["fight", "ult", "comm"], goal: "Zusammen reingehen, Ults absprechen, eine Person sagt an.",
+    train: ["Vor dem ersten Match: Wer sagt an? Wer startet die Ults?", "3 bis 4 Matches mit dem Mini-Ziel «niemand kämpft allein».", "10 Minuten: einen Teamfight aus einem Match zusammen ansehen."] },
+  { id: "plan", name: "Comp und Konter", part: 0.25, topics: ["counter", "maps", "teamup"], goal: "Zu jeder Rolle ein Plan B, Absprachen für Problemkarten, passende Team-Ups.",
+    train: ["Jede Rolle nennt ihren Ersatzhelden.", "Für eine Problemkarte abmachen: wo stehen, wohin zurück.", "3 Matches, davon eines mit Plan B."] },
+  { id: "form", name: "Turnierform", part: 0.15, topics: ["mental", "review"], goal: "Turnier-Aufstellung festigen, Ablauf zwischen den Karten üben, keine neuen Helden mehr.",
+    train: ["Generalprobe: 3 Matches genau in der Turnier-Aufstellung.", "Zwischen den Matches: eine Sache, die gut lief, und eine, die ihr ändert.", "Früh aufhören."] }
+];
+function seasonOf(c) {
+  const s = c.season && typeof c.season === "object" ? c.season : null; if (!s) return null;
+  const ok = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+  if (!ok(s.start) || !ok(s.end) || s.end <= s.start) return null;
+  return { start: s.start, end: s.end, every: [1, 2, 3, 4].includes(+s.every) ? +s.every : 2, wd: s.wd >= 0 && s.wd <= 6 ? Math.floor(s.wd) : 5 };
+}
+const dayDiff = (a, b) => Math.round((Date.parse(b + "T12:00:00") - Date.parse(a + "T12:00:00")) / 864e5);
+function seasonPhases(s) {
+  const len = dayDiff(s.start, s.end); let acc = 0;
+  return SEASON_PHASES.map((p, i) => { const from = addDays(s.start, Math.round(acc * len)); acc += p.part; const to = i === SEASON_PHASES.length - 1 ? s.end : addDays(s.start, Math.round(acc * len) - 1); return Object.assign({}, p, { from, to }); });
+}
+const seasonPhaseAt = (s, d) => { const ps = seasonPhases(s); return ps.find(p => d >= p.from && d <= p.to) || (d < s.start ? ps[0] : ps[ps.length - 1]); };
+// Team-Trainings: alle «every» Wochen am Wochentag wd, nicht in der Turnierwoche selbst (dort nur die Generalprobe)
+function seasonTrainings(s) {
+  const out = [], w0 = crewWeek(s.start); let w = w0, i = 0;
+  while (w <= s.end && out.length < 30) { const d = addDays(w, s.wd); if (d >= s.start && d < s.end) out.push({ d, ph: seasonPhaseAt(s, d) }); i++; w = addDays(w0, i * 7 * s.every); }
+  return out;
+}
+// Gemacht = als Training eingetragene Abende in der Saison (ein Abend pro Tag), höchstens so viele wie geplant
+function seasonDoneCount(c, s, max) { return Math.min(max, new Set((Array.isArray(c.sess) ? c.sess : []).filter(x => x.train && x.d >= s.start && x.d <= s.end).map(x => x.d)).size); }
+function seasonHtml(P) {
+  const c = crewState(), s = seasonOf(c);
+  if (!s) return foldHtml("crew-season", "Saisonplan bis zum Turnier", `<p class="small muted" style="margin:0 0 8px">Ein lockerer Plan über mehrere Monate: vier Phasen mit je einem Thema, alle paar Wochen ein Team-Training. Alle anderen Abende spielt ihr einfach.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="small">Turnier oder Ziel am<input type="date" id="seasonEnd" value="${addDays(crewWeek(), 7 * 15 + 5)}"></label><button type="button" class="btn" data-crew="season">Saisonplan anlegen</button></div>
+    <p class="small muted" style="margin:6px 0 0">Noch kein Datum? Lass den Vorschlag stehen (etwa 3½ Monate). Du kannst es später ändern.</p>`, { icon: "goals", open: true, nohide: true, sub: "noch nicht angelegt" });
+  const ps = seasonPhases(s), now = seasonPhaseAt(s, today()), tr = seasonTrainings(s), next = tr.find(t => t.d >= today()), done = seasonDoneCount(c, s, tr.length);
+  const total = dayDiff(s.start, s.end), left = Math.max(0, dayDiff(today(), s.end));
+  const bar = `<div class="sbar">${ps.map(p => `<span class="sph${p.id === now.id ? " on" : ""}" style="flex:${p.part}"><b>${esc(p.name)}</b><small>${esc(fmtDate(p.from).slice(0, 5))}–${esc(fmtDate(p.to).slice(0, 5))}</small></span>`).join("")}<i class="snow" style="left:${Math.max(0, Math.min(100, dayDiff(s.start, today()) / total * 100)).toFixed(1)}%"></i></div>`;
+  const tps = now.topics.map(topicById).filter(Boolean);
+  const body = kpiRow([
+    { l: "Bis zum Turnier", v: `${Math.ceil(left / 7)}<i> Wochen</i>`, s: `${fmtDate(s.end)}` },
+    { l: "Jetzt", v: esc(now.name), s: esc(tps.map(t => t.name).join(", ")) },
+    { l: "Team-Trainings", v: `${done}<i>/${tr.length}</i>`, p: tr.length ? done / tr.length : 0, s: `alle ${s.every === 1 ? "Wochen" : s.every + " Wochen"} am ${WD[s.wd]}` },
+    { l: "Nächstes", v: next ? esc(fmtDate(next.d).slice(0, 5)) : "–", s: next ? `${WD[s.wd]} · ${esc(next.ph.name)}` : "keins mehr", t: next && next.d === today() ? "todo" : "" }
+  ]) + bar
+    + `<h3 class="crewsub">Phase «${esc(now.name)}»</h3><p class="small" style="margin:0 0 6px">${esc(now.goal)}</p>
+      <p class="small" style="margin:0"><span class="muted">So läuft ein Team-Training (etwa 45 Minuten, danach frei spielen):</span></p><ol class="small sol">${now.train.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+      <p class="small muted" style="margin:4px 0 0">Zwischen den Trainings: einfach spielen. Wer Lust hat, macht eine Lektion zum Phasenthema: ${tps.flatMap(t => (t.lessons || []).slice(0, 1)).map(lessonById).filter(Boolean).map(l => `<button type="button" class="linkbtn" data-lesson="${l.id}">${esc(l.title)}</button>`).join(" · ")}</p>`
+    + `<h3 class="crewsub">Alle Phasen</h3><div class="sphl">${ps.map(p => `<div class="sphr${p.id === now.id ? " on" : ""}"><b>${esc(p.name)}</b> <small class="muted">${esc(fmtDate(p.from))} bis ${esc(fmtDate(p.to))} · ${p.topics.map(topicById).filter(Boolean).map(t => esc(t.name)).join(", ")}</small><p class="small" style="margin:2px 0 0">${esc(p.goal)}</p></div>`).join("")}
+      <div class="sphr"><b>Checkpoints</b> <small class="muted">am Ende jeder Phase</small><p class="small" style="margin:2px 0 0">Alle schicken einen neuen Code. Du vergleichst in den Karten «Seit dem Code vom …».</p></div></div>`
+    + `<h3 class="crewsub">Einstellungen</h3><div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <label class="small">Turnier am<input type="date" id="seasonEnd" value="${esc(s.end)}"></label>
+      <span class="small"><span class="muted">Team-Training alle</span><span class="chips" style="margin-top:4px">${[1, 2, 3, 4].map(n => `<button type="button" class="chip ${s.every === n ? "on" : ""}" data-crew="severy" data-n="${n}">${n === 1 ? "Woche" : n + " Wochen"}</button>`).join("")}</span></span>
+      <span class="small"><span class="muted">am</span><span class="chips" style="margin-top:4px">${WD.map((d, j) => `<button type="button" class="chip ${s.wd === j ? "on" : ""}" data-crew="swd" data-n="${j}">${d}</button>`).join("")}</span></span></div>
+      <p class="small muted" style="margin:6px 0 0">Die Phasen und Abläufe sind Vorschläge. Abrufen aus dem Kopf und verteiltes Üben helfen beim Lernen laut Forschung aus Schule und Studium. Für Spiele ist das nur wenig untersucht. Der Saisonplan kommt mit dem Plan-Code zum Team.</p>`;
+  return foldHtml("crew-season", "Saisonplan bis zum Turnier", body, { icon: "goals", nohide: true, sub: `${now.name} · noch ${Math.ceil(left / 7)} Wochen · nächstes Training ${next ? fmtDate(next.d).slice(0, 5) : "–"}` });
+}
+// ---------- Wer spielt gerade mit? ----------
+const sessUi = { who: null, train: null, out: "" };
+function sessPool(p) { return p.h.filter(x => x[1] >= 2).map(x => ({ h: x[0], n: x[1], wr: x[1] ? x[2] / x[1] : 0, r: heroRole(x[0]) })); }
+// Rollen verteilen: zuerst Hauptrollen, dann fehlende Rollen mit Helden aus dem Pool füllen (Ziel bei 3: 1-1-1, bei 6: 2-2-2)
+function sessLineup(G) {
+  const n = G.length, want = { Vanguard: Math.max(1, Math.round(n / 3)), Duelist: Math.max(1, Math.round(n / 3)), Strategist: Math.max(1, Math.round(n / 3)) };
+  if (n === 2) { want.Vanguard = 1; want.Duelist = 0; want.Strategist = 1; }
+  if (n === 4) { want.Vanguard = 1; want.Duelist = 2; want.Strategist = 1; }
+  if (n === 5) { want.Vanguard = 2; want.Duelist = 1; want.Strategist = 2; }
+  const used = {}, out = new Map(), cnt = { Vanguard: 0, Duelist: 0, Strategist: 0 };
+  const best = (p, r) => sessPool(p).filter(x => x.r === r).sort((a, b) => (b.n * (0.5 + b.wr)) - (a.n * (0.5 + a.wr)))[0];
+  G.forEach(p => { if (p.r && cnt[p.r] < (want[p.r] || 0)) { out.set(p.k, { r: p.r, hero: best(p, p.r), main: true }); cnt[p.r]++; } });
+  ["Vanguard", "Strategist", "Duelist"].forEach(r => { while (cnt[r] < (want[r] || 0)) {
+    const cand = G.filter(p => !out.has(p.k)).map(p => ({ p, x: best(p, r) })).sort((a, b) => (b.x ? b.x.n : -1) - (a.x ? a.x.n : -1))[0];
+    if (!cand) break; out.set(cand.p.k, { r, hero: cand.x, main: false }); cnt[r]++; } });
+  G.filter(p => !out.has(p.k)).forEach(p => out.set(p.k, { r: p.r || "", hero: p.r ? best(p, p.r) : null, main: true }));
+  return out;
+}
+function sessHistory(G) {
+  const c = crewState(), links = G.filter(p => !p.you).map(p => c.link && c.link[p.k]).filter(Boolean);
+  if (!links.length || links.length < G.length - 1) return null;
+  const ms = state.matches.filter(m => { const nm = new Set(matesIn(m).map(x => x.name)); return links.every(l => nm.has(l)); });
+  if (!ms.length) return { n: 0 };
+  const s = summary(ms), byMap = group(ms, m => m.map || ""), maps = Object.entries(byMap).filter(([k, l]) => k && l.length >= 3).map(([k, l]) => [k, summary(l)]);
+  maps.sort((a, b) => a[1].wr - b[1].wr);
+  return { n: ms.length, wr: s.wr, worst: maps[0], best: maps.length > 1 ? maps[maps.length - 1] : null, last: ms.map(m => m.date).sort().pop() };
+}
+function sessSuggest(G, train) {
+  const c = crewState(), s = seasonOf(c), ph = s ? seasonPhaseAt(s, today()) : null;
+  const tc = {}; G.forEach(p => Object.keys(p.wk || {}).forEach(t => { tc[t] = (tc[t] || 0) + 1; }));
+  const common = Object.entries(tc).sort((a, b) => b[1] - a[1])[0];
+  const topic = topicById(common && (common[1] >= 2 || G.length === 1) ? common[0] : ph ? ph.topics[0] : "survive") || topicById("survive");
+  const lu = sessLineup(G), pools = {}; G.forEach(p => sessPool(p).forEach(x => (pools[x.h] = pools[x.h] || []).push(p.k)));
+  const ups = ((TU && TU.teamups) || []).map(t => { const hs = (t.helden || []).map(x => x.name); if (hs.length < 2 || !hs.every(h => pools[h])) return null; const who = new Set(hs.flatMap(h => pools[h])); return who.size >= 2 ? { t, hs } : null; }).filter(Boolean).slice(0, 3);
+  const roles = { Vanguard: 0, Duelist: 0, Strategist: 0 }; lu.forEach(v => { if (roles[v.r] !== undefined) roles[v.r]++; });
+  const tasks = train ? G.map(p => { const sg = coachSuggest(p, topic.id); const l = lessonById(sg.l); return { k: p.k, txt: sg.hero ? `Bootcamp ${sg.hero}` : l ? `Lektion «${l.title}»` : "" }; }).filter(x => x.txt) : [];
+  return { topic, ph, lu, ups, roles, tasks, hist: sessHistory(G) };
+}
+function sessText(G, x, train) {
+  const L = [`${train ? "Team-Training" : "Heute zusammen"}: ${G.map(p => p.k).join(", ")}`];
+  L.push(`Mini-Ziel: ${x.topic.title}`);
+  G.forEach(p => { const v = x.lu.get(p.k); if (v) L.push(`${p.k}: ${ROLE_SHORT[v.r] || "frei"}${v.hero ? " (" + v.hero.h + ")" : ""}`); });
+  if (train) { const tmpl = x.ph ? x.ph.train : SEASON_PHASES[0].train; L.push("", "Ablauf:"); tmpl.forEach((t, i) => L.push(`${i + 1}. ${t}`)); if (x.tasks.length) { L.push("", "Danach für jede Person:"); x.tasks.forEach(t => L.push(`${t.k}: ${t.txt}`)); } }
+  return L.join("\n");
+}
+function sessHtml(P) {
+  const c = crewState(), s = seasonOf(c);
+  if (!sessUi.who) sessUi.who = new Set(P.filter(p => p.you).map(p => p.k));
+  const G = P.filter(p => sessUi.who.has(p.k));
+  const tr = s ? seasonTrainings(s) : [], dueT = tr.find(t => Math.abs(dayDiff(t.d, today())) <= 1);
+  const lastT = (Array.isArray(c.sess) ? c.sess : []).filter(x => x.train).map(x => x.d).sort().pop();
+  const auto = !!dueT; const train = sessUi.train == null ? auto : sessUi.train;
+  const chips = `<div class="chips">${P.map(p => `<button type="button" class="chip ${sessUi.who.has(p.k) ? "on" : ""}" data-sess="who" data-k="${esc(p.k)}" aria-pressed="${sessUi.who.has(p.k)}">${crewName(p)}</button>`).join("")}</div>`;
+  const mode = `<div class="seg sessmode" role="group" aria-label="Art"><button type="button" data-sess="mode" data-v="0" class="${train ? "" : "on"}" aria-pressed="${!train}">Nur spielen</button><button type="button" data-sess="mode" data-v="1" class="${train ? "on" : ""}" aria-pressed="${train}">Mit Training</button></div>`;
+  let out = "";
+  if (G.length >= 2) {
+    const x = sessSuggest(G, train);
+    const miss = Object.entries(x.roles).filter(([r, n]) => !n && G.length >= 3).map(([r]) => ROLE_SHORT[r]);
+    out = `<div class="sessout">
+      <p style="margin:0 0 8px"><span class="muted small">Mini-Ziel für heute</span><br><b>${esc(x.topic.title)}</b> <small class="muted">(${esc(x.topic.name)}${x.ph ? " · Phase " + esc(x.ph.name) : ""})</small></p>
+      <div class="sesslu">${G.map(p => { const v = x.lu.get(p.k); return `<div class="sesslr"><b>${esc(p.k)}</b>${v && v.r ? roleChip(v.r, ROLE_SHORT[v.r]) : `<span class="small muted">frei</span>`}${v && v.hero ? `<span class="crewh">${av(v.hero.h, "sm")}<span>${esc(v.hero.h)}</span><small>${v.hero.n} M · ${Math.round(v.hero.wr * 100)} %</small></span>` : ""}${v && !v.main ? `<small class="muted">übernimmt</small>` : ""}</div>`; }).join("")}</div>
+      ${miss.length ? `<p class="small" style="margin:6px 0 0"><span class="crewflag todo"><i></i>Ohne ${esc(miss.join(" und "))} im Pool</span> Ihr könnt trotzdem spielen, rechnet aber mit mehr Druck.</p>` : ""}
+      ${x.ups.length ? `<p class="small" style="margin:8px 0 0"><span class="muted">Team-Ups, die ihr zusammen könnt:</span> ${x.ups.map(u => `<b>${esc(u.t.name)}</b> (${u.hs.map(esc).join(" + ")})`).join(" · ")}</p>` : ""}
+      ${x.hist ? x.hist.n ? `<p class="small" style="margin:8px 0 0"><span class="muted">Bisher in genau dieser Gruppe:</span> ${x.hist.n} Matches, ${Math.round(x.hist.wr * 100)} % gewonnen${x.hist.worst && x.hist.worst[1].wr < 0.5 ? ` · schwächste Karte ${esc(x.hist.worst[0])} (${Math.round(x.hist.worst[1].wr * 100)} %, ${x.hist.worst[1].n} M)` : ""}${x.hist.best && x.hist.best[1].wr > 0.5 ? ` · beste ${esc(x.hist.best[0])} (${Math.round(x.hist.best[1].wr * 100)} %)` : ""}. Bei wenigen Matches ist das nur ein Hinweis.</p>` : `<p class="small muted" style="margin:8px 0 0">In deinem Match-Log gibt es noch kein Match genau in dieser Gruppe.</p>` : ""}
+      ${train ? `<h3 class="crewsub">Ablauf (etwa 45 Minuten, danach frei)</h3><ol class="small sol">${(x.ph ? x.ph.train : SEASON_PHASES[0].train).map(t => `<li>${esc(t)}</li>`).join("")}</ol>
+        ${x.tasks.length ? `<p class="small" style="margin:4px 0 0"><span class="muted">Danach für jede Person:</span> ${x.tasks.map(t => `<b>${esc(t.k)}</b> ${esc(t.txt)}`).join(" · ")}</p>` : ""}`
+      : `<p class="small muted" style="margin:8px 0 0">Kein Training, nur ein Mini-Ziel. Wer will, sagt nach dem Abend in einem Satz, ob es geklappt hat.</p>`}
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn ghost small" data-sess="copy">${icon("copy")}Für den Chat kopieren</button><button type="button" class="btn small" data-sess="save">${icon("check")}${train ? "Training gemacht" : "Abend gespielt"}</button></div>
+      ${sessUi.out ? `<textarea class="crewcode" readonly rows="4" aria-label="Vorschlag">${esc(sessUi.out)}</textarea>` : ""}</div>`;
+  } else out = `<p class="small muted" style="margin:8px 0 0">Wähl mindestens eine weitere Person. Wer noch nicht in der Liste ist, schickt dir zuerst den Team-Code.</p>`;
+  const hint = dueT ? `Laut Saisonplan ist ${dueT.d === today() ? "heute" : "um diesen Tag"} Team-Training.` : lastT ? `Letztes Team-Training: ${crewAgeTxt(lastT)}.` : "";
+  return `<div class="card sesscard"><div class="card-head"><h2>${icon("play")}Wer spielt gerade mit?</h2></div>${chips}<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">${mode}${hint ? `<span class="small muted">${esc(hint)}</span>` : ""}</div>${out}</div>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest ? e.target.closest("[data-sess]") : null; if (!b) return;
+  const a = b.dataset.sess, c = crewState(), P = crewAll();
+  if (!sessUi.who) sessUi.who = new Set(P.filter(p => p.you).map(p => p.k));
+  if (a === "who") { const k = b.dataset.k; if (sessUi.who.has(k)) sessUi.who.delete(k); else if (sessUi.who.size < 6) sessUi.who.add(k); else toast("Höchstens 6 Personen"); sessUi.out = ""; }
+  else if (a === "mode") { sessUi.train = b.dataset.v === "1"; sessUi.out = ""; }
+  else if (a === "copy" || a === "save") {
+    const G = P.filter(p => sessUi.who.has(p.k)); if (G.length < 2) return;
+    const s = seasonOf(c), tr = s ? seasonTrainings(s) : [], train = sessUi.train == null ? !!tr.find(t => Math.abs(dayDiff(t.d, today())) <= 1) : sessUi.train;
+    const x = sessSuggest(G, train);
+    if (a === "copy") { sessUi.out = sessText(G, x, train); try { await navigator.clipboard.writeText(sessUi.out); toast("Vorschlag kopiert"); } catch (err) { toast("Kopieren nicht möglich, bitte im Feld markieren"); } }
+    else { c.sess = (Array.isArray(c.sess) ? c.sess : []).concat({ d: today(), who: G.map(p => p.k), train, t: x.topic.id }).slice(-200); save(); toast(train ? "Team-Training eingetragen" : "Abend eingetragen"); }
+  }
+  renderCrew();
+});
 function renderCrew() {
   const el = $("#crewBody"); if (!el) return;
   const P = crewAll(), c = crewState();
   const head = `<div class="crewtop">${c.name ? `<h2 class="crewteam">${esc(c.name)}</h2>` : ""}<div class="seg" role="group" aria-label="Ansicht"><button type="button" data-crew="view" data-v="0" aria-pressed="${!c.coach}" class="${c.coach ? "" : "on"}">Team</button><button type="button" data-crew="view" data-v="1" aria-pressed="${!!c.coach}" class="${c.coach ? "on" : ""}">${icon("team")}Coach</button></div></div>`;
-  el.innerHTML = head + crewPlanCardHtml(false) + (c.coach ? coachHtml(P) + foldHtml("crew-dash", "Team-Dashboard", crewDashHtml(P), { icon: "dashboard", sub: "Rollen, Pool, Lernstand, Teamthema" }) : crewDashHtml(P)) + crewSetupHtml() + crewAddHtml() + crewShareHtml();
+  el.innerHTML = head + crewPlanCardHtml(false) + (P.length >= 2 ? sessHtml(P) : "") + (c.coach ? seasonHtml(P) + coachHtml(P) + foldHtml("crew-dash", "Team-Dashboard", crewDashHtml(P), { icon: "dashboard", sub: "Rollen, Pool, Lernstand, Teamthema" }) : crewDashHtml(P)) + crewSetupHtml() + crewAddHtml() + crewShareHtml();
 }
 document.addEventListener("input", e => {
   const t = e.target; if (!t) return;
@@ -8216,6 +8383,8 @@ document.addEventListener("change", e => {
     else if (t.dataset.cp === "l") (pl.m[t.dataset.k] = pl.m[t.dataset.k] || {}).l = lessonById(t.value) ? t.value : "";
     else if (pl.s[+t.dataset.i]) { if (t.dataset.cps === "day") pl.s[+t.dataset.i].day = Math.max(0, Math.min(6, +t.value)); else if (COACH_SESS.some(y => y.id === t.value)) pl.s[+t.dataset.i].k = t.value; }
     crewUi.plan = ""; save(); renderCrew(); return; }
+  if (t.id === "seasonEnd") { const c = crewState(), se = seasonOf(c); if (se && /^\d{4}-\d{2}-\d{2}$/.test(t.value) && t.value > addDays(se.start, 13)) { se.end = t.value; c.season = se; crewUi.plan = ""; save(); renderCrew(); } return; }
+  if (t.dataset.crewlink !== undefined) { const c = crewState(); if (t.value && mateNames().includes(t.value)) c.link[t.dataset.crewlink] = t.value; else delete c.link[t.dataset.crewlink]; save(); return; }
   if (t.dataset.crewpick === undefined) return;
   if (!crewUi.pick) crewUi.pick = new Set();
   if (t.checked) crewUi.pick.add(t.dataset.crewpick); else crewUi.pick.delete(t.dataset.crewpick);
@@ -8234,7 +8403,12 @@ document.addEventListener("click", async e => {
   } else if (a === "role") {
     if (CREW_ROLES.includes(b.dataset.r)) { state.settings.mainRole = b.dataset.r; save(); applyPoolToPlan(); crewUi.code = ""; renderCrew(); }
   } else if (a === "del") {
-    delete c.members[b.dataset.k]; if (crewUi.pick) crewUi.pick.delete(b.dataset.k); crewUi.share = ""; save(); renderCrew();
+    delete c.members[b.dataset.k]; delete c.link[b.dataset.k]; if (sessUi.who) sessUi.who.delete(b.dataset.k); if (crewUi.pick) crewUi.pick.delete(b.dataset.k); crewUi.share = ""; save(); renderCrew();
+  } else if (a === "season") {
+    const v = ($("#seasonEnd") || {}).value || "", end = /^\d{4}-\d{2}-\d{2}$/.test(v) && v > addDays(today(), 13) ? v : addDays(crewWeek(), 7 * 15 + 5);
+    c.season = { start: crewWeek(), end, every: 2, wd: 5 }; UIFOLD["crew-season"] = true; crewUi.plan = ""; save(); renderCrew();
+  } else if (a === "severy" || a === "swd") {
+    const se = seasonOf(c); if (!se) return; se[a === "severy" ? "every" : "wd"] = +b.dataset.n; c.season = se; crewUi.plan = ""; save(); renderCrew();
   } else if (a === "view") {
     c.coach = b.dataset.v === "1"; save(); renderCrew();
   } else if (a === "lead") {
@@ -18121,7 +18295,7 @@ function appSeen(k, once) {
 }
 const PAGE_HELP = {
   dashboard: ["Dashboard", ["Oben wählst du Zeitraum, Rolle, Held und Modus. Die Filter gelten für alle Karten darunter.", "Die grosse Zahl ist deine Winrate im Ausschnitt, die Pfeile vergleichen mit dem gleich langen Zeitraum davor.", "Fahr mit dem Finger über ein Diagramm, dann siehst du die genauen Werte. «Tabelle» zeigt dieselben Zahlen als Liste.", "Tipp: Tippe unter «Deine Helden» einen Helden an. Dann vergleichst du nur Matches mit diesem Helden."]],
-  crew: ["Mein Team", ["Trag dein Kürzel ein (z. B. JU) und tipp auf «Code erstellen und kopieren». Schick den Code in euren Gruppenchat.", "Die Codes der anderen fügst du unter «Codes vom Team einfügen» ein. Ein neuer Code derselben Person ersetzt den alten.", "Oben steht dann das Team-Dashboard: Rollen, Heldenpool, Lernstand, ein gemeinsames Thema und Lücken. Es ist nur so aktuell wie die Codes.", "«Übersicht freigeben» macht einen Sammel-Code für Personen, die das Dashboard auch sehen dürfen.", "Coach: Tipp oben rechts auf «Coach». Dann siehst du eine Karte pro Mitglied, den Coaching-Plan der Woche und kannst jemanden zum Teamleader machen. Den Plan schickst du als Code in den Gruppenchat; wer ihn einfügt, sieht seinen Auftrag auf Heute."]],
+  crew: ["Mein Team", ["Trag dein Kürzel ein (z. B. JU) und tipp auf «Code erstellen und kopieren». Schick den Code in euren Gruppenchat.", "Die Codes der anderen fügst du unter «Codes vom Team einfügen» ein. Ein neuer Code derselben Person ersetzt den alten.", "Oben steht dann das Team-Dashboard: Rollen, Heldenpool, Lernstand, ein gemeinsames Thema und Lücken. Es ist nur so aktuell wie die Codes.", "«Übersicht freigeben» macht einen Sammel-Code für Personen, die das Dashboard auch sehen dürfen.", "Coach: Tipp oben rechts auf «Coach». Dann siehst du eine Karte pro Mitglied, den Coaching-Plan der Woche und kannst jemanden zum Teamleader machen. Den Plan schickst du als Code in den Gruppenchat; wer ihn einfügt, sieht seinen Auftrag auf Heute.", "Wer spielt gerade mit? Tipp die Personen an, die heute dabei sind. Du bekommst Rollen, Helden, ein Mini-Ziel und auf Wunsch ein kurzes Training. Der Saisonplan (Coach) legt fest, wie oft überhaupt trainiert wird; an allen anderen Abenden spielt ihr einfach."]],
   squad: ["Squad", ["Trag oben deine Teammates ein, genau wie im Spiel geschrieben. Die App erkennt sie in deinen abgeglichenen Matches.", "Die Karten vergleichen Matches mit und ohne Teammates: mit wem, mit welchen Helden, gegen welche Gegner und wie eure Rollen gegen die gegnerischen abschneiden.", "Im Match-Verlauf öffnet «Analyse» die Tabelle aller 12 Spieler eines Matches.", "Mit wenigen Matches schwanken die Zahlen stark. Blasse Zeilen beruhen auf weniger als 3 Matches."]],
   today: ["Heute", ["Oben steht gross, was jetzt dran ist: ein Schritt, ein Knopf.", "Darunter steht dein Tag als kurze Liste. Jede Zeile zeigt nur den Stand. Ein Tipp klappt sie auf und zeigt die Details.", "Die Farbe links sagt es dir auf einen Blick: pink ist jetzt dran, gelb noch offen, grün erledigt, grau nur zur Info.", "«Gespielt» und «Notiz» unten rechts gehen auf jeder Seite.", "Unten in der Leiste stehen fünf Bereiche. Unter «Alles» findest du jede Seite mit einem Satz, was sie kann."]],
   hub: ["Alles auf einen Blick", ["Hier steht jede Seite der App mit einem Satz, was sie kann, sortiert nach der Frage, die sie beantwortet.", "Der Punkt rechts: gelb heisst, dort steht etwas für dich an; grün heisst erledigt; grau ist nur Info.", "Das Suchfeld filtert die Seiten. «Alles durchsuchen» findet auch Helden, Lektionen und Begriffe."]],
