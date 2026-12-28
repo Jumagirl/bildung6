@@ -2056,7 +2056,8 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .sesslu { display: grid; gap: 6px; } .sesslr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .sesslr > b { min-width: 34px; }
 
 .crewrole { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 600; letter-spacing: .02em; vertical-align: middle; border: 1px solid var(--border); color: var(--text); }
-.crewrole.co { border-color: var(--gold, var(--accent)); } .crewrole.ld { border-color: var(--accent); }
+.crewrole.co { border-color: var(--gold, var(--accent)); } .crewrole.ld { border-color: var(--gold, var(--accent)); }
+.crewrole .crown { width: 1.05em; height: 1.05em; margin: -2px 3px 0 -1px; vertical-align: middle; fill: var(--gold, var(--accent)); }
 .leadlist { display: grid; gap: 6px; } .leadrow { display: grid; grid-template-columns: minmax(0, 1.4fr) auto auto minmax(0, 1.2fr); gap: 6px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .leadrow:last-child { border-bottom: 0; } .leadrow > :last-child:empty { display: none; }
 @media (max-width: 560px) { .leadrow { grid-template-columns: minmax(0, 1fr) auto; } }
@@ -8170,7 +8171,9 @@ function crewAll() {
 function crewCoachKey() { const c = crewState(); if (c.cplan || c.coach) return crewKey(c.me); if (c.plan && c.plan.by) return crewKey(c.plan.by); const m = Object.values(c.members || {}).find(x => x.ro === "coach"); return m ? m.k : ""; }
 function crewLeadKey() { const c = crewState(); if (c.lead) return crewKey(c.lead); const m = Object.values(c.members || {}).find(x => x.ro === "lead"); return m ? m.k : ""; }
 function crewRoleOf(k) { k = crewKey(k); if (!k) return ""; return k === crewCoachKey() ? "Coach" : k === crewLeadKey() ? "Teamleader" : ""; }
-const crewRoleTag = k => { const r = crewRoleOf(k); return r ? ` <span class="crewrole ${r === "Coach" ? "co" : "ld"}">${r}</span>` : ""; };
+// Wunsch der Nutzerin: Der Teamleader bekommt ein goldenes Krönchen hinter dem Namen.
+const CROWN_SVG = '<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><rect x="5" y="19" width="14" height="2" rx="1"/></svg>';
+const crewRoleTag = k => { const r = crewRoleOf(k); return r ? ` <span class="crewrole ${r === "Coach" ? "co" : "ld"}">${r === "Teamleader" ? CROWN_SVG : ""}${r}</span>` : ""; };
 const crewName = p => (p.you ? (crewKey(crewState().me) ? `${esc(p.k)} (du)` : "Du") : esc(p.k)) + crewRoleTag(p.k);
 function crewSetupHtml() {
   const c = crewState(), has = !!crewKey(c.me);
