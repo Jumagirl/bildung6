@@ -6,6 +6,7 @@ Dieses Skript holt sie bei Bedarf aus dem Marvel-Rivals-Wiki (wiki.gg) und setzt
 Artifact-Datei ein. Ohne Bilder zeigt die App Initialen mit Rollenring.
 
   python3 app_build.py icons      # lädt die Heldenbilder nach hero_img.json (braucht Pillow)
+  python3 app_build.py art        # lädt die grossen Heldenbilder (Oberkörper) nach hero_art.json (braucht Pillow)
   python3 app_build.py artifact   # schreibt artifact/rivals-coach.html (mit Bildern und deinen privaten Werten)
   python3 app_build.py friends    # schreibt artifact/rivals-coach-friends.html (ohne Bilder, ohne private Werte)
   python3 app_build.py file       # schreibt artifact/rivals-coach-fuer-freunde.html: eigenständige Datei zum Weitergeben
@@ -30,12 +31,14 @@ from zoneinfo import ZoneInfo
 HERE = Path(__file__).resolve().parent
 APP = HERE / "app" / "index.html"
 IMG = HERE / "hero_img.json"
+ART = HERE / "hero_art.json"
 PRIVATE = HERE / "private.json"
 OUT = HERE / "artifact" / "rivals-coach.html"
 OUT_FRIENDS = HERE / "artifact" / "rivals-coach-friends.html"
 OUT_FILE = HERE / "artifact" / "rivals-coach-fuer-freunde.html"
 API = "https://marvelrivals.wiki.gg/api.php"
 UA = {"User-Agent": "RivalsCoach/1.0 (persönliche Trainings-App; github.com/Jumagirl/bildung6)"}
+ALT_ART = {"Angela": "Angela full body artwork.png", "Blade": "Blade full body artwork.png", "Jeff the Land Shark": "Jeff The Landshark Full Body Artwork.png"}
 # Wiki-Dateinamen, die vom Muster „<Name> Icon.png“ abweichen
 ALT = {"Cyclops": "Cyclops.png", "Black Cat": "Black Cat.png", "Devil Dinosaur": "Devil Dinosaur.png", "Jeff the Land Shark": "Jeff The Landshark Icon.png"}
 
@@ -82,6 +85,46 @@ def icons():
     print(f"{len(out)} Bilder gespeichert, ohne Bild: {', '.join(missing) or '–'}")
 
 
+def art():
+    """Grosse Heldenbilder für Karten wie bei Rivals Vision: «<Name> Full Body Artwork.png» aus dem Wiki,
+    freigestellt, auf den Oberkörper zugeschnitten, 300 px hoch, WebP mit Transparenz. Nur für die eigene Version."""
+    from PIL import Image
+    names = hero_names()
+    out, missing = {}, []
+    for i in range(0, len(names), 20):
+        chunk = names[i:i + 20]
+        fn = {n: ALT_ART.get(n, f"{n} Full Body Artwork.png") for n in chunk}
+        d = api(action="query", titles="|".join("File:" + fn[n] for n in chunk), prop="imageinfo", iiprop="url")
+        norm = {x["to"]: x["from"] for x in d["query"].get("normalized", [])}
+        info = {norm.get(p["title"], p["title"]): (p.get("imageinfo") or [None])[0] for p in d["query"]["pages"].values()}
+        for name in chunk:
+            ii = info.get("File:" + fn[name])
+            if not ii:
+                missing.append(name)
+                continue
+            data = urllib.request.urlopen(urllib.request.Request(ii["url"], headers=UA), timeout=60).read()
+            im = Image.open(io.BytesIO(data)).convert("RGBA")
+            l, t, r, b = im.getbbox() or (0, 0, *im.size)
+            h = b - t
+            # Oberkörper: obere 58 % der Figur, in der Breite um die Mitte der Figur, Seitenverhältnis 4:5
+            ch = int(h * 0.58)
+            cw = int(ch * 0.8)
+            # Mitte am Kopf ausrichten: Schwerpunkt der deckenden Pixel im oberen Fünftel der Figur
+            # (Umhänge, Flügel und Waffen verschieben sonst die Mitte der ganzen Figur)
+            band = im.crop((l, t, r, t + max(1, h // 5))).getchannel("A").point(lambda v: 255 if v > 128 else 0)
+            cols = [sum(1 for y in range(0, band.size[1], 2) if band.getpixel((x, y))) for x in range(0, band.size[0], 2)]
+            tot = sum(cols) or 1
+            cx = l + int(sum(i * 2 * c for i, c in enumerate(cols)) / tot)
+            x0 = max(0, min(im.size[0] - cw, cx - cw // 2))
+            im = im.crop((x0, t, x0 + cw, t + ch)).resize((240, 300), Image.LANCZOS)
+            buf = io.BytesIO()
+            im.save(buf, "WEBP", quality=70, method=6)
+            out[name] = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+            time.sleep(0.4)
+    ART.write_text(json.dumps(out), encoding="utf-8")
+    print(f"{len(out)} grosse Bilder gespeichert ({ART.stat().st_size // 1024} KB), ohne Bild: {', '.join(missing) or '–'}")
+
+
 def strip_wrapper(s):
     a = s.index("<title>")
     b = s.rindex("</script>") + len("</script>")
@@ -95,6 +138,11 @@ def artifact(friends=False, standalone=False):
         a, b = s.index("/* HERO-IMG:BEGIN */"), s.index("/* HERO-IMG:END */")
         s = s[:a] + "/* HERO-IMG:BEGIN */\nconst HERO_IMG = " + json.dumps(imgs, separators=(",", ":")) + ";\n" + s[b:]
         print(f"{len(imgs)} Heldenbilder eingesetzt")
+        if ART.exists():
+            arts = json.loads(ART.read_text(encoding="utf-8"))
+            a, b = s.index("/* HERO-ART:BEGIN */"), s.index("/* HERO-ART:END */")
+            s = s[:a] + "/* HERO-ART:BEGIN */\nconst HERO_ART = " + json.dumps(arts, separators=(",", ":")) + ";\n" + s[b:]
+            print(f"{len(arts)} grosse Heldenbilder eingesetzt")
     else:
         print("Ohne Heldenbilder" + ("" if friends else " (erst `icons` ausführen)"))
     if not friends and PRIVATE.exists():
@@ -120,6 +168,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "icons":
         icons()
+    elif cmd == "art":
+        art()
     elif cmd == "artifact":
         artifact()
     elif cmd == "friends":

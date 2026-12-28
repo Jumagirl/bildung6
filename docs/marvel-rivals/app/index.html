@@ -1920,7 +1920,97 @@ details.card.cfold[open] { padding: 0 18px 18px; }
 details.card.cfold[open] > summary.card-head { margin: 0 -18px 10px; }
 .subnav .submore .chev { display: inline-block; width: 6px; height: 6px; margin-left: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-3px) rotate(45deg); }
 .subnav .submore .chev.up { transform: translateY(1px) rotate(-135deg); }
+
+/* ---------- Kennzahlen-Leiste (Mini-Dashboard) ---------- */
+.kpirow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+.kpirow.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kpt { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; text-align: left; font: inherit; color: inherit; }
+button.kpt { cursor: pointer; } button.kpt:hover { background: var(--surface-2); }
+.kpl { font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpv { font-size: 1.55rem; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.kpv i { font-style: normal; font-size: .6em; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.kpt small { font-size: .74rem; color: var(--muted); line-height: 1.3; }
+.kpb { display: block; height: 5px; border-radius: 3px; background: var(--surface-3); overflow: hidden; margin: 3px 0 1px; }
+.kpb > i { display: block; height: 100%; border-radius: 3px; background: var(--area, var(--accent)); }
+.kpt.good .kpv { color: var(--good-text, var(--good)); } .kpt.good .kpb > i { background: var(--good); }
+.kpt.bad .kpv { color: var(--bad); }
+.kpt.todo .kpv { color: var(--warn); }
+.kpt.gold .kpv { color: var(--gold); }
+.hubkh { font-size: 1rem; margin: 4px 0 8px; font-weight: 500; }
+@media (max-width: 700px) { .kpirow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .kpirow.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kpv { font-size: 1.35rem; } .kpt { padding: 10px 12px; } }
+@media (max-width: 380px) { .kpirow.k3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Weisse Knöpfe in den Bannern (Plan, Lektionen) passen im Stil «Klar» zum goldenen Hauptknopf */
+:root[data-look="klar"] .hero-banner .btn[style] { background: var(--accent-soft) !important; color: var(--accent-strong) !important; }
+
+/* ---------- Auf einen Blick: Schwächen mit Symbol und Balken, Stärken/Schwächen im Profil ---------- */
+.wkglance { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+.wkchip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 7px; border-radius: 999px; font-size: .8rem; background: color-mix(in srgb, var(--bad) 13%, transparent); color: var(--text); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); }
+.wkchip svg.i { width: 15px; height: 15px; color: var(--bad); }
+.wkw { border-left: 3px solid var(--bad); padding: 10px 0 10px 12px; margin: 0 0 10px; border-top: 0 !important; }
+.wkw.t-enemy { border-left-color: var(--warn); }
+.wkwh { display: flex; align-items: center; gap: 9px; }
+.wkic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.wkw.t-enemy .wkic { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+.wkic svg.i { width: 18px; height: 18px; }
+.wkviz { margin: 9px 0 4px; display: grid; gap: 5px; }
+.wkcmp { display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: .82rem; }
+.wkcmp span { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+.wkcmp b { font-variant-numeric: tabular-nums; font-weight: 500; }
+.wkbar { position: relative; height: 8px; border-radius: 4px; background: var(--surface-3); overflow: visible; }
+.wkbar > i { display: block; height: 100%; border-radius: 4px; }
+.wkbar > i.bad { background: var(--bad); } .wkbar > i.ok { background: var(--good); } .wkbar > i.ref { background: var(--muted); opacity: .7; }
+.wkbar > u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); opacity: .6; }
+.wklab { display: flex; gap: 8px; align-items: baseline; font-size: .8rem; color: var(--muted); }
+.wklab b { color: var(--text); font-size: 1rem; font-weight: 500; }
+.wkmore > summary, .wkhow > summary { font-size: .84rem; }
+.swgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 8px; margin: 8px 0; }
+.swbox { border-radius: 12px; padding: 10px 12px 6px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 8px; }
+.swgrid .swbox { margin: 0; }
+.swh { display: flex; align-items: center; gap: 6px; font-size: .86rem; }
+.swh svg.i { width: 17px; height: 17px; }
+.swbox.good { border-color: color-mix(in srgb, var(--good) 35%, transparent); background: color-mix(in srgb, var(--good) 7%, var(--surface-2)); } .swbox.good .swh svg.i { color: var(--good); }
+.swbox.bad { border-color: color-mix(in srgb, var(--bad) 35%, transparent); background: color-mix(in srgb, var(--bad) 7%, var(--surface-2)); } .swbox.bad .swh svg.i { color: var(--bad); }
+.swbox.tip .swh svg.i { color: var(--gold); }
+.swl { margin: 6px 0 4px; padding-left: 18px; font-size: .9rem; }
+.swl li { margin-bottom: 4px; }
+.swbox.good .swl li::marker { color: var(--good); } .swbox.bad .swl li::marker { color: var(--bad); } .swbox.tip .swl li::marker { color: var(--gold); }
 .cardart { display: none; }
+/* ---------- Grosse Heldenbilder (Rivals-Vision-Idee: Figur rechts in der Karte) ---------- */
+:root[data-look="klar"] .cardart.big { filter: none; opacity: .95; background-size: contain; background-repeat: no-repeat; background-position: right bottom;
+  width: min(52%, 230px); max-height: none; height: 100%; top: auto; bottom: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%); -webkit-mask-composite: source-over; mask-composite: add; }
+:root[data-look="klar"][data-theme="light"] .cardart.big { opacity: .9; }
+/* Hohe Karten (Profil, Heldenkarte): Bild oben rechts, nach unten ausgeblendet, damit Zahlen frei bleiben */
+:root[data-look="klar"] .hasart:not(.nowcard) > .cardart.big { height: 220px; top: 0; bottom: auto; background-position: right top;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%), linear-gradient(180deg, #000 55%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 50%), linear-gradient(180deg, #000 55%, transparent 100%); mask-composite: intersect; }
+:root[data-look="klar"] .hero-card.hasart .hero-card-head, :root[data-look="klar"] .hero-card.hasart .hcstats { max-width: 72%; }
+:root[data-look="klar"] .hero-card.hasart .hcm { display: none; }
+:root[data-look="klar"] .hero-card.hasart { min-height: 180px; }
+:root[data-look="klar"] .wkcard.hasart .cardart.big { width: min(40%, 170px); height: 190px; top: 0; bottom: auto; background-position: right top;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%), linear-gradient(180deg, #000 60%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 50%), linear-gradient(180deg, #000 60%, transparent 100%); mask-composite: intersect; }
+:root[data-look="klar"] .wkcard.hasart .card-head, :root[data-look="klar"] .wkcard.hasart .wkglance { max-width: 70%; }
+:root[data-look="klar"] .bootart .cardart.big { height: 230px; top: 0; bottom: auto; background-position: right top;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%), linear-gradient(180deg, #000 55%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 50%), linear-gradient(180deg, #000 55%, transparent 100%); mask-composite: intersect; }
+:root[data-look="klar"] .hasart .pfhead { padding-right: 34%; }
+.podium { display: none; }
+:root[data-look="klar"] .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+.pod { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 150px; padding: 10px; text-align: left;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; color: inherit; font: inherit; cursor: pointer; }
+.pod:hover { border-color: color-mix(in srgb, var(--text) 25%, transparent); }
+.pod > *:not(.cardart) { position: relative; z-index: 1; }
+:root[data-look="klar"] .pod .cardart { width: 100%; height: 100%; max-height: none; top: 0; right: 0; opacity: .9; background-position: center top; background-size: cover;
+  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 85%); mask-image: linear-gradient(180deg, #000 35%, transparent 85%); -webkit-mask-composite: source-over; mask-composite: add; filter: none; }
+:root[data-look="klar"] .pod .cardart:not(.big) { opacity: .4; filter: blur(.5px); }
+.podn { position: absolute !important; top: 8px; left: 10px; font-size: 1.3rem; font-weight: 600; color: var(--text); text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.pod.p1 .podn { color: var(--gold); }
+.podt b { display: block; font-weight: 500; font-size: .92rem; line-height: 1.15; overflow-wrap: anywhere; }
+.podt small, .podv small { color: var(--muted); font-size: .72rem; }
+.podv b { font-size: 1.05rem; font-weight: 500; color: var(--good-text, var(--good)); font-variant-numeric: tabular-nums; margin-right: 4px; }
+@media (max-width: 380px) { .pod { min-height: 130px; padding: 8px; } .podt b { font-size: .84rem; } }
+
 :root[data-look="klar"] .hasart { position: relative; overflow: hidden; }
 :root[data-look="klar"] .hasart > *:not(.cardart) { position: relative; z-index: 1; }
 :root[data-look="klar"] .cardart { display: block; position: absolute; z-index: 0; top: 0; right: 0; width: min(58%, 260px); height: 100%; max-height: 240px; pointer-events: none;
@@ -1948,6 +2038,39 @@ details.card.cfold[open] > summary.card-head { margin: 0 -18px 10px; }
   :root[data-look="klar"] .subnav { padding-top: 6px; }
 }
 .mobile-tools .msearch span { display: none; }
+
+/* ================= Stil «Klar»: ruhige Farben (Rückmeldung 28.12.: «hochwertig, modern», wie die erste Klar-Version) =================
+   Grundsatz: Zahlen und Titel weiss, Flächen dunkel und neutral. Farbe nur als kleines Zeichen (Punkt, Strich, Balken, Symbol),
+   nie als gefärbte Fläche oder farbiger Text. Ausnahme wie bei Rivals Vision: Win-Werte grün, Veränderung ▲ grün / ▼ rot. */
+:root[data-look="klar"] .kpt .kpv, :root[data-look="klar"] .kpt.good .kpv, :root[data-look="klar"] .kpt.bad .kpv, :root[data-look="klar"] .kpt.todo .kpv, :root[data-look="klar"] .kpt.gold .kpv { color: var(--text); }
+:root[data-look="klar"] .kpb > i, :root[data-look="klar"] .kpt.good .kpb > i { background: var(--text); opacity: .85; }
+:root[data-look="klar"] .kpt .kpl::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--surface-3); }
+:root[data-look="klar"] .kpt.good .kpl::before { background: var(--good); }
+:root[data-look="klar"] .kpt.todo .kpl::before { background: var(--warn); }
+:root[data-look="klar"] .kpt.bad .kpl::before { background: var(--bad); }
+:root[data-look="klar"] .kpt.gold .kpl::before { background: var(--gold); }
+/* Hilfe-Knopf neutral */
+:root[data-look="klar"] .helpbtn { border-color: var(--border); color: var(--text-2); }
+:root[data-look="klar"] .helpbtn b { background: var(--surface-3); color: var(--text); }
+:root[data-look="klar"] .helpbtn:hover, :root[data-look="klar"] .helpbtn[aria-expanded="true"] { border-color: color-mix(in srgb, var(--text) 30%, transparent); }
+:root[data-look="klar"] .helpbtn.new { box-shadow: none; border-color: color-mix(in srgb, var(--text) 35%, transparent); }
+/* Banner: fast neutral, nur ein Hauch der Bereichsfarbe */
+:root[data-look="klar"] .hero-banner { background: linear-gradient(120deg, var(--surface) 45%, color-mix(in srgb, var(--area) 9%, var(--surface)) 100%); }
+:root[data-look="klar"] .hero-banner .nowlbl { color: var(--text-2); }
+/* Listen: Pool nicht als Goldfläche, Rollen-Untertitel grau */
+:root[data-look="klar"] .mtr.mine { background: transparent; }
+:root[data-look="klar"] .mth small { color: var(--muted); }
+:root[data-look="klar"] .hrn small { color: var(--muted); }
+:root[data-look="klar"] .hrn small svg { opacity: .8; }
+/* Schwächen: neutrale Flächen, Rot nur am Symbol, am Strich und am eigenen Balken */
+:root[data-look="klar"] .wkchip { background: var(--surface-2); border-color: var(--border); }
+:root[data-look="klar"] .wkic, :root[data-look="klar"] .wkw.t-enemy .wkic { background: var(--surface-2); }
+:root[data-look="klar"] .wkw { border-left-width: 2px; }
+/* Stärken und Schwächen: neutrale Kästen, Farbe nur am Symbol */
+:root[data-look="klar"] .swbox.good, :root[data-look="klar"] .swbox.bad, :root[data-look="klar"] .swbox.tip { background: var(--surface-2); border-color: var(--border); }
+:root[data-look="klar"] .swbox .swl li::marker { color: var(--muted); }
+/* Badges und Chips ohne Farbfläche */
+:root[data-look="klar"] .badge.ok, :root[data-look="klar"] .badge.warn, :root[data-look="klar"] .badge.bad { background: var(--surface-2); color: var(--text-2); }
 
 @media (max-width: 900px) { .head-actions { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; gap: 6px; padding-bottom: 2px; } .head-actions::-webkit-scrollbar { display: none; } .head-actions > * { flex: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -2711,6 +2834,7 @@ details.card.cfold[open] > summary.card-head { margin: 0 -18px 10px; }
 <section id="tab-quiz" hidden>
   <div class="card">
     <div class="card-head"><h2 data-icon="quiz">Quiz</h2><span class="badge" id="quizScore"></span></div>
+    <div id="quizKpi"></div>
     <div class="chips" id="quizModes" style="margin-bottom:14px"></div>
     <div id="quizBox"></div>
   </div>
@@ -4667,6 +4791,15 @@ const EFFECTS = [
 
 // ---------- Icons ----------
 const ICONS = {
+  skull: '<path d="M12 3a7 7 0 0 0-7 7c0 2.4 1.2 4.1 3 5.2V18a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.8c1.8-1.1 3-2.8 3-5.2a7 7 0 0 0-7-7z"/><circle cx="9.3" cy="10.5" r="1.4"/><circle cx="14.7" cy="10.5" r="1.4"/><path d="M10.5 19v2M13.5 19v2"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  sword: '<path d="M14.5 4H20v5.5L10 19.5 5.5 15z"/><path d="M8 13l3 3M4 20l2.5-2.5"/>',
+  shield: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/>',
+  swords: '<path d="M4 4l9 9M20 4l-9 9M4 4h4M4 4v4M20 4h-4M20 4v4"/><path d="M7 14l3 3M17 14l-3 3M5 19l3-3M19 19l-3-3"/>',
+  plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  minus: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  alert: '<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   log: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   analysis: '<path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/>',
@@ -5333,8 +5466,23 @@ function heroHit(h, q) {
 const HERO_IMG = {};
 /* HERO-IMG:END */
 const heroImgOf = name => HERO_IMG[String(name).replace(/ \(.*\)$/, "")] || "";
+// Grosse Heldenbilder (Oberkörper, freigestellt) aus dem Wiki, nur in der eigenen Version (app_build.py art)
+/* HERO-ART:BEGIN */
+const HERO_ART = {};
+/* HERO-ART:END */
+const heroArtOf = name => HERO_ART[String(name).replace(/ \(.*\)$/, "")] || "";
+// Kennzahlen-Leiste (Mini-Dashboard) wie im Profil: grosse Zahl, kurze Beschriftung, optional Balken und Zusatz.
+// Alle Werte kommen aus dem eigenen Stand (Plan, Lektionen, Matches), nie aus Schätzungen ohne Kennzeichen.
+// it: { l: Beschriftung, v: Wert (HTML), s: Zusatz, p: Anteil 0..1 für den Balken, t: "good" | "bad" | "todo" | "gold", go: Seite zum Antippen }
+function kpiRow(items, cls) {
+  const one = x => { const tag = x.go ? "button" : "div", go = x.go ? ` type="button" data-go-tab="${x.go}"` : "";
+    return `<${tag} class="kpt${x.t ? " " + x.t : ""}"${go}><span class="kpl">${x.l}</span><b class="kpv">${x.v}</b>${x.p != null && isFinite(x.p) ? `<i class="kpb"><i style="width:${Math.round(Math.max(0, Math.min(1, x.p)) * 100)}%"></i></i>` : ""}${x.s ? `<small>${x.s}</small>` : ""}</${tag}>`; };
+  return `<div class="kpirow${cls ? " " + cls : ""}">${items.filter(Boolean).map(one).join("")}</div>`;
+}
+const kpiWeek = () => { const from = addDays(today(), -6), ms = state.matches.filter(m => m.date >= from), w = ms.filter(m => m.result === "W").length; return { n: ms.length, w, l: ms.filter(m => m.result === "L").length, wr: ms.length ? w / ms.length : NaN }; };
 // Heldenbild rechts in grossen Karten, wie bei Rivals Vision. Nur im Stil «Klar» sichtbar (CSS .cardart).
-const cardArt = name => { const u = name && heroImgOf(name); return u ? `<i class="cardart" aria-hidden="true" style="background-image:url('${u}')"></i>` : ""; };
+// Mit grossem Bild: scharf, rechts unten, nach links ausgeblendet. Sonst das kleine Bild, weich und blass.
+const cardArt = name => { const a = name && heroArtOf(name), u = a || (name && heroImgOf(name)); return u ? `<i class="cardart${a ? " big" : ""}" aria-hidden="true" style="background-image:url('${u}')"></i>` : ""; };
 function av(name, size) {
   const role = heroRole(name), src = heroImgOf(name);
   return `<span class="av ${role} ${size || ""}${src ? " pic" : ""}" title="${esc(name)} · ${esc(role)}" aria-hidden="true">${src ? `<img src="${src}" alt="" decoding="async">` : esc(initials(name))}</span>`;
@@ -5768,14 +5916,15 @@ function ultGuideHtml(x, name) {
     ${(x.uu || []).length ? `<details class="cp"><summary><span class="cp-name small muted">Was bei dieser Ult nicht sicher belegt ist</span></summary><div class="cp-body" style="padding-left:14px"><ul class="small muted">${x.uu.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></details>` : ""}
   </div></details>`;
 }
+const swList = a => `<ul class="swl">${(a || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
 function heroProfileHtml(name) {
   const x = PROF[name];
   if (!x) return "";
   const list = a => `<ul>${a.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
   const rel = x.aenderungen.filter(a => /^S1\d/.test(a.wann) || /Hotfix|2026/.test(a.wann));
   return `<p style="margin:0 0 6px"><b>Rolle im Team:</b> ${esc(x.spielstil)}</p>
-    <div class="grid-2" style="gap:8px 18px"><div><b class="small">Stärken</b>${list(x.staerken)}</div><div><b class="small">Schwächen</b>${list(x.schwaechen)}</div></div>
-    <b class="small">Tipps</b>${list(x.tipps)}
+    <div class="swgrid"><div class="swbox good"><b class="swh">${icon("plus")}Stärken</b>${swList(x.staerken)}</div><div class="swbox bad"><b class="swh">${icon("minus")}Schwächen</b>${swList(x.schwaechen)}</div></div>
+    <div class="swbox tip"><b class="swh">${icon("bulb")}Tipps</b>${swList(x.tipps)}</div>
     ${x.support_hinweis ? `<p class="small"><b>Als Support:</b> ${esc(x.support_hinweis)}</p>` : ""}
     ${x.synergie.length ? `<b class="small">Passt gut zu, und warum</b><ul>${x.synergie.map(s => `<li><b>${esc(s.held)}:</b> ${esc(s.warum)}</li>`).join("")}</ul>` : ""}
     ${x.counter.length ? `<b class="small">Wer ${esc(name)} kontert, laut Quellen</b>${counterSrcListHtml(name)}` : ""}
@@ -6207,8 +6356,10 @@ function metaStatHtml() {
   const chip = (k, v, label) => `<button type="button" class="chip ${metaUi[k] === v ? "on" : ""}" data-m="${k}" data-v="${esc(v)}">${esc(label)}</button>`;
   const dlt = x => { const o = V && V.win[x.held]; if (!isFinite(o)) return `<span class="mtd">–</span>`; const d = x.win - o; return Math.abs(d) < 0.05 ? `<span class="mtd">0</span>` : `<span class="mtd ${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"}${mf1(Math.abs(d))}</span>`; };
   const row = (x, i) => `<button type="button" class="mtr${pool.includes(x.held) ? " mine" : ""}" data-m="guide" data-v="${esc(x.held)}"><span class="mtn">${i + 1}</span>${av(x.held, "sm")}<span class="mth">${esc(x.held)}${pool.includes(x.held) ? "<small>dein Pool</small>" : ""}</span><span class="mtv w${x.win >= 50 ? " good" : ""}">${mf1(x.win)}<i>%</i></span>${dlt(x)}<span class="mtv">${mf1(x.pick)}<i>%</i></span><span class="mtv">${mf1(x.ban)}<i>%</i></span></button>`;
+  const lab = { win: "Win", pick: "Pick", ban: "Ban" }[metaUi.sort] || "Win";
+  const podium = rows.length >= 3 ? `<div class="podium">${rows.slice(0, 3).map((x, i) => `<button type="button" class="pod p${i + 1}" data-m="guide" data-v="${esc(x.held)}">${cardArt(x.held)}<span class="podn">${i + 1}</span><span class="podt"><b>${esc(x.held)}</b><small>${esc(ROLE_DE[x.rolle] || x.rolle)}</small></span><span class="podv"><b>${numDe(x[metaUi.sort || "win"].toFixed(1))} %</b><small>${lab}</small></span></button>`).join("")}</div>` : "";
   return `<div class="chips" style="margin-bottom:6px">${chip("statRole", "", "Alle")}${ROLES.map(r => chip("statRole", r, ROLE_DE[r])).join("")}</div>
-    <div class="mtab"><div class="mthead"><span>${plural(rows.length, "Held", "Helden")}</span>${[["win", "Win"], ["", "±"], ["pick", "Pick"], ["ban", "Ban"]].map(([k, l]) => k ? `<button type="button" class="${metaUi.sort === k ? "on" : ""}" data-m="sort" data-v="${k}">${metaUi.sort === k ? "▾ " : ""}${l}</button>` : `<span title="Veränderung der Winrate seit ${V ? esc(V.zeitraum) : "–"}">${l}</span>`).join("")}</div>
+    ${podium}<div class="mtab"><div class="mthead"><span>${plural(rows.length, "Held", "Helden")}</span>${[["win", "Win"], ["", "±"], ["pick", "Pick"], ["ban", "Ban"]].map(([k, l]) => k ? `<button type="button" class="${metaUi.sort === k ? "on" : ""}" data-m="sort" data-v="${k}">${metaUi.sort === k ? "▾ " : ""}${l}</button>` : `<span title="Veränderung der Winrate seit ${V ? esc(V.zeitraum) : "–"}">${l}</span>`).join("")}</div>
     ${shown.map(row).join("")}</div>
     ${rows.length > shown.length ? `<div class="row mt"><button type="button" class="btn ghost small" data-m="all">Alle ${rows.length} Helden zeigen</button></div>` : ""}
     <details class="mtsrc"><summary>Woher die Zahlen kommen</summary><p class="muted small">${esc(S.hinweis)} ${esc(S.umfang)}, ${esc(S.zeitraum)}. Quelle: ${esc(S.quelle)}.${V ? ` «±» ist die Veränderung der Winrate in Prozentpunkten seit ${esc(V.zeitraum)} (${esc(V.quelle)}). Season 11 und 11.5 haben viele Helden verändert, deshalb ist der Unterschied gross.` : ""} Antippen öffnet den Helden im Helden-Guide.</p></details>`;
@@ -6843,6 +6994,14 @@ function renderHub() {
     <div class="card hubtop"><div class="hubsearch">${icon("search")}<input type="search" id="hubQ" aria-label="Seite finden" placeholder="Seite finden, z. B. Counter, Aim, Replay" value="${esc(hubUi.q)}" autocomplete="off"></div>
       <div class="hubmeta"><button type="button" class="level-chip lv${lv}" data-go-tab="plan"><span class="dot"></span>Stufe ${lv} · ${esc(lvInfo(lv).name)}</button><span class="hubsave" id="hubSave">${hubSaveHtml()}</span></div>
       <p class="small muted hubleg"><span class="hubdot st-todo"></span>steht an <span class="hubdot st-ok"></span>erledigt <span class="hubdot"></span>nur Info · <button type="button" class="linkbtn" data-opensearch>Alles durchsuchen (auch Helden und Begriffe)</button></p></div>
+    ${(() => { const cur = planStarted() ? Math.min(PLAN_N, planDoneCount() + 1) : 0, ln = Object.keys(lessonsDone()).length, lt = (typeof LESSONS !== "undefined" ? LESSONS.length : 0), W = kpiWeek();
+      const todo = AREAS.flatMap(a => a.tabs).filter(t => t !== "hub" && (hubStatus(t) || [])[0] === "todo").length;
+      return `<h2 class="hubkh">Dein Stand</h2>` + kpiRow([
+        { l: "Trainingsplan", v: planStarted() ? `Tag ${cur}<i>/${PLAN_N}</i>` : "–", p: planStarted() ? planDoneCount() / PLAN_N : null, s: planStarted() ? `Phase ${phaseOf(cur).id}: ${esc(phaseOf(cur).name)}` : "noch nicht gestartet", go: "plan" },
+        { l: "Lektionen", v: `${ln}<i>/${lt}</i>`, p: lt ? ln / lt : null, s: "abgeschlossen", go: "lessons" },
+        { l: "Matches", v: String(W.n), s: W.n ? `${W.w} S · ${W.l} N · letzte 7 Tage` : "letzte 7 Tage", go: "profile" },
+        { l: "Steht an", v: String(todo), t: todo ? "todo" : "good", s: todo ? (todo === 1 ? "Seite mit gelbem Punkt" : "Seiten mit gelbem Punkt") : "alles erledigt" }
+      ]); })()}
     ${AREAS.map(a => `<section class="hubgrp" data-garea="${a.id}"><h2>${icon(a.icon)}<span>${esc(a.label)}</span><small>${esc(a.q)}</small></h2><div class="hublist">${a.tabs.filter(t => t !== "hub").map(hubRowHtml).join("")}</div></section>`).join("")}
     <p class="small muted hubnone" id="hubNone" hidden>Keine Seite passt. <button type="button" class="linkbtn" data-opensearch>In allen Inhalten suchen</button></p>
     ${steps}${tour}
@@ -9839,7 +9998,7 @@ function renderHeroes() {
     const pc = personalCounters(h.name);
     const g = meta.get(h.name), r = rd.get(h.name);
     const hs = summary(heroOnly(stats[h.name] || []));
-    return `<div class="card hero-card ${h.role}">
+    return `<div class="card hero-card ${h.role}${heroArtOf(h.name) ? " hasart" : ""}">${heroArtOf(h.name) ? cardArt(h.name) : ""}
       <div class="hero-card-head">${av(h.name, "xl")}<div class="hch"><div class="hcr">${roleIcon(h.role)}${esc(ROLE_DE[h.role] || h.role)}</div><h2>${esc(h.name)}</h2>${heroAliases(h.name).length ? `<div class="small muted">auch: ${esc(heroAliases(h.name).join(", "))}</div>` : ""}</div>
         ${s.n ? `<div class="hcm" title="${s.n} Matches, ${pct(s.wr)} Siege">${ring(Math.min(1, s.n / 20), String(s.n))}<span>Matches</span></div>` : ""}</div>
       ${s.n ? `<div class="hcstats"><div><b>${pct(s.wr)}</b><span>Winrate</span></div><div><b>${isFinite(hs.kda) ? numDe(hs.kda.toFixed(2)) : "–"}</b><span>KDA</span></div><div><b>${isFinite(hs.d10) ? numDe(hs.d10.toFixed(1)) : "–"}</b><span>Tode/10 Min</span></div></div>` : ""}
@@ -10286,7 +10445,13 @@ function renderGoals() {
   const open = openGoals(), closed = state.goals.filter(g => g.done).reverse(), ag = open[0];
   // Wochenziel zuerst: Streifen mit Fortschritt (oder Vorschläge), darunter das laufende Ziel mit allen Aufgaben. Das Formular und frühere
   // Ziele stehen eingeklappt weiter unten, damit die Seite kurz bleibt.
-  $("#goalTop").innerHTML = goalStripHtml("week");
+  { const W = kpiWeek(), gt = ag ? goalTasks(ag) : [], gd = ag ? gt.filter(t => taskDone(ag, t.id)).length : 0, left = ag && ag.due ? Math.max(0, Math.round((Date.parse(ag.due + "T12:00:00") - Date.parse(today() + "T12:00:00")) / 864e5)) : null;
+    $("#goalTop").innerHTML = kpiRow([
+      ag ? { l: "Wochenziel", v: `${gd}<i>/${gt.length}</i>`, p: gt.length ? gd / gt.length : 0, t: gt.length && gd >= gt.length ? "good" : "todo", s: "Aufgaben erledigt" } : { l: "Wochenziel", v: "–", t: "todo", s: "noch keins gesetzt" },
+      { l: "Noch", v: left == null ? "–" : `${left}<i> ${left === 1 ? "Tag" : "Tage"}</i>`, s: ag && ag.due ? `bis ${fmtDate(ag.due)}` : "ohne Enddatum" },
+      { l: "Matches", v: String(W.n), s: W.n ? `${W.w} S · ${W.l} N · letzte 7 Tage` : "letzte 7 Tage", go: "log" },
+      { l: "Winrate", v: W.n ? `${Math.round(W.wr * 100)}<i>%</i>` : "–", t: W.n >= 5 ? (W.wr >= .5 ? "good" : "bad") : "", s: W.n >= 5 ? "letzte 7 Tage" : "ab 5 Matches aussagekräftig" }
+    ]) + goalStripHtml("week"); }
   { const nf = $("#goalNewFold"); if (nf && !nf.dataset.init) { nf.dataset.init = "1"; nf.open = false; }
     const of = $("#goalOldFold"); if (of) { of.hidden = !closed.length; $("#goalOldSub").textContent = plural(closed.length, "erreichtes Ziel", "erreichte Ziele"); } }
   const card = g => {
@@ -11258,8 +11423,14 @@ function renderLessons() {
         <h2 style="font-size:1.35rem;margin-top:4px">${esc(next.title)}</h2><p>${esc(next.goal)}</p>
         <div class="row mt" style="position:relative"><button class="btn" type="button" data-lesson="${next.id}" style="background:#fff;color:#2b1f8f">${started ? "Lektion fortsetzen" : "Lektion starten"} →</button></div>`;
     }
-    today_.innerHTML = `<div class="card hero-banner lesson-hero"><div style="flex:1;min-width:240px">${main}</div>
-      <div class="lesson-stats"><div>${ring(n / total, `${n}/${total}`)}<span>Lektionen</span></div><div><b>🔥 ${streak}</b><span>${streak === 1 ? "Tag" : "Tage"} in Folge</span></div></div></div>`;
+    const wk = Object.values(lessonsDone()).filter(x => x && x.date >= addDays(today(), -6)).length, due = dueQs(false).length + dueHs().length;
+    today_.innerHTML = `<div class="card hero-banner lesson-hero"><div style="flex:1;min-width:240px">${main}</div></div>`
+      + kpiRow([
+        { l: "Lektionen", v: `${n}<i>/${total}</i>`, p: n / total, s: `${Math.round(n / total * 100)} % geschafft` },
+        { l: "Diese Woche", v: String(wk), s: "in den letzten 7 Tagen" },
+        { l: "Serie", v: `${streak}<i> ${streak === 1 ? "Tag" : "Tage"}</i>`, t: streak ? "gold" : "", s: "Lektionen in Folge" },
+        { l: "Wiederholen", v: String(due), t: due ? "todo" : "good", s: due ? "Fragen fällig, im Quiz" : "nichts fällig", go: "quiz" }
+      ]);
   }
   const extras = [];
   if (planStarted() && info && info.why !== "course") extras.push(["info", `Die Lektionen folgen deinem Trainingsplan: Jeder Tag hat seine Lektion, so lernst du jedes Thema zuerst und übst es danach.${missed.length ? `<br><b>Noch offen aus früheren Tagen:</b> ${missed.slice(0, 5).map(m => `<button class="linkbtn" type="button" data-lesson="${m.id}" data-from-day="${m.day}">Lektion ${lessonNo(m.id)} (Tag ${m.day})</button>`).join(", ")}` : ""}`]);
@@ -11901,7 +12072,16 @@ function planHomeHtml() {
       <p>${esc(modeText(d) || "Ausgangswerte")}${cal && gap !== 0 ? ` · Laut Startdatum wäre heute Tag ${cal} (${gap > 0 ? `${gap} Tag${gap === 1 ? "" : "e"} im Rückstand` : `${-gap} Tag${gap === -1 ? "" : "e"} voraus`})` : ""}</p>
       ${(() => { const id = dayLessons(cur)[0]; if (!id) return ""; const l = lessonById(id), dn = lessonsDone()[id]; return `<p class="small" style="position:relative">📘 Lektion dazu: <b>${esc(l.title)}</b> (ca. ${l.minutes} Min.) · ${dn ? "erledigt ✓" : "noch offen"}</p>`; })()}
       <div class="row mt" style="position:relative"><button class="btn" type="button" data-pact="day" data-n="${cur}" style="background:#fff;color:#2b1f8f">Tag ${cur} öffnen →</button></div></div>
-      <div class="lesson-stats"><div>${(() => { const o = planOrder(), od = o.filter(x => dayGet(x).done).length; return planCustomOn() ? `${ring(od / o.length, `${od}/${o.length}`)}<span>dein Plan</span>` : `${ring(dn / PLAN_N, `${dn}/${PLAN_N}`)}<span>Tage</span>`; })()}</div></div></div>`;
+      </div>`
+      + (() => { const o = planOrder(), od = o.filter(x => dayGet(x).done).length, custom = planCustomOn();
+        let phd = 0; for (let k = ph.from; k <= ph.to; k++) if (dayGet(k).done) phd++;
+        const lv = levelOfDay(cur), L = LEVELS[lv - 1], st = streakDays();
+        return kpiRow([
+          custom ? { l: "Dein Plan", v: `${od}<i>/${o.length}</i>`, p: od / o.length, s: "Tage erledigt" } : { l: "Trainingstage", v: `${dn}<i>/${PLAN_N}</i>`, p: dn / PLAN_N, s: `${Math.round(dn / PLAN_N * 100)} % geschafft` },
+          { l: `Phase ${ph.id}`, v: esc(ph.name), p: phd / (ph.to - ph.from + 1), s: `${phd} von ${ph.to - ph.from + 1} Tagen` },
+          { l: "Stufe", v: `${lv} <i>${esc(L ? L.name : "")}</i>`, s: L && lv < 3 ? `nächste ab Tag ${LEVELS[lv].from}` : "höchste Stufe" },
+          { l: "Serie", v: `${st}<i> ${st === 1 ? "Tag" : "Tage"}</i>`, t: st ? "gold" : "", s: gap > 0 ? `${gap} ${gap === 1 ? "Tag" : "Tage"} hinter dem Startdatum` : "im Plan" }
+        ]); })();
   }
   const lvAuto = autoLevel();
   const path = foldHtml("path", "Dein Lernpfad", `<p class="lead">Am Anfang lernst du die Grundlagen, am Ende Expertenwissen – und wirst danach abgefragt. Deine Stufe wächst mit den Trainingstagen und den Lektionen (die höhere der beiden zählt).</p>
@@ -15289,8 +15469,14 @@ document.addEventListener("change", e => {
 function renderReview() {
   const el = $("#reviewBody"), st = rvStatus();
   el.innerHTML = `<div class="card hero-banner lesson-hero"><div style="flex:1;min-width:240px"><h2 style="font-size:1.3rem;margin-top:0">Review</h2>
-    <p>Aus Fehlern lernst du am meisten, wenn du sie im Replay wirklich ansiehst. Die App sucht dir die wichtigsten Matches heraus. Insgesamt hast du ${plural(rvTotal(), "Match", "Matches")} ausgewertet${rvStreak() ? ` · 🔥 ${rvStreak()} ${rvStreak() === 1 ? "Tag" : "Tage"} in Folge` : ""}.</p></div>
-    <div class="lesson-stats"><div>${ring(st.need ? st.done / st.need : 1, `${st.done}/${st.need}`)}<span>${st.L.done.some(m => m.review.on !== today()) ? `für Tag ${planDay()}` : "heute"}</span></div></div></div>
+    <p>Aus Fehlern lernst du am meisten, wenn du sie im Replay wirklich ansiehst. Die App sucht dir die wichtigsten Matches heraus.</p></div>
+    </div>
+    ${kpiRow([
+      { l: st.L.done.some(m => m.review.on !== today()) ? `Für Tag ${planDay()}` : "Heute", v: `${st.done}<i>/${st.need}</i>`, p: st.need ? st.done / st.need : 1, t: st.ok ? "good" : "todo", s: st.ok ? "Tagesmenge geschafft" : "Matches auswerten" },
+      { l: "Noch möglich", v: String(state.matches.filter(m => !rvDone(m) && (st.L.left || {})[m.id] > 0).length), s: "Replays noch im Spiel, nicht ausgewertet" },
+      { l: "Ausgewertet", v: String(rvTotal()), s: "Matches insgesamt" },
+      { l: "Serie", v: `${rvStreak()}<i> ${rvStreak() === 1 ? "Tag" : "Tage"}</i>`, t: rvStreak() ? "gold" : "", s: "Review in Folge" }
+    ])}
     <div class="card">${rvCardHtml()}</div>
     ${rvExtraHtml()}
     ${rvCauseCardHtml()}
@@ -15501,7 +15687,8 @@ function wkFind(hero) {
     const dNow = rd.now, unit = rd.per ? "pro 10 Min" : "pro Match", tgt = Math.round(dNow * 0.8 * 10) / 10;
     add({ id: "death", topic: "survive", title: rd.tb ? `Du stirbst häufiger als ${rd.who} mit diesem Helden` : "Du stirbst häufiger als früher", sev: dNow / rd.b,
       evid: `Mit ${hero} stirbst du im Schnitt ${numDe(dNow.toFixed(1))}× ${unit}${rd.modeTxt || ""}, ${rd.name} ${numDe(rd.b.toFixed(1))}× (deine letzten ${plural(mine.length, "Match", "Matches")}).${rd.best ? tbEvid(hero, "d") : ""}`,
-      mission: { metric: rd.per ? "d10" : "d", op: "<=", base: dNow, target: tgt } });
+      mission: { metric: rd.per ? "d10" : "d", op: "<=", base: dNow, target: tgt },
+      viz: { you: dNow, ref: rd.b, refL: rd.tb ? rd.who : "du früher", unit: rd.per ? "Tode / 10 Min" : "Tode / Match", low: true } });
   }
   // 2) Häufigste Todesursache
   const ds = deathStats(mine), topCause = ds.causes.find(c => !DEATH_NEUTRAL.includes(c[0]));
@@ -15511,7 +15698,8 @@ function wkFind(hero) {
       const base = cnt / ds.matches, limit = Math.max(0, Math.floor(base * 3 * 0.5)), tp = (mk && GOAL_TOPICS.find(t => t.mistakes.includes(mk))) || wkTopic("survive");
       add({ id: "cause", topic: tp.id, mistake: mk, title: `Häufigste Todesursache: ${label}`, sev: 1 + share,
         evid: `${cnt} von ${ds.total} erfassten Toden (${Math.round(share * 100)} %) mit ${hero} kamen so zustande.`,
-        mission: { metric: "cause:" + label, op: "<=", base, target: limit } });
+        mission: { metric: "cause:" + label, op: "<=", base, target: limit },
+        viz: { share, label: `${cnt} von ${ds.total} Toden` } });
     }
   }
   // 3) Wenig Heilung / Schaden / Geblockt
@@ -15521,21 +15709,24 @@ function wkFind(hero) {
     const tgt = Math.round(Math.min(rk.b, kNow * 1.2) / 100) * 100 || Math.round(Math.min(rk.b, kNow * 1.2));   // kleiner Schritt: höchstens ein Fünftel mehr
     add({ id: "low", topic: tp, title: rk.tb ? `${kl} liegt unter ${rk.who === "die Besten" ? "den Besten" : rk.who + "n"} mit diesem Helden` : `${kl} liegt unter deinem früheren Schnitt`, sev: rk.b / Math.max(1, kNow),
       evid: `${kl} mit ${hero}: ${fmtNum(kNow)}${rk.per ? " pro 10 Min" : " pro Match"}${rk.modeTxt || ""}, ${rk.name} ${fmtNum(rk.b)}.${rk.best ? tbEvid(hero, rvTbKey(kf)) : ""}`,
-      mission: { metric: rk.per ? kf + "10" : kf, op: ">=", base: kNow, target: tgt } });
+      mission: { metric: rk.per ? kf + "10" : kf, op: ">=", base: kNow, target: tgt },
+      viz: { you: kNow, ref: rk.b, refL: rk.tb ? rk.who : "du früher", unit: kl + (rk.per ? " / 10 Min" : " / Match"), kf } });
   }
   // 4) Ults ohne Wirkung
   if (s.ultN >= 4 && s.ultPct <= 0.4) {
     const tgt = Math.min(0.8, Math.round((s.ultPct + 0.2) * 20) / 20);
     add({ id: "ult", topic: "ult", title: "Deine Ults bringen selten etwas", sev: 1.5 - s.ultPct,
       evid: `Ult-Wirkung mit ${hero}: ${pct(s.ultPct)} (${numDe(s.ultHit)} von ${s.ultN} Ults).`,
-      mission: { metric: "ultPct", op: ">=", base: s.ultPct, target: tgt } });
+      mission: { metric: "ultPct", op: ">=", base: s.ultPct, target: tgt },
+      viz: { share: s.ultPct, label: `${numDe(s.ultHit)} von ${s.ultN} Ults mit Wirkung`, good: true } });
   }
   // 5) Ein Gegner, gegen den es mit diesem Helden selten klappt (ohne Mission: dafür gibt es Counter-Wissen)
   const es = enemyStats(mine).filter(x => x[1].n >= 3 && x[1].wr <= 0.34).sort((a, b) => a[1].wr - b[1].wr)[0];
   if (es) {
     const why = counterWhy(es[0], hero);
     add({ id: "enemy", topic: "counter", enemy: es[0], title: `Gegen ${es[0]} läuft es schlecht`, sev: 1 + (0.34 - es[1].wr),
-      evid: `Mit ${hero} gewinnst du gegen ${es[0]} nur ${pct(es[1].wr)} (${plural(es[1].n, "Match", "Matches")}).${why ? ` ${why.from === "Quelle" ? "Laut Quellen" : "Nach den Spielstil-Regeln der App (nicht aus der Quelle)"}: ${why.text}` : ""}`, mission: null });
+      evid: `Mit ${hero} gewinnst du gegen ${es[0]} nur ${pct(es[1].wr)} (${plural(es[1].n, "Match", "Matches")}).${why ? ` ${why.from === "Quelle" ? "Laut Quellen" : "Nach den Spielstil-Regeln der App (nicht aus der Quelle)"}: ${why.text}` : ""}`, mission: null,
+      viz: { share: es[1].wr, label: `Winrate in ${plural(es[1].n, "Match", "Matches")}`, good: true, mark: 0.5 } });
   }
   return out.sort((a, b) => b.sev - a.sev).slice(0, 3);
 }
@@ -15634,23 +15825,37 @@ function wkSupportHtml(w) {
   items.push(`<li><button class="linkbtn" type="button" data-wk="boot" data-hero="${esc(w.hero)}">Helden-Bootcamp für ${esc(w.hero)} öffnen</button></li>`);
   return `<ul class="wl">${items.join("")}</ul>`;
 }
+// Auf einen Blick: Symbol pro Art der Schwäche, kurze Beschriftung, Balken «du» gegen den Vergleich
+const WK_ICON = { death: ["skull", "Tode"], cause: ["target", "Todesursache"], low: ["analysis", "Werte"], ult: ["zap", "Ult"], enemy: ["swords", "Gegner"] };
+const wkIconOf = w => w.id === "low" && w.viz ? (w.viz.kf === "heal" ? "heart" : w.viz.kf === "dmg" ? "sword" : "shield") : (WK_ICON[w.id] || ["alert"])[0];
+const wkShort = w => w.id === "death" ? "Mehr Tode" : w.id === "cause" ? (w.title.split(": ")[1] || "Todesursache") : w.id === "low" ? (w.title.split(" liegt")[0] + " tief") : w.id === "ult" ? "Ult ohne Wirkung" : w.id === "enemy" ? `vs ${w.enemy}` : w.title;
+function wkVizHtml(w) {
+  const v = w.viz; if (!v) return "";
+  const f = x => v.kf || w.id === "low" ? fmtNum(x) : numDe(x.toFixed(1));
+  if (v.share != null) { const p = Math.round(v.share * 100);
+    return `<div class="wkviz"><div class="wkbar one"><i class="${v.good ? (v.share >= (v.mark || .5) ? "ok" : "bad") : "bad"}" style="width:${p}%"></i>${v.mark ? `<u style="left:${v.mark * 100}%"></u>` : ""}</div><div class="wklab"><b>${p} %</b><span>${esc(v.label)}</span></div></div>`; }
+  const mx = Math.max(v.you, v.ref) || 1;
+  return `<div class="wkviz"><div class="wkcmp"><span>Du</span><div class="wkbar"><i class="bad" style="width:${v.you / mx * 100}%"></i></div><b>${f(v.you)}</b></div>
+    <div class="wkcmp"><span>${esc(v.refL)}</span><div class="wkbar"><i class="ref" style="width:${v.ref / mx * 100}%"></i></div><b>${f(v.ref)}</b></div><div class="wklab"><span>${esc(v.unit)} · ${v.low ? "weniger ist besser" : "mehr ist besser"}</span></div></div>`;
+}
 function wkWeakHtml(w) {
   const rv = rvState(), mis = rv.missions.find(x => x.hero === w.hero && x.wid === w.id && x.status === "open");
-  return `<div class="wkw"><b>${esc(w.title)}</b><p class="small" style="margin:2px 0 6px">${esc(w.evid)}</p>${wkSupportHtml(w)}
+  return `<div class="wkw t-${w.id}"><div class="wkwh"><span class="wkic">${icon(wkIconOf(w))}</span><b>${esc(w.title)}</b></div>${wkVizHtml(w)}<details class="wkmore"><summary>Warum und was hilft</summary><p class="small" style="margin:6px 0">${esc(w.evid)}</p>${wkSupportHtml(w)}</details>
     ${w.mission ? (mis ? wkMissionHtml(mis) : `<div class="mis new"><div class="misr"><b>Mission:</b> In den nächsten 3 Matches mit ${esc(w.hero)} ${esc(wkMissionText(Object.assign({ metric: w.mission.metric, target: w.mission.target }, {})))}.</div>
       <div class="small muted">Dein Wert heute: ${esc(wkValueText({ metric: w.mission.metric }, w.mission.base))}. Das Ziel ist bewusst klein.</div>
       <button type="button" class="btn small" data-wk="accept" data-hero="${esc(w.hero)}" data-w="${w.id}">Mission annehmen</button></div>`) : ""}</div>`;
 }
 function wkHeroCardHtml(h, ws) {
   const mine = wkMine(heroOnly(state.matches.filter(m => m.hero === h))), s = summary(mine);
-  return `<div class="card wkcard"><div class="card-head"><h2>${heroChip(h)}</h2><span class="muted small">${plural(mine.length, "Match", "Matches")} · ${pct(s.wr)} Siege${isFinite(s.d) ? ` · Ø ${numDe(s.d.toFixed(1))} Tode` : ""}</span></div>${ws.map(wkWeakHtml).join("")}</div>`;
+  return `<div class="card wkcard hasart">${cardArt(h)}<div class="card-head"><h2>${heroChip(h)}</h2><span class="muted small">${plural(mine.length, "Match", "Matches")} · ${pct(s.wr)} Siege${isFinite(s.d) ? ` · Ø ${numDe(s.d.toFixed(1))} Tode` : ""}</span></div>
+    <div class="wkglance">${ws.map(w => `<span class="wkchip">${icon(wkIconOf(w))}${esc(wkShort(w))}</span>`).join("")}</div>${ws.map(wkWeakHtml).join("")}</div>`;
 }
 function renderWeak() {
   const el = $("#weakBody"), heroes = wkHeroes(), rv = rvState();
   const found = heroes.map(h => [h, wkFind(h)]), withF = found.filter(x => x[1].length), plain = found.filter(x => !x[1].length).map(x => x[0]);
   const open = rv.missions.filter(x => x.status === "open"), closed = rv.missions.filter(x => x.status !== "open").slice(-6).reverse();
   el.innerHTML = `<div class="card"><div class="card-head"><h2>${icon("target")}Schwächen-Training</h2></div>
-    <p class="lead">Die App schaut sich ${wkLastTxt()} pro Held an und sucht, was sich lohnt: mehr Tode als Spieler eine Stufe über deinem Rang mit demselben Helden (Quick Match mit Quick Match, Competitive mit Competitive), eine häufige Todesursache, wenig Heilung oder Schaden, Ults ohne Wirkung, ein Gegner, gegen den es nicht läuft. Zu jedem Fund gibt es passende Lektionen und Übungen sowie eine kleine Mission über die nächsten 3 Matches. Die Missionen prüft die App allein aus deinen Zahlen. Jeder Held wird nur mit sich selbst verglichen: mit der Mitte der Spieler eine Stufe über deinem Rang auf genau diesem Helden (deinen Rang wählst du auf «Rang-Weg»), sonst mit deinen früheren Matches mit ihm. Ohne Rang gilt in Competitive die Mitte der Celestial-Spieler, in Quick Match zählen dann nur deine eigenen Matches. Nie mit anderen Helden, denn Cloak & Dagger spielt sich anders als Mantis.</p>
+    <details class="wkhow"><summary>So findet die App deine Schwächen</summary><p class="small muted" style="margin:6px 0 0">Die App schaut sich ${wkLastTxt()} pro Held an und sucht, was sich lohnt: mehr Tode als Spieler eine Stufe über deinem Rang mit demselben Helden (Quick Match mit Quick Match, Competitive mit Competitive), eine häufige Todesursache, wenig Heilung oder Schaden, Ults ohne Wirkung, ein Gegner, gegen den es nicht läuft. Zu jedem Fund gibt es passende Lektionen und Übungen sowie eine kleine Mission über die nächsten 3 Matches. Die Missionen prüft die App allein aus deinen Zahlen. Jeder Held wird nur mit sich selbst verglichen: mit der Mitte der Spieler eine Stufe über deinem Rang auf genau diesem Helden (deinen Rang wählst du auf «Rang-Weg»), sonst mit deinen früheren Matches mit ihm. Ohne Rang gilt in Competitive die Mitte der Celestial-Spieler, in Quick Match zählen dann nur deine eigenen Matches. Nie mit anderen Helden, denn Cloak & Dagger spielt sich anders als Mantis.</p></details>
     <div class="chips wkwin"><span class="small muted">Matches pro Held:</span>${WK_WINDOWS.map(v => { const on = (v || Infinity) === wkLast(); return `<button type="button" class="chip ${on ? "on" : ""}" data-wkwin="${v}" aria-pressed="${on}">${v || "Alle"}</button>`; }).join("")}</div>
     <p class="small muted" style="margin:4px 0 8px">Mehr Matches machen die Aussage sicherer. Was sich in den letzten Tagen verbessert hat, fällt dann aber weniger auf. «Früher» heisst: die bis zu 30 Matches davor${wkLast() === Infinity ? "; bei «Alle» gibt es kein «früher», nur den Vergleich mit Spielern über deinem Rang" : ""}.</p>
     <p class="small muted" style="margin:0">Das sind Hinweise aus kleinen Stichproben, keine Urteile. Ob Missionen dein Spiel verbessern, ist für Marvel Rivals nicht untersucht.</p></div>
@@ -16764,7 +16969,7 @@ function bootHeroHtml(h) {
   const lvl = role ? 0 : bootLevel(h), lvlBadge = role ? "" : bootMastered(h) ? ' <span class="badge ok">Gemeistert</span>' : ` <span class="badge ${lvl ? "ok" : ""}">${lvl ? `Stufe ${lvl} von 4 bestanden` : "Stufe 1: Grundlagen"}</span>`;
   const head = role ? `<div class="row" style="margin-top:10px;gap:10px"><div><h2 style="margin:0">Rollen-Bootcamp ${esc(ROLE_SHORT[r])}</h2>${roleChip(r, ROLE_DE[r])}${bootMastered(h) ? ' <span class="badge ok">Gemeistert</span>' : bootPassed(h) ? ' <span class="badge ok">Bootcamp bestanden</span>' : ""}</div></div>`
     : `<div class="row" style="margin-top:10px;gap:10px">${av(h, "lg")}<div><h2 style="margin:0">${esc(h)}</h2>${roleChip(heroRole(h), ROLE_DE[heroRole(h)])}${lvlBadge}</div></div>`;
-  return `<div class="card"><div class="row between"><button type="button" class="btn ghost small" data-bback>← Alle Helden und Rollen</button><span class="muted small">${role ? "Aus den Rollenregeln, Lektionen und Heldenprofilen der App" : `Stand der Daten: ${esc(fmtDate(x.stand))}`}</span></div>
+  return `<div class="card${!role && heroArtOf(h) ? " hasart bootart" : ""}">${!role && heroArtOf(h) ? cardArt(h) : ""}<div class="row between"><button type="button" class="btn ghost small" data-bback>← Alle Helden und Rollen</button><span class="muted small">${role ? "Aus den Rollenregeln, Lektionen und Heldenprofilen der App" : `Stand der Daten: ${esc(fmtDate(x.stand))}`}</span></div>
       ${head}
       ${steps}
       ${bootRoleNoteHtml(h)}
@@ -16812,7 +17017,12 @@ function bootOverviewHtml() {
 function renderBootcamp() {
   const el = $("#bootBody");
   if (bootUi.hero && !bootValid(bootUi.hero)) bootUi.hero = "";
-  el.innerHTML = bootUi.hero ? bootHeroHtml(bootUi.hero) : bootOverviewHtml();
+  const bk = Object.keys(state.boot || {}).filter(k => bootGet(k)), bp = bk.filter(k => bootPassed(k));
+  el.innerHTML = bootUi.hero ? bootHeroHtml(bootUi.hero) : kpiRow([
+    { l: "Kurse begonnen", v: String(bk.length), s: plural(bk.filter(k => !bootIsRole(k)).length, "Held", "Helden") + " · " + plural(bk.filter(k => bootIsRole(k)).length, "Rolle", "Rollen") },
+    { l: "Test bestanden", v: `${bp.length}<i>/${bk.length || 0}</i>`, p: bk.length ? bp.length / bk.length : null, t: bp.length ? "good" : "", s: "ab 80 % richtig" },
+    { l: "Gemeistert", v: String(bk.filter(k => typeof bootMastered === "function" && bootMastered(k)).length), t: "gold", s: "Test und alle Match-Aufgaben" }
+  ], "k3") + bootOverviewHtml();
   if (!bootUi.hero) bootRenderList();
 }
 function openBootcamp(h) {
@@ -17851,6 +18061,12 @@ function showKnowResult() {
   $("#knowNext").addEventListener("click", () => { if (kqSession) kqSession.i++; kq = nextKnow(); renderKnow(); });
 }
 function renderQuizTab() {
+  { const q = state.quiz || {}, due = dueQs(false).length + dueHs().length, rate = q.asked ? q.correct / q.asked : NaN;
+    $("#quizKpi").innerHTML = kpiRow([
+      { l: "Fällig", v: String(due), t: due ? "todo" : "good", s: due ? "zum Wiederholen" : "nichts fällig" },
+      { l: "Richtig", v: isFinite(rate) ? `${Math.round(rate * 100)}<i>%</i>` : "–", p: isFinite(rate) ? rate : null, t: isFinite(rate) ? (rate >= .8 ? "good" : rate < .5 ? "bad" : "") : "", s: "Counter-Training" },
+      { l: "Beantwortet", v: String(q.asked || 0), s: "Counter-Fragen insgesamt" }
+    ], "k3"); }
   $("#quizModes").innerHTML = [["counter", "Counter-Training"], ["wissen", "Wissens-Check"], ["helden", "Helden und Karten"]].map(([k, t]) => `<span class="chip ${quizMode === k ? "on" : ""}" data-qmode="${k}">${t}</span>`).join("");
   $("#quizModes").querySelectorAll("[data-qmode]").forEach(c => c.addEventListener("click", () => { if (quizMode !== c.dataset.qmode) kq = null; quizMode = c.dataset.qmode; renderQuizTab(); }));
   $("#ruleCard").hidden = quizMode !== "counter";
