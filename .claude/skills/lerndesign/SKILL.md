@@ -233,3 +233,6 @@ Code: Abschnitt «Daran denken» in `index.html` (`CUE_OPTS`, `cueStore` = `stat
 
 ## Einfluss pro Match (Version 93)
 Code: Abschnitt «Einfluss pro Match» (`IMP_W`, `impPct`, `impScore`, `matchImpact`, `impVerdict`, `impBadge`, `impFactsHtml`, `impCardHtml`). Nur aus der Match-Tabelle des Abgleichs; immer als «Schätzung der App» mit Verfahren anzeigen, nie als Messung. MVP und SVP (vom Spiel vergeben) gehen beim Urteil vor. Die Gewichte sind eine Festlegung der App. Rivals Vision ist nicht lesbar (Cloudflare, nicht umgehen). Test: `t158.js` (echte Tabellen aus `sync-data`, ohne Namen).
+
+## Profil (Version 93)
+Code: Abschnitt «Profil» (`renderProfile`, `pfList`, `PF_AREAS`, `pfAreaVals`, `pfBarsSvg`, `pfMoments`, `pfMatchCard`, `pfCalendar`, `pfBests`, Filter `pfUi`, Seite `tab-profile`). Einfluss als Zahl um 0: `impSig` = (Wert − 50) / 10. Nur Daten zeigen, die der Abgleich oder die eigenen Einträge liefern; keine erfundenen Bereiche wie «Zielen» oder «Positionierung» ohne Messung. Test: `t160.js`.

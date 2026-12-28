@@ -187,6 +187,70 @@ section[hidden] { display: none; }
 .sres .st { min-width: 0; line-height: 1.3; }
 .sres .st b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .sres .st span { display: block; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+
+/* ---------- Profil ---------- */
+.pf { display: grid; gap: 14px; }
+.pfhead { display: flex; gap: 14px; align-items: center; position: relative; overflow: hidden; }
+.pfhead .av.lg { width: 64px; height: 64px; border-radius: 16px; font-size: 1.2rem; flex: none; }
+.pfhead h2 { margin: 0; font-size: 1.35rem; }
+.pfhead .pfsub { color: var(--text-2); font-size: .88rem; margin-top: 2px; }
+.pfwr { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.pfwr b { font-size: 2.6rem; line-height: 1; font-weight: 800; color: var(--good); font-variant-numeric: tabular-nums; }
+.pfwr b.neg { color: var(--bad); }
+.pfwr span { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.pfstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.pfstats div { background: var(--surface-2); border-radius: 12px; padding: 10px 8px; text-align: center; min-width: 0; }
+.pfstats b { display: block; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.pfstats small { color: var(--muted); font-size: .72rem; }
+.pfimp .pfbig { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pfimp .pfnum { font-size: 3rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--good); }
+.pfimp .pfnum.neg { color: var(--bad); }
+.pfbars { flex: 1 1 200px; min-width: 0; height: 74px; display: block; }
+.pfbars .up { fill: var(--good); } .pfbars .dn { fill: var(--bad); opacity: .75; } .pfbars .na { fill: var(--surface-3); } .pfbars .zero { stroke: var(--border); stroke-width: 1; }
+.pfsw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.pfsw div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.pfsw small { color: var(--muted); display: flex; justify-content: space-between; gap: 6px; font-size: .78rem; }
+.pfsw b { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.pfareas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: 10px; }
+.pfareas div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: .9rem; min-width: 0; }
+.pfv { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pfv.pos { color: var(--good); } .pfv.neg { color: var(--bad); }
+.pfdots { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px; }
+.pfdots i { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-3); } .pfdots i.on { background: var(--text-2); }
+.pfm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px; cursor: pointer; text-align: left; font: inherit; color: inherit; width: 100%; }
+.pfm.W { background: linear-gradient(90deg, color-mix(in srgb, var(--good) 16%, var(--surface-2)), var(--surface-2) 70%); }
+.pfm.L { background: linear-gradient(90deg, color-mix(in srgb, var(--bad) 16%, var(--surface-2)), var(--surface-2) 70%); }
+.pfm.star { border-color: #e0b84a; }
+.pfm .av.lg { width: 48px; height: 48px; border-radius: 12px; }
+.pfm .pfmm { min-width: 0; }
+.pfm .pfmm b { display: block; }
+.pfm .pfmm small { color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pfm .pfkda { text-align: right; font-variant-numeric: tabular-nums; }
+.pfm .pfkda b { display: block; font-size: 1.05rem; }
+.pfres { font-weight: 800; }
+.pfres.W { color: var(--good); } .pfres.L { color: var(--bad); }
+.pfmo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--grid); }
+.pfmo:first-of-type { border-top: 0; }
+.pfmo .ic { font-weight: 800; } .pfmo .ic.good { color: var(--good); } .pfmo .ic.bad { color: #f59e0b; }
+.pfmo small { grid-column: 2; color: var(--muted); }
+.pfhero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; }
+.pfhero .pfbar { height: 8px; border-radius: 6px; background: var(--surface-3); overflow: hidden; margin-top: 5px; }
+.pfhero .pfbar i { display: block; height: 100%; background: var(--text-2); }
+.pfhero .pfwl { text-align: right; font-variant-numeric: tabular-nums; }
+.pfid { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--surface-3); margin: 8px 0 6px; }
+.pfid i.Vanguard { background: var(--vanguard); } .pfid i.Duelist { background: var(--duelist); } .pfid i.Strategist { background: var(--strategist); }
+.pfcal { display: grid; grid-template-columns: auto repeat(7, minmax(0, 1fr)); gap: 5px; font-size: .72rem; color: var(--muted); }
+.pfcal span { text-align: center; }
+.pfcal i { aspect-ratio: 1.6; border-radius: 6px; background: var(--surface-2); display: block; }
+.pfcal i.w1 { background: color-mix(in srgb, var(--good) 45%, var(--surface-2)); } .pfcal i.w2 { background: var(--good); }
+.pfcal i.l1 { background: color-mix(in srgb, var(--bad) 40%, var(--surface-2)); } .pfcal i.l2 { background: var(--bad); }
+.pfcal i.e { background: color-mix(in srgb, var(--text-2) 25%, var(--surface-2)); } .pfcal i.today { outline: 1.5px solid var(--text-2); }
+.pfbest { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--grid); }
+.pfbest:first-of-type { border-top: 0; }
+.pfbest b.v { font-variant-numeric: tabular-nums; }
+.pfbest small { color: var(--muted); display: block; }
+.pffilt { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+@media (max-width: 520px) { .pfstats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pfareas { grid-template-columns: 1fr; } .pfimp .pfnum { font-size: 2.5rem; } }
 /* ---------- Heute ---------- */
 .todo { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--grid); }
 .todo:first-child { border-top: 0; }
@@ -2370,6 +2434,7 @@ td.num, th.num { font-variant-numeric: tabular-nums; }
 <section id="tab-top" hidden><div id="topBody"></div></section>
 <section id="tab-weak" hidden><div id="weakBody"></div></section>
 <section id="tab-progress" hidden><div id="progressBody"></div></section>
+<section id="tab-profile" hidden><div id="profileBody"></div></section>
 <section id="tab-squad" hidden><div id="squadBody"></div></section>
 <section id="tab-heroes" hidden>
   <div class="card">
@@ -4349,7 +4414,8 @@ const TITLES = {
   video: ["Video-Review", "Eigene Aufnahmen anschauen und Tode, Ults und Fights mit der Zeit markieren"],
   top: ["Rang-Weg", "Stufe für Stufe von Bronze bis Eternity: was Spieler jedes Rangs erreichen und wie weit du in jeder Rolle schon bist"],
   weak: ["Schwächen", "Was bei welchem Helden besser werden kann, und was du dafür tust"],
-  progress: ["Verlauf", "Tage, Wochen und Phasen vergleichen und sehen, was besser geworden ist"]
+  progress: ["Verlauf", "Tage, Wochen und Phasen vergleichen und sehen, was besser geworden ist"],
+  profile: ["Profil", "Dein Einfluss, deine Momente und deine letzten Matches auf einen Blick"]
 };
 
 // ---------- Bereiche und Navigation ----------
@@ -4359,13 +4425,13 @@ const AREAS = [
   { id: "today", label: "Heute", icon: "home", info: "Dein Tag: was jetzt dran ist", tabs: ["today"] },
   { id: "week", label: "Woche", icon: "week", info: "Wochenziel und alle Aufgaben der Woche: was läuft und wo du es abhakst", tabs: ["goals"] },
   { id: "learn", label: "Lernen", icon: "book", info: "Trainingsplan, Lektionen und Helden-Bootcamp; unter «Mehr»: Quiz, Schwächen, Zuschauen und Lexikon", tabs: ["plan", "lessons", "bootcamp", "quiz", "weak", "watch", "lexicon"], core: 3 },
-  { id: "play", label: "Spielen", icon: "play", info: "Matches, Dashboard und Squad; unter «Mehr»: Auswertung, Verlauf und Rang-Weg", tabs: ["log", "dashboard", "squad", "analysis", "progress", "top"], core: 3 },
+  { id: "play", label: "Spielen", icon: "play", info: "Profil, Matches und Dashboard; unter «Mehr»: Squad, Auswertung, Verlauf und Rang-Weg", tabs: ["profile", "log", "dashboard", "squad", "analysis", "progress", "top"], core: 3 },
   { id: "review", label: "Review", icon: "replay", info: "Replays auswerten: zuerst Matches mit Notiz, dann deine Schwächen, dann der Rest; im Video-Review deine eigenen Aufnahmen", tabs: ["review", "video"] },
   { id: "heroes", label: "Helden", icon: "heroes", info: "Helden-Guide und Team & Counter; unter «Mehr»: Team-Ups und Meta", tabs: ["heroes", "team", "teamups", "meta"], core: 2 },
   { id: "coach", label: "Coach", icon: "ai", info: "Daten & Sync und Training; unter «Mehr»: KI-Coach", tabs: ["data", "training", "ai"], core: 2 }
 ];
 const subMore = {};   // welcher Bereich seine «Mehr»-Zeile gerade offen hat
-const NAV_LABEL = { video: "Video-Review", today: "Heute", plan: "Trainingsplan", lessons: "Lektionen", quiz: "Quiz", bootcamp: "Helden-Bootcamp", watch: "Zuschauen", review: "Review", top: "Rang-Weg", weak: "Schwächen", lexicon: "Lexikon", log: "Matches", analysis: "Auswertung", dashboard: "Dashboard", squad: "Squad", progress: "Verlauf", heroes: "Helden-Guide", team: "Team & Counter", meta: "Meta & Patch", teamups: "Team-Ups", maps: "Karten", goals: "Woche", training: "Training", ai: "KI-Coach", data: "Daten & Sync" };
+const NAV_LABEL = { profile: "Profil", video: "Video-Review", today: "Heute", plan: "Trainingsplan", lessons: "Lektionen", quiz: "Quiz", bootcamp: "Helden-Bootcamp", watch: "Zuschauen", review: "Review", top: "Rang-Weg", weak: "Schwächen", lexicon: "Lexikon", log: "Matches", analysis: "Auswertung", dashboard: "Dashboard", squad: "Squad", progress: "Verlauf", heroes: "Helden-Guide", team: "Team & Counter", meta: "Meta & Patch", teamups: "Team-Ups", maps: "Karten", goals: "Woche", training: "Training", ai: "KI-Coach", data: "Daten & Sync" };
 const areaOf = tab => AREAS.find(a => a.tabs.includes(tab)) || AREAS[0];
 const areaLast = {};
 function renderNav(name) {
@@ -6043,6 +6109,8 @@ function dayNetHtml(n) {
 // umgekehrt). Verglichen wird mit derselben Rolle im ganzen Match (beide Teams), ab drei Spielern dieser Rolle, sonst mit allen. Die Anteile werden nach
 // Rolle gewichtet (IMP_W, eine Festlegung der App, keine Quelle) zu 0 bis 100. Bots zählen nicht. MVP und SVP vergibt das Spiel selbst.
 const IMP_W = { Strategist: { heal: 0.4, d: 0.25, a: 0.15, dmg: 0.1, k: 0.1 }, Duelist: { dmg: 0.35, k: 0.3, d: 0.2, a: 0.15 }, Vanguard: { dmg: 0.3, d: 0.3, a: 0.2, k: 0.2 } };
+const impSig = x => (x.score - 50) / 10;
+const sgn = v => (v > 0.04 ? "+" : v < -0.04 ? "−" : "") + numDe(Math.abs(v).toFixed(v === 0 ? 0 : Math.abs(v) >= 10 ? 0 : 1));
 const impHas = (r, f) => r && r[f] !== null && r[f] !== undefined && isFinite(+r[f]);
 function impPct(pool, r, f, low) {
   if (!impHas(r, f)) return null;
@@ -6091,12 +6159,12 @@ const IMP_HOW = "Schätzung der App aus der Match-Tabelle: Kills, Tode, Assists,
 function impBadge(m) {
   const x = matchImpact(m);
   if (!x) return "";
-  return `<br><span class="impbadge ${x.svp || x.mvp || impTop(x) ? "top" : impLow(x) ? "low" : ""}" title="${esc(impVerdict(x))}">${x.mvp ? "MVP · " : x.svp ? "SVP · " : ""}Einfluss ${x.rankT}/${x.nT}</span>`;
+  return `<br><span class="impbadge ${x.svp || x.mvp || impTop(x) ? "top" : impLow(x) ? "low" : ""}" title="${esc(impVerdict(x))}">${x.mvp ? "MVP · " : x.svp ? "SVP · " : ""}${sgn(impSig(x))} · Platz ${x.rankT}/${x.nT}</span>`;
 }
 function impFactsHtml(m) {
   const x = matchImpact(m);
   if (!x) return hasSheet(m) ? `<p class="small muted" style="margin:0">Einfluss: In der Tabelle fehlen zu viele Spieler oder Werte für eine Schätzung.</p>` : "";
-  return `<div><b>Einfluss ${x.score} von 100</b> <span class="small muted">· Platz ${x.rankT} von ${x.nT} im Team · Platz ${x.rankA} von ${x.nA} im Match</span>
+  return `<div><b>Einfluss ${sgn(impSig(x))}</b> <span class="small muted">· Platz ${x.rankT} von ${x.nT} im Team · Platz ${x.rankA} von ${x.nA} im Match</span>
     <div class="impbar" aria-hidden="true"><i style="width:${x.score}%"></i></div>
     <p class="small" style="margin:2px 0 0">${esc(impVerdict(x))}</p>
     <p class="small muted" style="margin:2px 0 0">${esc(IMP_HOW)}${x.full ? "" : " In diesem Match fehlen Spieler in der Tabelle, die Plätze sind ungenauer."}</p></div>`;
@@ -6110,11 +6178,156 @@ function impCardHtml(ms) {
   const byHero = Object.entries(group(L.map(([m]) => m), m => m.hero)).filter(([, l]) => l.length >= 3)
     .map(([h, l]) => { const xs = l.map(matchImpact); return [h, l.length, avg(xs.map(x => x.score)), avg(xs.map(x => x.rankT))]; }).sort((a, b) => b[2] - a[2]);
   const n = L.length;
-  return `<p style="margin:0 0 6px">In ${plural(n, "Match", "Matches")} mit Tabelle: <b>Ø Einfluss ${Math.round(avg(L.map(([, x]) => x.score)))} von 100</b>, im Schnitt Platz ${numDe(avg(L.map(([, x]) => x.rankT)).toFixed(1))} in deinem Team. ${mvp || svp ? `Vom Spiel ausgezeichnet: ${mvp}× MVP, ${svp}× SVP.` : ""}</p>
+  return `<p style="margin:0 0 6px">In ${plural(n, "Match", "Matches")} mit Tabelle: <b>Ø Einfluss ${sgn(avg(L.map(([, x]) => impSig(x))))}</b>, im Schnitt Platz ${numDe(avg(L.map(([, x]) => x.rankT)).toFixed(1))} in deinem Team. ${mvp || svp ? `Vom Spiel ausgezeichnet: ${mvp}× MVP, ${svp}× SVP.` : ""}</p>
     ${loss.length ? `<p style="margin:0 0 6px">In ${plural(loss.length, "Niederlage", "Niederlagen")} warst du ${lossTop}× bei den Stärksten deines Teams (oberes Drittel oder SVP) und ${lossLow}× mit dem kleinsten Einfluss.${loss.length >= 5 ? lossTop > lossLow ? " Niederlagen liegen nach den Zahlen meist nicht an dir." : lossLow > lossTop ? " In Niederlagen lohnt sich der Blick auf dein eigenes Spiel." : "" : ""}</p>` : ""}
-    ${byHero.length ? `<div class="table-wrap">${table(["Held", "#Matches", "#Ø Einfluss", "#Ø Platz im Team"], byHero.map(([h, c, sc, rk]) => [heroChip(h), c, Math.round(sc), numDe(rk.toFixed(1))]))}</div>` : ""}
-    <p class="muted small" style="margin:6px 0 0">${esc(IMP_HOW)} Unter 10 Matches ist der Schnitt wenig aussagekräftig.</p>`;
+    ${byHero.length ? `<div class="table-wrap">${table(["Held", "#Matches", "#Ø Einfluss", "#Ø Platz im Team"], byHero.map(([h, c, sc, rk]) => [heroChip(h), c, sgn((sc - 50) / 10), numDe(rk.toFixed(1))]))}</div>` : ""}
+    <p class="muted small" style="margin:6px 0 0">0 heisst: so gut wie die gleiche Rolle im Match, +5 besser als alle, −5 schlechter als alle. ${esc(IMP_HOW)} Unter 10 Matches ist der Schnitt wenig aussagekräftig. Alles auf einen Blick: Seite «Profil».</p>`;
 }
+// ---------- Profil (Stil angelehnt an Rivals Vision) ----------
+// Wunsch der Nutzerin (28.12.2026, mit Screenshots von rivalsvision.com): eine übersichtliche Profil-Seite mit Einfluss («Impact») der letzten
+// Matches als Balken, stärkstem und schwächstem Bereich, Bereichen des Spiels, Momenten, letzten Matches mit Held, Meistgespielten Helden,
+// Spieler-Identität, Aktivität und Bestwerten. Alles kommt aus den eigenen Daten der App: Einfluss und Bereiche aus der Match-Tabelle des
+// Abgleichs (matchImpact, impPct), Momente aus derselben Tabelle und den MVP/SVP-Kennzeichen des Spiels, Ult-Wirkung und Todesursachen aus den
+// eigenen Einträgen. Was der Abgleich nicht liefert (Rangpunkte pro Match, verstecktes MMR, Zielen, Ziele, Replays), steht nicht da.
+// Einfluss als Zahl um 0 wie bei Rivals Vision: (Wert 0 bis 100 − 50) / 10, also −5 bis +5; 0 = so gut wie die gleiche Rolle im Match.
+const pfUi = { mode: "all", span: "season" };
+const PF_SPANS = { season: "Diese Season", d30: "30 Tage", all: "Alles" };
+const PF_MODES = { all: "Alle Modi", Competitive: "Ranked", "Quick Match": "Quick Match" };
+function pfList() {
+  const from = pfUi.span === "season" ? META.seit : pfUi.span === "d30" ? addDays(today(), -29) : "";
+  return state.matches.filter(m => m.hero && (!from || (m.date || "") >= from) && (pfUi.mode === "all" || m.mode === pfUi.mode)).sort((a, b) => matchTime(a) - matchTime(b));
+}
+// Bereiche aus der Match-Tabelle: Anteil der gleichen Rolle im Match, die schlechter war, als −5 bis +5
+const PF_AREAS = [
+  ["fight", "Kampfbeitrag", "Kills und Assists"],
+  ["surv", "Überleben", "wenig Tode"],
+  ["heal", "Heilung", "als Support"],
+  ["dmg", "Schaden", "auf Gegner"]
+];
+function pfAreaVals(list) {
+  const acc = {}; PF_AREAS.forEach(([k]) => acc[k] = []);
+  list.forEach(m => {
+    if (!matchImpact(m)) return;
+    const team = [sheetMe(m)].concat(m.team || []).filter(r => !r.bot), all = team.concat((m.foes || []).filter(r => !r.bot)), me = team[0];
+    const role = heroRole(m.hero), same = all.filter(x => heroRole(x.h) === role), pool = same.length >= 3 ? same : all;
+    const pk = impPct(pool, me, "k"), pa = impPct(pool, me, "a"), pd = impPct(pool, me, "d", true), ph = impPct(pool, me, "heal"), pm = impPct(pool, me, "dmg");
+    if (pk !== null && pa !== null) acc.fight.push((pk + pa) / 2);
+    if (pd !== null) acc.surv.push(pd);
+    if (ph !== null && role === "Strategist") acc.heal.push(ph);
+    if (pm !== null) acc.dmg.push(pm);
+  });
+  const out = {};
+  Object.entries(acc).forEach(([k, a]) => { if (a.length >= 3) out[k] = { v: (a.reduce((s, x) => s + x, 0) / a.length - 0.5) * 10, n: a.length }; });
+  return out;
+}
+function pfBarsSvg(list) {
+  const last = list.slice(-30), W = 300, H = 74, mid = 42, bw = W / 30;
+  const bars = last.map((m, i) => { const x = matchImpact(m), xx = (30 - last.length + i) * bw + 1.5, w = bw - 3;
+    if (!x) return `<rect class="na" x="${xx}" y="${mid - 2}" width="${w}" height="4" rx="2"><title>${esc(m.hero)}, ohne Match-Tabelle</title></rect>`;
+    const v = Math.max(-5, Math.min(5, impSig(x))), h = Math.max(3, Math.abs(v) / 5 * (v >= 0 ? mid - 4 : H - mid - 4));
+    return `<rect class="${v >= 0 ? "up" : "dn"}" x="${xx}" y="${v >= 0 ? mid - h : mid}" width="${w}" height="${h}" rx="2"><title>${esc(m.hero)}, ${esc(fmtDate(m.date))}: ${sgn(impSig(x))}</title></rect>`; }).join("");
+  return `<svg class="pfbars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Einfluss der letzten ${last.length} Matches, über der Linie besser als die gleiche Rolle"><line class="zero" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/>${bars}</svg>`;
+}
+function pfMoments(list) {
+  const out = [];
+  list.slice().reverse().forEach(m => {
+    if (out.length >= 12) return;
+    const x = matchImpact(m); if (!x) return;
+    const team = [sheetMe(m)].concat(m.team || []).filter(r => !r.bot), all = team.concat((m.foes || []).filter(r => !r.bot)), me = team[0];
+    const where = `${m.hero}, ${m.map || m.type || ""}${m.map || m.type ? ", " : ""}${fmtDate(m.date)}`;
+    if (m.mvp) out.push(["good", "✓", "MVP", `Das Spiel hat dich zur besten Leistung im Siegerteam gewählt.`, where, m]);
+    else if (m.svp) out.push(["good", "✓", "SVP trotz Niederlage", `Das Spiel hat dich zur besten Leistung im Verliererteam gewählt.`, where, m]);
+    else if (impHas(me, "heal") && me.heal > 0 && all.every(r => r === me || !impHas(r, "heal") || +r.heal <= +me.heal)) out.push(["good", "✓", "Meiste Heilung im ganzen Match", `${fmtNum(me.heal)} Heilung, mehr als alle anderen elf.`, where, m]);
+    else if (impHas(me, "d") && team.length >= 5 && team.every(r => r === me || !impHas(r, "d") || +r.d >= +me.d) && x.rankT <= 2) out.push(["good", "✓", "Am wenigsten gestorben im Team", `${me.d} Tode, so wenige wie sonst niemand in deinem Team.`, where, m]);
+    else if (!x.win && impLow(x)) out.push(["bad", "!", "Kleinster Einfluss im Team", `Platz ${x.rankT} von ${x.nT}. Im Review lohnt sich ein Blick auf dieses Match.`, where, m]);
+    else if (impHas(me, "d") && team.length >= 5 && team.every(r => r === me || !impHas(r, "d") || +r.d <= +me.d) && +me.d > 0) out.push(["bad", "!", "Am häufigsten gestorben im Team", `${me.d} Tode. Woran, siehst du im Replay.`, where, m]);
+  });
+  return out.filter(x => x[0] === "good").slice(0, 4).concat(out.filter(x => x[0] === "bad").slice(0, 2));
+}
+function pfMatchCard(m) {
+  const x = matchImpact(m), star = m.mvp || m.svp, age = Date.now() - matchTime(m);
+  const ago = age < 864e5 * 2 ? `vor ${fmtSpan(age)}` : fmtDate(m.date);
+  return `<button type="button" class="pfm ${m.result === "W" ? "W" : "L"}${star ? " star" : ""}" ${hasSheet(m) ? `data-msheet="${m.id}"` : `data-pfedit="${m.id}"`} aria-label="${esc(m.hero)}, ${m.result === "W" ? "Sieg" : "Niederlage"}">${av(m.hero, "lg")}
+    <span class="pfmm"><b><span class="pfres ${m.result === "W" ? "W" : "L"}">${m.result === "W" ? "Sieg" : "Niederlage"}</span>${m.mvp ? " · 🏅 MVP" : m.svp ? " · 🏅 SVP" : ""}</b><small>${esc(m.map || m.type || "")} · ${esc(m.mode === "Competitive" ? "Ranked" : m.mode || "")} · ${esc(ago)}</small></span>
+    <span class="pfkda"><b>${m.k} / ${m.d} / ${m.a}</b>${x ? `<span class="pfv ${impSig(x) >= 0 ? "pos" : "neg"}">${sgn(impSig(x))} Einfluss</span>` : `<small class="muted">ohne Tabelle</small>`}</span></button>`;
+}
+function pfCalendar(list) {
+  const by = group(list, m => m.date), tdy = today(), d0 = new Date(tdy + "T12:00:00"), dow = (d0.getDay() + 6) % 7, start = addDays(tdy, -(dow + 28));
+  let cells = "";
+  for (let w = 0; w < 5; w++) {
+    cells += `<span>${w === 0 || new Date(addDays(start, w * 7) + "T12:00:00").getDate() <= 7 ? esc(new Date(addDays(start, w * 7) + "T12:00:00").toLocaleDateString("de-CH", { month: "short" })) : ""}</span>`;
+    for (let d = 0; d < 7; d++) {
+      const day = addDays(start, w * 7 + d), l = by[day] || [], wn = l.filter(m => m.result === "W").length, ln = l.length - wn;
+      const c = !l.length ? "" : wn > ln ? (wn - ln >= 3 ? "w2" : "w1") : ln > wn ? (ln - wn >= 3 ? "l2" : "l1") : "e";
+      cells += day > tdy ? "<i style='visibility:hidden'></i>" : `<i class="${c}${day === tdy ? " today" : ""}" title="${esc(fmtDate(day))}: ${l.length ? `${wn} Siege, ${ln} Niederlagen` : "nicht gespielt"}"></i>`;
+    }
+  }
+  return `<div class="pfcal"><span></span>${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(x => `<span>${x}</span>`).join("")}${cells}</div>`;
+}
+function pfBests(list) {
+  const rows = [["k", "Kills"], ["dmg", "Schaden"], ["heal", "Heilung"], ["a", "Assists"]].map(([f, l]) => {
+    const best = list.filter(m => isFinite(+m[f]) && +m[f] > 0).sort((a, b) => +b[f] - +a[f])[0];
+    return best ? `<div class="pfbest">${av(best.hero, "sm")}<span><b>${l}</b><small>${esc(best.hero)} · ${esc(fmtDate(best.date))}</small></span><b class="v">${fmtNum(+best[f])}</b></div>` : "";
+  }).join("");
+  return rows || `<p class="muted small" style="margin:0">Noch keine Werte.</p>`;
+}
+function renderProfile() {
+  const el = $("#profileBody"); if (!el) return;
+  const list = pfList(), n = list.length, w = list.filter(m => m.result === "W").length, wr = n ? w / n : NaN;
+  const imp = list.slice(-30).map(matchImpact).filter(Boolean), withT = list.slice(-30).length;
+  const by = group(list, m => m.hero), top = Object.entries(by).sort((a, b) => b[1].length - a[1].length);
+  const main = top[0] ? top[0][0] : "", rk = rkMine(), plat = { ps5: "PlayStation", xbox: "Xbox", pc: "PC" }[(state.settings || {}).platform] || "";
+  const kda = n ? (list.reduce((s, m) => s + (+m.k || 0) + (+m.a || 0), 0) / Math.max(1, list.reduce((s, m) => s + (+m.d || 0), 0))) : NaN;
+  const avgPl = imp.length ? imp.reduce((s, x) => s + x.rankT, 0) / imp.length : NaN;
+  const chip = (k, v, l) => `<button type="button" class="chip ${pfUi[k] === v ? "on" : ""}" data-pf="${k}" data-v="${esc(v)}">${esc(l)}</button>`;
+  const head = `<div class="card"><div class="pfhead">${main ? av(main, "lg") : ""}<div><h2>Dein Profil</h2><div class="pfsub">${rk ? `${esc(rkName(rk.lv))} · ` : ""}${plat ? esc(plat) + " · " : ""}${plural(n, "Match", "Matches")}${pfUi.span === "season" ? ` seit Season ${esc(META.season)}` : ""}</div></div></div>
+    <div class="pfwr"><b class="${wr < 0.5 ? "neg" : ""}">${n ? Math.round(wr * 100) + " %" : "–"}</b><span>Winrate · ${w} S ${n - w} N</span></div>
+    <div class="pfstats"><div><b>${isFinite(kda) ? numDe(kda.toFixed(2)) : "–"}</b><small>KDA</small></div><div><b>${isFinite(avgPl) ? numDe(avgPl.toFixed(1)) : "–"}</b><small>Ø Platz im Team</small></div><div><b>${list.filter(m => m.mvp).length}</b><small>MVP</small></div><div><b>${list.filter(m => m.svp).length}</b><small>SVP</small></div></div>
+    <div class="pffilt">${Object.entries(PF_SPANS).map(([k, l]) => chip("span", k, l)).join("")}</div><div class="pffilt" style="margin-top:6px">${Object.entries(PF_MODES).map(([k, l]) => chip("mode", k, l)).join("")}</div></div>`;
+  // Einfluss
+  const areas = pfAreaVals(list.slice(-30)), ae = PF_AREAS.filter(([k]) => areas[k]).map(([k, l, hint]) => ({ k, l, hint, v: areas[k].v }));
+  const strong = ae.slice().sort((a, b) => b.v - a.v)[0], weak = ae.slice().sort((a, b) => a.v - b.v)[0];
+  const avgI = imp.length ? imp.reduce((s, x) => s + impSig(x), 0) / imp.length : NaN;
+  const ults = list.slice(-30).filter(m => m.ults > 0), ultN = ults.reduce((s, m) => s + m.ults, 0), ultH = ults.reduce((s, m) => s + (+m.ultHit || 0), 0);
+  const posD = list.slice(-30).filter(m => deathTotal(m.deathCauses) > 0);
+  const impCard = `<div class="card pfimp"><div class="card-head"><h2>${icon("zap")}Einfluss</h2><span class="muted small">letzte ${withT} Matches</span></div>
+    ${imp.length ? `<div class="pfbig"><span class="pfnum ${avgI < 0 ? "neg" : ""}">${sgn(avgI)}</span>${pfBarsSvg(list)}</div>
+      ${strong && weak && strong !== weak ? `<div class="pfsw"><div><small>Stärkster Bereich <span class="pfv pos">${sgn(strong.v)}</span></small><b>${esc(strong.l)}</b></div><div><small>Schwächster Bereich <span class="pfv ${weak.v < 0 ? "neg" : "pos"}">${sgn(weak.v)}</span></small><b>${esc(weak.l)}</b></div></div>` : ""}
+      <details class="mt"><summary class="small"><b>Bereiche des Spiels</b></summary>
+        <div class="pfareas">${ae.map(a => `<div><span>${esc(a.l)} <small class="muted">${esc(a.hint)}</small></span><span class="pfv ${a.v >= 0 ? "pos" : "neg"}">${sgn(a.v)}</span></div>`).join("")}
+          ${ultN >= 3 ? `<div><span>Ults mit Wirkung <small class="muted">deine Einträge</small></span><span class="pfv">${pct(ultH / ultN)}</span></div>` : ""}
+          ${posD.length >= 3 ? `<div><span>Tode erfasst <small class="muted">dein Review</small></span><span class="pfv">${plural(posD.length, "Match", "Matches")}</span></div>` : ""}</div>
+        <p class="small muted" style="margin:8px 0 0">0 heisst: so gut wie die Spieler derselben Rolle in deinen Matches, +5 besser als alle, −5 schlechter als alle. ${esc(IMP_HOW)}</p></details>
+      <div class="pfdots" aria-hidden="true">${list.slice(-30).map(m => `<i class="${matchImpact(m) ? "on" : ""}"></i>`).join("")}</div>
+      <p class="small muted" style="margin:4px 0 0">${imp.length} von ${withT} Matches mit Match-Tabelle</p>`
+      : `<p class="muted small" style="margin:0">Noch keine Matches mit Match-Tabelle. Sie kommt mit dem Abgleich.</p>`}</div>`;
+  // Momente
+  const mo = pfMoments(list);
+  const moCard = mo.length ? `<div class="card"><div class="card-head"><h2>${icon("check")}Momente</h2><span class="muted small">aus der Match-Tabelle</span></div>
+    ${mo.map(([c, ic, t, d, where, m]) => `<div class="pfmo"><span class="ic ${c}">${ic}</span><span><b>${esc(t)}</b><br><span class="small">${esc(d)}</span></span><small>${esc(where)} · <button type="button" class="linkbtn small" data-msheet="${m.id}">Match ansehen</button></small></div>`).join("")}</div>` : "";
+  // Letzte Matches
+  const recent = list.slice(-5).reverse();
+  const mCard = `<div class="card"><div class="card-head"><h2>${icon("log")}Letzte Matches</h2><button type="button" class="linkbtn small" data-go="log">Alle ${n}</button></div>
+    ${recent.length ? recent.map(pfMatchCard).join("") : empty("Noch keine Matches in diesem Zeitraum.", "list")}</div>`;
+  // Helden und Identität
+  const roleN = { Vanguard: 0, Duelist: 0, Strategist: 0 }; list.forEach(m => { const r = heroRole(m.hero); if (r in roleN) roleN[r]++; });
+  const rn = Object.values(roleN).reduce((s, v) => s + v, 0), idRole = Object.entries(roleN).sort((a, b) => b[1] - a[1])[0];
+  const hCard = top.length ? `<div class="card"><div class="card-head"><h2>${icon("heroes")}Meistgespielte Helden</h2></div>
+    ${top.slice(0, 4).map(([h, l]) => { const ww = l.filter(m => m.result === "W").length; return `<div class="pfhero">${av(h, "lg")}<span><b>${esc(h)}</b><div class="pfbar"><i style="width:${Math.round(l.length / top[0][1].length * 100)}%"></i></div></span><span class="pfwl"><b>${Math.round(ww / l.length * 100)} %</b><br><small class="muted">${ww} S ${l.length - ww} N</small></span></div>`; }).join("")}
+    ${rn ? `<div class="mt"><div class="row" style="justify-content:space-between"><span class="small muted">Spieler-Identität</span><b>${esc(ROLE_DE[idRole[0]] || idRole[0])}</b></div>
+      <div class="pfid">${Object.entries(roleN).map(([r, v]) => v ? `<i class="${r}" style="width:${v / rn * 100}%"></i>` : "").join("")}</div>
+      <div class="row small" style="justify-content:space-between">${Object.entries(roleN).map(([r, v]) => `<span>${esc(ROLE_SHORT[r] || r)} ${Math.round(v / rn * 100)} %</span>`).join("")}</div></div>` : ""}</div>` : "";
+  const actCard = `<div class="card"><div class="card-head"><h2>${icon("clock")}Aktivität</h2><span class="muted small">grün mehr Siege, rot mehr Niederlagen</span></div>${pfCalendar(state.matches.filter(m => pfUi.mode === "all" || m.mode === pfUi.mode))}</div>`;
+  const bestCard = `<div class="card"><div class="card-head"><h2>${icon("target")}Bestwerte</h2><span class="muted small">${esc(PF_SPANS[pfUi.span])}</span></div>${pfBests(list)}</div>`;
+  el.innerHTML = `<div class="pf">${head}${impCard}${moCard}${mCard}${hCard}${actCard}${bestCard}
+    <p class="small muted" style="margin:0">Alle Zahlen aus deinen Matches in der App (Abgleich und eigene Einträge). Rangpunkte pro Match, verstecktes MMR und Replay-Auswertungen wie bei Rivals Vision liefert der Abgleich nicht.</p></div>`;
+}
+document.addEventListener("click", e => {
+  const ed = e.target.closest && e.target.closest("[data-pfedit]");
+  if (ed) { showTab("log"); startEdit(ed.dataset.pfedit); return; }
+  const b = e.target.closest && e.target.closest("[data-pf]"); if (!b) return;
+  pfUi[b.dataset.pf] = b.dataset.v; renderProfile();
+});
 function renderToday() {
   const el = $("#todayBody");
   const ms = state.matches, tdy = today(), tm = ms.filter(m => m.date === tdy), started = planStarted(), cur = planDay();
@@ -14418,7 +14631,7 @@ function rvMatchHtml(x, open, L) {
   let sn = 0; const num = () => ++sn;
   return `<div class="rvm open" data-m="${m.id}">${head}<div class="rvb">
     ${why ? `<ul class="wl small" style="margin:0">${why}</ul>` : ""}
-    ${hasSheet(m) ? `<div>${matchImpact(m) ? `<p class="small" style="margin:0 0 6px"><b>Einfluss ${matchImpact(m).score} von 100:</b> ${esc(impVerdict(matchImpact(m)))}</p>` : ""}<button type="button" class="btn ghost small" data-msheet="${m.id}">${icon("analysis")}Match-Tabelle: alle 12 Spieler</button></div>` : ""}
+    ${hasSheet(m) ? `<div>${matchImpact(m) ? `<p class="small" style="margin:0 0 6px"><b>Einfluss ${sgn(impSig(matchImpact(m)))}:</b> ${esc(impVerdict(matchImpact(m)))}</p>` : ""}<button type="button" class="btn ghost small" data-msheet="${m.id}">${icon("analysis")}Match-Tabelle: alle 12 Spieler</button></div>` : ""}
     ${mixText(m) ? `<p class="small muted" style="margin:0">${esc(mixText(m))} Ordne trotzdem alle Tode zu. Für Vergleiche pro Held zählt nur der Anteil von ${esc(m.hero)}.</p>` : ""}
     ${preset ? `<div class="note info" style="margin:0"><span class="ni" aria-hidden="true">i</span><div>Zu diesem Match stehen schon Angaben da. Prüf sie im Replay und schliess das Match dann ab.</div></div>` : ""}
     ${rvNoteHtml(m)}${vidRvHtml(m)}${rvCounterHint(m)}${rvRulesHtml(m)}
@@ -20511,7 +20724,7 @@ function render() {
   if (qnAssignAll()) saveCore();
   ({ today: renderToday, dashboard: renderDashboard, lessons: renderLessons, log: renderLog, analysis: renderAnalysis, team: renderTeam,
      quiz: renderQuizTab, plan: renderPlan, lexicon: renderLexicon, heroes: renderHeroes,
-     training: renderTraining, goals: renderGoals, ai: renderAI, data: renderData, meta: renderMeta, teamups: renderTeamups, bootcamp: renderBootcamp, watch: renderWatch, review: renderReview, video: () => renderVideo(), top: renderTop, weak: renderWeak, progress: renderProgress, squad: renderSquad })[currentTab()]();
+     training: renderTraining, goals: renderGoals, ai: renderAI, data: renderData, meta: renderMeta, teamups: renderTeamups, bootcamp: renderBootcamp, watch: renderWatch, review: renderReview, video: () => renderVideo(), top: renderTop, weak: renderWeak, progress: renderProgress, squad: renderSquad, profile: renderProfile })[currentTab()]();
   renderLevelChip();
 }
 let resizeT = null;
