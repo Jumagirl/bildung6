@@ -5205,6 +5205,29 @@ async function readCloud(meta) {
   Cloud.chunkCount = n;
   return Object.assign({}, plainJson(meta.state || {}), { matches, updatedAt: meta.updatedAt });
 }
+// Schutz vor verlorenem Lernstand: Ersetzt ein Stand aus dem Konto die Daten dieses Browsers, bleibt der alte Stand als Kopie hier liegen.
+// Anlass: Ein Teammate hatte nach dem Öffnen auf einem anderen Gerät plötzlich keinen Lernstand mehr.
+const PREV_KEY = STORE_KEY + "-vorher";
+function keepPrev(st) {
+  if (!storageOK || !st || !hasUserData(st)) return;
+  try { localStorage.setItem(PREV_KEY, JSON.stringify({ at: Date.now(), state: st })); } catch (e) { /* zu gross oder gesperrt: dann ohne Kopie */ }
+}
+function readPrev() { try { const x = JSON.parse(localStorage.getItem(PREV_KEY) || "null"); return x && x.state ? x : null; } catch (e) { return null; } }
+// Ergänzt in a, was nur in b steht: fehlende Schlüssel, Einträge mit id in Listen. Werte, die in a stehen, bleiben.
+function fillMissing(a, b) {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (!b.length || !b.every(x => x && typeof x === "object" && x.id)) return a.length ? a : b;
+    const ids = new Set(a.filter(x => x && x.id).map(x => x.id));
+    return a.concat(b.filter(x => !ids.has(x.id)));
+  }
+  if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+    const out = Object.assign({}, a);
+    Object.keys(b).forEach(k => { out[k] = k in a && a[k] !== null && a[k] !== "" ? fillMissing(a[k], b[k]) : b[k]; });
+    return out;
+  }
+  return a === undefined || a === null ? b : a;
+}
+const progCount = st => ({ l: Object.keys(((st || {}).lessons || {}).done || {}).length, m: ((st || {}).matches || []).length, d: Object.values(((st || {}).plan || {}).days || {}).filter(x => x && x.done).length });
 function applyRemote(remote, rev) {
   state = loadState(remote);
   Cloud.rev = rev;
@@ -5229,14 +5252,21 @@ async function initCloud() {
       const meta = metaSnap.data();
       // Neuerer Stand gewinnt: Konto oder dieser Browser
       if ((meta.updatedAt || 0) >= startUpdated || !startHadData) {
-        const remote = await readCloud(meta);
+        let remote = await readCloud(meta);
         const editedMeanwhile = (state.updatedAt || 0) > startUpdated;
-        if (editedMeanwhile) {
+        // Hatte dieser Browser eigene Daten, gehen sie nicht verloren: Kopie behalten und Fehlendes ins Konto übernehmen
+        let added = false;
+        if (startHadData) {
+          const local = plainJson(state), before = JSON.stringify(progCount(remote));
+          keepPrev(local); remote = fillMissing(remote, local);
+          added = JSON.stringify(progCount(remote)) !== before;
+        } else if (editedMeanwhile) {
           const ids = new Set(remote.matches.map(m => m.id));
           remote.matches.push(...state.matches.filter(m => !ids.has(m.id)));
         }
         applyRemote(remote, meta.rev);
-        if (editedMeanwhile) { state.updatedAt = Date.now(); saveLocal(); await writeCloud(true); }
+        if (editedMeanwhile || added) { state.updatedAt = Date.now(); saveLocal(); await writeCloud(true); }
+        if (added) toast("Lernstand aus diesem Browser übernommen");
       } else {
         // Dieser Browser ist neuer: Matches aus dem Konto ergänzen, nichts überschreiben
         const remote = await readCloud(meta);
@@ -5260,7 +5290,7 @@ async function initCloud() {
       const meta = snap.data();
       if (!meta.rev || meta.rev === Cloud.rev) return;
       if ((meta.updatedAt || 0) < (state.updatedAt || 0)) return;
-      try { applyRemote(await readCloud(meta), meta.rev); toast("Neuer Stand von einem anderen Gerät geladen"); } catch (e) { /* nächster Snapshot versucht es erneut */ }
+      try { keepPrev(plainJson(state)); applyRemote(await readCloud(meta), meta.rev); toast("Neuer Stand von einem anderen Gerät geladen"); } catch (e) { /* nächster Snapshot versucht es erneut */ }
     }, () => setSyncStatus("error", "Die Verbindung zu deinem Konto wurde unterbrochen. Lade die Seite neu."));
   } catch (e) {
     setSyncStatus("error", (e && e.message) || "");
@@ -5276,9 +5306,11 @@ function renderStorageInfo() {
       : storageOK
         ? ["warn", "Nur in diesem Browser", "Die Daten bleiben erhalten, solange du die Seite in diesem Browser öffnest und den Browserverlauf nicht löschst. Auf anderen Geräten oder in einer Vorschau-App sind sie nicht da."]
         : ["bad", "Nirgends – Daten gehen verloren", "Diese Ansicht erlaubt kein Speichern (z.B. Vorschau in einer App oder privater Modus). Exportiere ein Backup, bevor du die Seite schliesst."];
+  const pv = readPrev(), pc = pv && progCount(pv.state), cc = progCount(state);
+  const prevHtml = pv && (pc.l > cc.l || pc.m > cc.m || pc.d > cc.d) ? `<div class="note warn" style="margin-top:10px"><span class="ni" aria-hidden="true">!</span><div><b>In diesem Browser liegt ein früherer Stand vom ${esc(fmtDate(new Date(pv.at).toISOString().slice(0, 10)))}</b> mit ${pc.l} Lektionen, ${pc.d} Plan-Tagen und ${pc.m} Matches (jetzt: ${cc.l}, ${cc.d}, ${cc.m}). <button class="btn small" type="button" data-keep="prev">Fehlendes zurückholen</button><br><span class="small muted">Es wird nur ergänzt, nichts von heute geht verloren.</span></div></div>` : "";
   el.className = `sync-status ${where[0] === "ok" ? "ok" : ""}`;
   el.innerHTML = `<span class="dot" style="${where[0] === "bad" ? "background:var(--bad)" : where[0] === "warn" ? "background:var(--warn)" : ""}"></span><div><b>Gespeichert: ${esc(where[1])}</b><br><span class="muted small">${esc(where[2])}</span>
-    ${!IN_VIEWER && ONLINE_URL ? `<br><span class="small">Tipp: In der <a href="${ONLINE_URL}" target="_blank" rel="noopener">Online-Version</a> werden deine Daten in deinem Konto gespeichert. Übertrage sie mit Backup exportieren → dort importieren.</span>` : ""}${!IN_VIEWER && storageOK ? keepInfoHtml() : ""}</div>`;
+    ${!IN_VIEWER && ONLINE_URL ? `<br><span class="small">Tipp: In der <a href="${ONLINE_URL}" target="_blank" rel="noopener">Online-Version</a> werden deine Daten in deinem Konto gespeichert. Übertrage sie mit Backup exportieren → dort importieren.</span>` : ""}${!IN_VIEWER && storageOK ? keepInfoHtml() : ""}</div>${prevHtml}`;
 }
 // ---------- Browser-Speicher schützen (Datei oder Webseite ausserhalb von Claude) ----------
 // Anlass: Ein Freund musste im Browser immer wieder von vorne anfangen. Die Seite kann die Ursache nicht sicher erkennen: privater Modus,
@@ -5336,6 +5368,7 @@ document.addEventListener("click", e => {
   if (k === "backup") $("#exportBtn").click();
   else if (k === "later") { state.app = state.app || {}; state.app.backupSnooze = addDays(today(), 7); save(); render(); }
   else if (k === "import") $("#importFile").click();
+  else if (k === "prev") { const pv = readPrev(); if (!pv) return; state = loadState(fillMissing(plainJson(state), pv.state)); save(); render(); toast("Früherer Stand ergänzt"); }
 });
 
 // ---------- Eigener Bestätigungsdialog (confirm() ist in der Online-Ansicht gesperrt) ----------
