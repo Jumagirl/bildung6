@@ -6,6 +6,7 @@ Dieses Skript holt sie bei Bedarf aus dem Marvel-Rivals-Wiki (wiki.gg) und setzt
 Artifact-Datei ein. Ohne Bilder zeigt die App Initialen mit Rollenring.
 
   python3 app_build.py icons      # lädt die Heldenbilder nach hero_img.json (braucht Pillow)
+  python3 app_build.py friends-split  # Freundesversion als mehrere Dateien (artifact/friends-split/)
   python3 app_build.py art        # lädt die grossen Heldenbilder (Oberkörper) nach hero_art.json (braucht Pillow)
   python3 app_build.py artifact   # schreibt artifact/rivals-coach.html (mit Bildern und deinen privaten Werten)
   python3 app_build.py friends    # schreibt artifact/rivals-coach-friends.html (ohne Bilder, ohne private Werte)
@@ -36,6 +37,7 @@ PRIVATE = HERE / "private.json"
 OUT = HERE / "artifact" / "rivals-coach.html"
 OUT_FRIENDS = HERE / "artifact" / "rivals-coach-friends.html"
 OUT_FILE = HERE / "artifact" / "rivals-coach-fuer-freunde.html"
+OUT_SPLIT = HERE / "artifact" / "friends-split"
 API = "https://marvelrivals.wiki.gg/api.php"
 UA = {"User-Agent": "RivalsCoach/1.0 (persönliche Trainings-App; github.com/Jumagirl/bildung6)"}
 ALT_ART = {"Angela": "Angela full body artwork.png", "Blade": "Blade full body artwork.png", "Jeff the Land Shark": "Jeff The Landshark Full Body Artwork.png"}
@@ -164,6 +166,57 @@ def artifact(friends=False, standalone=False):
     print(f"{out} geschrieben ({out.stat().st_size // 1024} KB)")
 
 
+SKELETON = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            '<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}'
+            'html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}'
+            'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
+DATA_BLOCKS = ["MAPINFO", "SYS", "TU", "PROF", "TOPB", "META"]
+
+
+def split_friends():
+    """Freundesversion in mehrere Dateien: Bilder als WebP-Dateien, Datenblöcke in data.js, Code in app.js.
+    Grund: Die Prüfung für Leute ausserhalb der Organisation scheiterte an der einen grossen Datei (Version 55 und 56).
+    Top-level-const in klassischen Skripten gelten für alle Skripte der Seite; data.js lädt vor app.js."""
+    import shutil
+    artifact(friends=True)
+    s = OUT_FRIENDS.read_text(encoding="utf-8")
+    if OUT_SPLIT.exists():
+        shutil.rmtree(OUT_SPLIT)
+    (OUT_SPLIT / "img").mkdir(parents=True)
+    (OUT_SPLIT / "art").mkdir()
+    slug = lambda n: re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
+    for marker, var, folder in (("HERO-IMG", "HERO_IMG", "img"), ("HERO-ART", "HERO_ART", "art")):
+        a, b = s.index(f"/* {marker}:BEGIN */"), s.index(f"/* {marker}:END */")
+        body = s[a:b]
+        data = json.loads(body[body.index("=") + 1:].strip().rstrip(";"))
+        paths = {}
+        for name, uri in data.items():
+            head, b64 = uri.split(",", 1)
+            ext = "webp" if "webp" in head else "png"
+            f = f"{folder}/{slug(name)}.{ext}"
+            (OUT_SPLIT / f).write_bytes(base64.b64decode(b64))
+            paths[name] = f
+        s = s[:a] + f"/* {marker}:BEGIN */\nconst {var} = " + json.dumps(paths, ensure_ascii=False, separators=(",", ":")) + ";\n" + s[b:]
+    m = re.search(r'<script>\n"use strict";\n(.*)</script>\s*$', s, re.S)
+    if not m:
+        raise SystemExit("Hauptskript nicht gefunden")
+    code = m.group(1)
+    data_js = []
+    for name in DATA_BLOCKS:
+        start = code.index(f"const {name} = /*{name}_START*/")
+        end = code.index(f"/*{name}_END*/;", start) + len(f"/*{name}_END*/;")
+        data_js.append(code[start:end])
+        code = code[:start] + f"/* {name}: steht in data.js */" + code[end:]
+    (OUT_SPLIT / "data.js").write_text('"use strict";\n' + "\n".join(data_js) + "\n", encoding="utf-8")
+    (OUT_SPLIT / "app.js").write_text('"use strict";\n' + code, encoding="utf-8")
+    html = s[:m.start()] + '<script src="data.js"></script>\n<script src="app.js"></script>\n'
+    (OUT_SPLIT / "index.html").write_text(SKELETON + html + "</body></html>", encoding="utf-8")
+    for f in sorted(OUT_SPLIT.rglob("*")):
+        pass
+    sizes = {f.name: f.stat().st_size // 1024 for f in OUT_SPLIT.iterdir() if f.is_file()}
+    print(f"Aufgeteilt nach {OUT_SPLIT}: {sizes}, Bilder: {len(list((OUT_SPLIT / 'img').iterdir()))} + {len(list((OUT_SPLIT / 'art').iterdir()))}")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "icons":
@@ -174,6 +227,8 @@ if __name__ == "__main__":
         artifact()
     elif cmd == "friends":
         artifact(friends=True)
+    elif cmd == "friends-split":
+        split_friends()
     elif cmd == "file":
         artifact(friends=True, standalone=True)
     else:
