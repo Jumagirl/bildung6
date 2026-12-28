@@ -11625,7 +11625,7 @@ function renderData() {
   const s = state.sync, el = $("#syncStatus");
   if (!s) {
     el.className = "sync-status";
-    el.innerHTML = `<span class="dot"></span><div><b>Noch nicht synchronisiert</b><br><span class="muted small">${syncInboxOn() ? "Die App holt deine Matches automatisch (jede Stunde von 10 bis 24 Uhr), sie erscheinen beim Öffnen von selbst." : webSyncOn() ? "Trag oben deinen Spielernamen ein. Steht er in der Spielerliste des Gratis-Abgleichs, holt die App deine Matches automatisch (geplant alle 15 Minuten, je nach GitHub seltener)." : IN_VIEWER && Bridge.mcp ? "Die App holt deine Matches automatisch. Mit „Jetzt aktualisieren“ geht es sofort." : "Folge den Schritten unten."}</span></div>`;
+    el.innerHTML = `<span class="dot"></span><div><b>Noch nicht synchronisiert</b><br><span class="muted small">${syncInboxOn() ? "Die App holt deine Matches automatisch (jede Stunde von 10 bis 24 Uhr), sie erscheinen beim Öffnen von selbst." : dbSyncOn() ? "Trag oben deinen Spielernamen ein. Steht er in der Spielerliste des Gratis-Abgleichs, holt die App deine Matches automatisch. Ein Helfer bringt sie etwa jede Stunde von 10 bis 24 Uhr hierher; Rivals Data selbst ist ein paar Stunden verspätet." : webSyncOn() ? "Trag oben deinen Spielernamen ein. Steht er in der Spielerliste des Gratis-Abgleichs, holt die App deine Matches automatisch (geplant alle 15 Minuten, je nach GitHub seltener)." : IN_VIEWER && Bridge.mcp ? "Die App holt deine Matches automatisch. Mit „Jetzt aktualisieren“ geht es sofort." : "Folge den Schritten unten."}</span></div>`;
     return;
   }
   const n = state.matches.filter(m => m.source === "rivalsdata").length;
@@ -12036,7 +12036,10 @@ async function takeInbox(box) {
 // «sync-data» ab. Die App liest die Datei zum eigenen Spielernamen von raw.githubusercontent.com. Das braucht weder Claude noch ein Konto.
 // In der Claude-Ansicht darf die Seite keine fremden Adressen abrufen, dort gilt der Sync-Helfer.
 const WEB_SYNC_REPO = "Jumagirl/bildung6", WEB_SYNC_BRANCH = "sync-data";
-const webSyncOn = () => !IN_VIEWER && !!WEB_SYNC_REPO;
+// Freundesversion in der Claude-Ansicht: Ein geplanter Helfer kopiert die Dateien aus «sync-data» in die geteilte Sammlung «sync»
+// der App-Datenbank (Dokument = Dateiname). Die App liest dort das Dokument zum eigenen Spielernamen. Nur die Besitzerin schreibt dort.
+const dbSyncOn = () => IN_VIEWER && !SYNC_AUTO && !SYNC_HELPER && !!Cloud.db;
+const webSyncOn = () => (!IN_VIEWER && !!WEB_SYNC_REPO) || dbSyncOn();
 const WebSync = { busy: false, last: 0, info: null, timer: null };
 // Dateiname eines Spielers; muss exakt zu player_slug() in rivals_sync.py passen (Test t81 vergleicht beide)
 function playerSlug(name) {
@@ -12056,8 +12059,10 @@ async function webSyncPull(manual) {
   WebSync.info = { kind: "busy" }; renderWebSync();
   try {
     const stamp = Math.floor(Date.now() / 3e5);   // raw.githubusercontent.com speichert ohnehin etwa fünf Minuten zwischen
-    const res = await fetch(webSyncUrl(name, "json", stamp), { cache: "no-store" });
-    if (res.status === 404) {
+    const res = IN_VIEWER ? await dbSyncGet(name) : await fetch(webSyncUrl(name, "json", stamp), { cache: "no-store" });
+    if (res.status === 404 && IN_VIEWER) {
+      WebSync.info = { kind: "unknown", name };
+    } else if (res.status === 404) {
       // Entweder fehlt der Name in der Liste, oder der erste Abruf scheiterte (dann steht der Grund in einer Fehlerdatei)
       let err = null;
       try { const r2 = await fetch(webSyncUrl(name, "error.json", stamp), { cache: "no-store" }); if (r2.ok) err = await r2.json(); } catch (e) { /* ohne Fehlerdatei gilt «noch keine Daten» */ }
@@ -12087,16 +12092,17 @@ function renderWebSync() {
   const box = $("#webSyncInfo"), btn = $("#webSyncNow"), note = $("#webSyncNote");
   if (!box) return;
   const on = webSyncOn(), i = WebSync.info;
-  btn.hidden = !on; note.hidden = !on; box.hidden = !on || !i;
+  btn.hidden = !on; note.hidden = !on || IN_VIEWER; box.hidden = !on || !i;
+  btn.textContent = IN_VIEWER ? "Jetzt neue Matches holen" : "Jetzt von GitHub holen";
   btn.disabled = WebSync.busy;
   if (!on || !i) return;
   const text = {
     busy: "Hole die Matches von GitHub …",
     name: "Trag oben deinen Spielernamen ein, dann holt die App deine Matches automatisch.",
     ok: `Letzter automatischer Abgleich: ${fmtDT(i.at)}.${syncFreshText()}${i.sErr ? ` Der letzte Abruf bei Rivals Data ist gescheitert (${i.sErr.text}). Du siehst den Stand davor.` : ""}`,
-    unknown: `Zu „${i.name}“ gibt es noch keine Daten. Entweder steht der Name noch nicht in der Spielerliste, oder der erste Abruf läuft noch (er läuft regelmässig, je nach GitHub alle 15 Minuten bis alle paar Stunden). Prüfe die Schreibweise (genau wie bei Rivals Data) und frag die Person, die die App eingerichtet hat, ob dein Name in der Liste steht.`,
+    unknown: IN_VIEWER ? `Zu „${i.name}“ sind hier noch keine Matches angekommen. Ein Helfer kopiert sie etwa jede Stunde (10 bis 24 Uhr) vom Gratis-Abgleich hierher. Prüfe die Schreibweise (genau wie im Spiel) und frag die Person, die die App eingerichtet hat, ob dein Name in der Spielerliste steht.` : `Zu „${i.name}“ gibt es noch keine Daten. Entweder steht der Name noch nicht in der Spielerliste, oder der erste Abruf läuft noch (er läuft regelmässig, je nach GitHub alle 15 Minuten bis alle paar Stunden). Prüfe die Schreibweise (genau wie bei Rivals Data) und frag die Person, die die App eingerichtet hat, ob dein Name in der Liste steht.`,
     error: `Der Abruf bei Rivals Data ist gescheitert: ${i.text || ""}`,
-    fail: `GitHub war gerade nicht erreichbar (${i.text}). Die App versucht es später erneut.`
+    fail: IN_VIEWER ? `Der Speicher der App war gerade nicht erreichbar (${i.text}). Die App versucht es später erneut.` : `GitHub war gerade nicht erreichbar (${i.text}). Die App versucht es später erneut.`
   }[i.kind] || "";
   const kind = i.kind === "ok" && !i.sErr ? "good" : ["error", "fail"].includes(i.kind) || i.sErr ? "bad" : "info";
   box.className = `note ${kind} mt`;
@@ -12159,7 +12165,7 @@ async function ptrRefresh() {
   if (Ptr.busy) return;
   Ptr.busy = true; ptrShow(PTR_MIN, "Aktualisiere …");
   try {
-    if (webSyncOn()) { await webSyncPull(true); toast("Neuester Stand von GitHub geholt"); }
+    if (webSyncOn()) { await webSyncPull(true); toast(IN_VIEWER ? "Neuester Stand geholt" : "Neuester Stand von GitHub geholt"); }
     else if (kickOn()) await syncKick();
     else if (syncInboxOn()) toast("Neue Matches kommen automatisch jede Stunde.");
     render();
@@ -12201,7 +12207,17 @@ document.addEventListener("click", async e => {
     if ((await p.state(name).catch(() => "unavailable")) !== "denied") { delete state.syncKick; save(); syncKick(); }
   } catch (err) { toast("Öffne das Menü dieser Seite und dort «Permissions» (Berechtigungen)."); }
 });
+// Dokument aus der geteilten Sammlung «sync» lesen, mit derselben Form wie eine fetch-Antwort
+async function dbSyncGet(name) {
+  const snap = await Cloud.db.doc("sync/" + playerSlug(name)).get();
+  const d = snap.exists ? snap.data() : null;
+  return d ? { status: 200, ok: true, json: async () => JSON.parse(JSON.stringify(d)) } : { status: 404, ok: false };
+}
 function initWebSync() {
+  if (IN_VIEWER && !SYNC_AUTO && !SYNC_HELPER && !Cloud.db) {   // Datenbank kommt erst nach dem Start dazu
+    let n = 0; const t = setInterval(() => { if (Cloud.db) { clearInterval(t); initWebSync(); renderWebSync(); } else if (++n > 30) clearInterval(t); }, 1000);
+    return;
+  }
   if (!webSyncOn()) return;
   setTimeout(() => webSyncPull(false), 1200);
   setInterval(() => { if (document.visibilityState === "visible") webSyncPull(false); }, 20 * 60 * 1000);
