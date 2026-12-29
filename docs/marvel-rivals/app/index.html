@@ -2956,6 +2956,39 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 :root[data-theme="light"] .easyx[data-glow="ds"] .easyhead.x h2 .hw { background: linear-gradient(180deg, #fff 35%, #cfcfd4); -webkit-background-clip: text; background-clip: text; }
 :root[data-theme="light"] .easyx[data-glow="ds"] .prepcard.ex { --g1: #fff; --g2: #9a9a9a; --gtxt: #111; --text: #f4f4f5; --muted: #a1a1aa; --text-2: #b4b4bb; color: #f4f4f5; }
 :root[data-theme="light"] .easyx[data-glow="ds"] .wkt b { text-shadow: 0 0 8px #fff; color: #fff; }
+
+/* «Dein Design» auf Profil, Matches und Helden (Wunsch der Nutzerin: erst ein paar Seiten). Nur im dunklen Modus. */
+:root[data-ds] { --dgl: color-mix(in srgb, var(--dstint, #9a9a9a) 80%, #fff 20%); }
+:root[data-ds="violet"], :root[data-ds="mix"] { --dgl: #9b6bff; } :root[data-ds="gold"] { --dgl: #f2c14e; } :root[data-ds="mono"] { --dgl: #9a9a9a; }
+:root[data-ds]:not([data-theme="light"]) body:has(:is(#tab-profile, #tab-log, #tab-heroes):not([hidden])) { background: radial-gradient(80% 60% at 50% 40%, #2a2040, #020203 75%) fixed, #020203 !important; }
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) { font-family: "Plus Jakarta Sans", "Lexend", system-ui, sans-serif;
+  --dsh: "Staatliches", "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; }
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) .card { border-radius: 16px; border: 1px solid color-mix(in srgb, var(--dgl) 32%, transparent);
+  background: radial-gradient(70% 55% at 92% 100%, color-mix(in srgb, var(--dgl) 20%, transparent), transparent 70%), radial-gradient(50% 45% at 10% 100%, color-mix(in srgb, var(--dgl) 10%, transparent), transparent 70%), #08080a;
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--dgl) 26%, transparent); }
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) :is(.card-head h2, .pfhead h2, .hch h2, .card > h2, .card > h3) { font-family: var(--dsh); font-weight: 400; letter-spacing: .04em; font-size: 1.4rem; line-height: 1.05; }
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) .card-head h2 svg { color: var(--dgl); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--dgl) 60%, transparent)); }
+:root[data-ds]:not([data-theme="light"]) #tab-profile :is(.pfwr b, .pfstats b, .pfkda b, .pfwl b) { font-family: var(--dsh); font-weight: 400; letter-spacing: .02em; }
+:root[data-ds]:not([data-theme="light"]) #tab-profile .pfwr b { font-size: 3.6rem; text-shadow: 0 0 14px color-mix(in srgb, currentColor 55%, transparent); }
+:root[data-ds]:not([data-theme="light"]) #tab-profile .pfstats b { font-size: 1.9rem; text-shadow: 0 0 10px color-mix(in srgb, var(--dgl) 60%, transparent); }
+:root[data-ds]:not([data-theme="light"]) #tab-profile .pfstats > div { background: rgba(0,0,0,.45); border: 1px solid color-mix(in srgb, var(--dgl) 22%, transparent); border-radius: 12px; }
+:root[data-ds]:not([data-theme="light"]) #tab-heroes .hrv { font-family: var(--dsh); font-weight: 400; font-size: 1.1rem; }
+/* Figur im Profil und in der Heldenkarte: leuchtender Rand und Lichtschein dahinter */
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart > .cardart.big { z-index: 1; filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--dgl) 90%, #fff)) drop-shadow(0 0 14px color-mix(in srgb, var(--dgl) 70%, transparent)); }
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { content: ""; position: absolute; z-index: 0; right: -15%; top: -25%; width: 75%; height: 300px; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--dgl) 60%, #fff 10%) 0%, color-mix(in srgb, var(--dgl) 28%, transparent) 40%, transparent 72%), repeating-conic-gradient(from 200deg at 55% 45%, color-mix(in srgb, var(--dgl) 22%, transparent) 0 3deg, transparent 3deg 11deg);
+  -webkit-mask-image: radial-gradient(closest-side at 55% 45%, #000 20%, transparent 95%); mask-image: radial-gradient(closest-side at 55% 45%, #000 20%, transparent 95%); opacity: .85; }
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart > :not(.cardart) { position: relative; z-index: 2; }
+@media (prefers-reduced-motion: no-preference) { :root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { animation: breathe 5s ease-in-out infinite; } }
+/* Letzte Matches im Profil: Streifen links statt Farbfläche */
+:root[data-ds]:not([data-theme="light"]) #tab-profile .pfm { position: relative; overflow: hidden; border-radius: 14px; background: rgba(0,0,0,.5); border: 1px solid color-mix(in srgb, var(--dgl) 22%, transparent); }
+:root[data-ds]:not([data-theme="light"]) #tab-profile .pfm::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #3ecf7a; }
+:root[data-ds]:not([data-theme="light"]) #tab-profile .pfm.L::before { background: #f05454; }
+/* Knöpfe: Umriss mit Leuchten, Auswahl-Chips weiss umrandet */
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) .btn:not(.ghost) { background: rgba(0,0,0,.35); color: #fff; border: 2px solid #fff; border-radius: 12px; clip-path: none;
+  box-shadow: 0 0 12px rgba(255,255,255,.35), inset 0 0 8px rgba(255,255,255,.2); }
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) .chip.on { border-color: #fff; box-shadow: 0 0 10px color-mix(in srgb, var(--dgl) 45%, transparent); }
+:root[data-ds]:not([data-theme="light"]) #tab-log .lvtabs button.on { box-shadow: 0 0 12px color-mix(in srgb, var(--dgl) 40%, transparent); }
 </style>
 </head>
 <body>
@@ -7627,7 +7660,6 @@ function easyHomeHtml(o) {
   const from7 = addDays(today(), -6), w7 = ms.filter(m => (m.date || "") >= from7), w7w = w7.filter(m => m.result === "W").length, me = crewKey(crewState().me);
   const hasArt = !!(o.artHero && heroArtOf(o.artHero)), wr = w7.length ? Math.round(w7w / w7.length * 100) : null;
   const TROPHY = `<svg class="trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>`;
-  if (state.settings && !state.settings.dsOn) { state.settings.dsOn = 1; state.settings.glow = "ds"; }   // einmalig: alle starten mit «Dein Design», Gold und Violett bleiben wählbar
   const glow = ["violet", "gold", "ds"].includes((state.settings || {}).glow) ? state.settings.glow : "ds", tm = "theme", ds = glow === "ds";   // Wunsch der Nutzerin: Standard ist ihr Design aus dem Design-Turnier
   const from14 = addDays(today(), -13), pw = ms.filter(m => (m.date || "") >= from14 && (m.date || "") < from7 && (m.result === "W" || m.result === "L")), pwr = pw.length ? Math.round(pw.filter(m => m.result === "W").length / pw.length * 100) : null;
   const dlt = wr !== null && pwr !== null ? wr - pwr : null;
@@ -23316,7 +23348,18 @@ function vidBind(el) {
   });
 }
 
+// «Dein Design» auch auf weiteren Seiten (zuerst Profil, Matches, Helden): Farbe vom meistgespielten Helden
+function dsApply() {
+  const st = state.settings || {}; if (state.settings && !st.dsOn) { st.dsOn = 1; st.glow = "ds"; }   // einmalig: alle starten mit «Dein Design», Gold und Violett bleiben wählbar
+  const r = document.documentElement, on = st.glow === "ds" || st.glow === undefined;
+  const dc = ["hero", "violet", "gold", "mix", "mono"].includes(st.dsCol) ? st.dsCol : "hero";
+  if (!on) { delete r.dataset.ds; return; }
+  r.dataset.ds = dc;
+  const c = {}; (state.matches || []).slice(-40).forEach(m => { if (m.hero) c[m.hero] = (c[m.hero] || 0) + 1; }); const h = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+  if (h && h !== dsApply.h) { dsApply.h = h; heroTint(h, v => { if (v) r.style.setProperty("--dstint", `rgb(${v.join(",")})`); }); }
+}
 function render() {
+  dsApply();
   if (platApplied !== platform()) platApply();
   applyPoolToPlan();
   if (qnAssignAll()) saveCore();
