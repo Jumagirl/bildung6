@@ -1988,6 +1988,7 @@ button.kpt { cursor: pointer; } button.kpt:hover { background: var(--surface-2);
 .crewrh { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .crewflag { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--text-2); }
 .crewflag i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.crewhint .hintp::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); margin: 0 7px 1px 0; vertical-align: middle; }
 .crewflag.good i { background: var(--good); } .crewflag.todo i { background: var(--warn); } .crewflag.bad i { background: var(--bad); }
 .crewheroes, .crewgaps { display: flex; flex-wrap: wrap; gap: 6px; }
 .crewh { display: inline-grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 7px; align-items: center; padding: 5px 10px 5px 5px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); font: inherit; color: inherit; text-align: left; min-width: 0; }
@@ -8075,7 +8076,7 @@ const crewUi = { code: "", share: "", pick: null, plan: "" };
 function crewState() {
   // Fehlende Felder ergänzen, ohne ein neues Objekt zu bauen: sonst gehen Änderungen an einer älteren Referenz verloren
   if (!state.crew || typeof state.crew !== "object") state.crew = {};
-  const D = { me: "", members: {}, coach: false, lview: false, clog: {}, check: {}, lead: "", name: "", notes: {}, hist: {}, cplan: null, plan: null, season: null, sess: [], link: {} };
+  const D = { me: "", members: {}, coach: false, lview: false, clog: {}, check: {}, lead: "", name: "", notes: {}, hist: {}, cplan: null, plan: null, season: null, sess: [], link: {}, sent: null };
   Object.keys(D).forEach(k => { if (!(k in state.crew)) state.crew[k] = D[k]; });
   ["members", "notes", "hist", "link", "clog", "check"].forEach(k => { if (!state.crew[k] || typeof state.crew[k] !== "object") state.crew[k] = {}; });
   return state.crew;
@@ -8175,6 +8176,23 @@ function crewRoleOf(k) { k = crewKey(k); if (!k) return ""; return k === crewCoa
 const CROWN_SVG = '<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><rect x="5" y="19" width="14" height="2" rx="1"/></svg>';
 const crewRoleTag = k => { const r = crewRoleOf(k); return r ? ` <span class="crewrole ${r === "Coach" ? "co" : "ld"}">${r === "Teamleader" ? CROWN_SVG : ""}${r}</span>` : ""; };
 const crewName = p => (p.you ? (crewKey(crewState().me) ? `${esc(p.k)} (du)` : "Du") : esc(p.k)) + crewRoleTag(p.k);
+// Wunsch der Nutzerin: Der Team-Code ist eine Momentaufnahme. Zwei Hinweise, damit niemand mit einem Code ohne die neuesten Matches dasteht.
+const crewMsSig = () => { const ms = state.matches || []; return { n: ms.length, t: ms.reduce((x, m) => Math.max(x, matchTime(m) || 0), 0) }; };
+function crewOwnStale() {
+  const c = crewState(), now = crewMsSig();
+  if (!crewKey(c.me) || !now.n) return null;
+  if (!c.sent) return { first: true, n: now.n };
+  const nn = Math.max(0, now.n - (c.sent.n || 0));
+  return nn > 0 || now.t > (c.sent.t || 0) ? { first: false, n: nn } : null;
+}
+const crewNoMatches = p => !p.you && !(p.h && p.h.length) && !(p.w30 && p.w30[0]) && !(p.w7 && p.w7[0]);
+function crewHintsHtml(P) {
+  const own = P.length >= 2 ? crewOwnStale() : null, none = P.filter(crewNoMatches);
+  if (!own && !none.length) return "";
+  const ownTxt = own ? (own.first ? "Schick deinem Team einen aktuellen Code, damit es deine Matches sieht." : `Neue Matches seit deinem letzten Code${own.n ? ` (${own.n})` : ""}. Schick einen neuen, damit dein Team sie sieht.`) : "";
+  const noneTxt = none.length ? `Code ohne Matches: ${none.map(p => esc(p.k)).join(", ")}. Bitte um einen neuen Code. Ein Code zeigt nur die Matches, die beim Erstellen in der App waren.` : "";
+  return `<div class="card crewhint">${own ? `<p class="small hintp" style="margin:0">${ownTxt}</p><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn small" data-crew="make">${icon("copy")}Neuen Code erstellen und kopieren</button></div>` : ""}${own && noneTxt ? `<div style="height:10px"></div>` : ""}${noneTxt ? `<p class="small hintp" style="margin:0">${noneTxt}</p>` : ""}</div>`;
+}
 function crewSetupHtml() {
   const c = crewState(), has = !!crewKey(c.me);
   return `<div class="card"><div class="card-head"><h2>${icon("upload")}Dein Stand fürs Team</h2></div>
@@ -8340,7 +8358,7 @@ function coachMemberHtml(p, pl) {
     + `<h3 class="crewsub">Deine Notiz</h3><textarea class="crewnote" data-crewnote="${esc(p.k)}" rows="2" maxlength="500" placeholder="Nur für dich, wird nie geteilt" aria-label="Notiz zu ${esc(p.k)}">${esc(c.notes[p.k] || "")}</textarea>
        ${!p.you && mateNames().length ? `<label class="small" style="display:block;margin-top:10px">Im Match-Log ist das<select data-crewlink="${esc(p.k)}"><option value="">– nicht verknüpft –</option>${mateNames().map(n => `<option value="${esc(n)}" ${c.link[p.k] === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label><p class="small muted" style="margin:2px 0 0">Nur in deiner App. Damit zeigt «Wer spielt gerade mit?», wie es in genau dieser Gruppe bisher lief.</p>` : ""}
        <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" data-crew="lead" data-k="${esc(p.k)}">${crewKey(c.lead) === p.k ? "Teamleader entfernen" : "Zum Teamleader machen"}</button></div>`;
-  const flag = !p.you && age != null && age > 7 ? `Code ${age} Tage alt` : !p.w7[0] ? "diese Woche noch nicht gespielt" : `${p.w7[0]} Matches in 7 Tagen`;
+  const flag = crewNoMatches(p) ? "Code ohne Matches, um einen neuen bitten" : !p.you && age != null && age > 7 ? `Code ${age} Tage alt` : !p.w7[0] ? "diese Woche noch nicht gespielt" : `${p.w7[0]} Matches in 7 Tagen`;
   const due = c.check[p.k] && c.check[p.k] <= today();
   return foldHtml("crew-m-" + p.k, `${crewName(p)}${due ? ` <span class="crewflag todo"><i></i>draufschauen</span>` : ""}`, body,
     { pre: `<span class="crewav">${esc(p.k.slice(0, 2).toUpperCase())}</span>`, sub: `${p.r ? esc(ROLE_SHORT[p.r]) + " · " : ""}${esc(flag)}${p.you ? "" : " · " + esc(crewAgeTxt(p.d))}`, hideTitle: "Mitglied " + p.k, cls: "crewmem" });
@@ -8698,7 +8716,7 @@ function renderCrew() {
   const isLead = crewRoleOf(c.me) === "Teamleader", view = c.coach ? "coach" : isLead && c.lview ? "lead" : "team";
   const segB = (v, label) => `<button type="button" data-crew="view" data-v="${v}" aria-pressed="${view === v}" class="${view === v ? "on" : ""}">${label}</button>`;
   const head = `<div class="crewtop">${c.name ? `<h2 class="crewteam">${esc(c.name)}</h2>` : ""}<div class="seg" role="group" aria-label="Ansicht">${segB("team", "Team")}${isLead ? segB("lead", "Teamleader") : ""}${segB("coach", icon("team") + "Coach")}</div></div>`;
-  el.innerHTML = head + crewPlanCardHtml(false) + (P.length >= 2 ? sessHtml(P) : "") + (view === "coach" ? seasonHtml(P) + coachHtml(P) + foldHtml("crew-dash", "Team-Dashboard", crewDashHtml(P), { icon: "dashboard", sub: "Rollen, Pool, Lernstand, Teamthema" }) : view === "lead" ? leaderHtml(P) : crewDashHtml(P)) + (P.length ? heroPicksHtml(P) : "") + crewSetupHtml() + crewAddHtml() + crewShareHtml();
+  el.innerHTML = head + crewHintsHtml(P) + crewPlanCardHtml(false) + (P.length >= 2 ? sessHtml(P) : "") + (view === "coach" ? seasonHtml(P) + coachHtml(P) + foldHtml("crew-dash", "Team-Dashboard", crewDashHtml(P), { icon: "dashboard", sub: "Rollen, Pool, Lernstand, Teamthema" }) : view === "lead" ? leaderHtml(P) : crewDashHtml(P)) + (P.length ? heroPicksHtml(P) : "") + crewSetupHtml() + crewAddHtml() + crewShareHtml();
 }
 document.addEventListener("input", e => {
   const t = e.target; if (!t) return;
@@ -8731,7 +8749,7 @@ document.addEventListener("click", async e => {
   const a = b.dataset.crew, c = crewState();
   if (a === "make") {
     if (!crewKey(c.me)) { toast("Trag zuerst dein Kürzel ein"); return; }
-    const code = await crewEncode(crewMine(), "RC1"); crewUi.code = code;
+    const code = await crewEncode(crewMine(), "RC1"); crewUi.code = code; c.sent = Object.assign(crewMsSig(), { d: today() }); save();
     try { await navigator.clipboard.writeText(code); toast("Code kopiert. Jetzt in den Gruppenchat einfügen."); } catch (err) { toast("Kopieren nicht möglich, bitte im Feld markieren"); }
     renderCrew();
   } else if (a === "add") {
