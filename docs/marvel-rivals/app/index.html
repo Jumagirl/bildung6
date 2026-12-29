@@ -2989,6 +2989,35 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
   box-shadow: 0 0 12px rgba(255,255,255,.35), inset 0 0 8px rgba(255,255,255,.2); }
 :root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) .chip.on { border-color: #fff; box-shadow: 0 0 10px color-mix(in srgb, var(--dgl) 45%, transparent); }
 :root[data-ds]:not([data-theme="light"]) #tab-log .lvtabs button.on { box-shadow: 0 0 12px color-mix(in srgb, var(--dgl) 40%, transparent); }
+
+/* «Dein Design» im Tagesablauf auf «Heute» (Wunsch der Nutzerin: Tagesablauf bleibt Startseite, aber im Design) */
+:root[data-ds]:not([data-theme="light"]) body:has(#tab-today:not([hidden])) { background: radial-gradient(80% 60% at 50% 40%, #2a2040, #020203 75%) fixed, #020203 !important; }
+:root[data-ds]:not([data-theme="light"]) #todayBody { font-family: "Plus Jakarta Sans", "Lexend", system-ui, sans-serif; --dsh: "Staatliches", "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; }
+:root[data-ds]:not([data-theme="light"]) #todayBody .card:not(.easyx *) { border-radius: 16px; border: 1px solid color-mix(in srgb, var(--dgl) 32%, transparent);
+  background: radial-gradient(70% 55% at 92% 100%, color-mix(in srgb, var(--dgl) 20%, transparent), transparent 70%), #08080a; box-shadow: inset 0 0 22px color-mix(in srgb, var(--dgl) 26%, transparent); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .tdfold:not(.easyx *) { position: relative; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--dgl) 26%, transparent); border-left: 0; overflow: hidden;
+  background: radial-gradient(60% 80% at 100% 100%, color-mix(in srgb, var(--dgl) 14%, transparent), transparent 70%), #08080a; box-shadow: inset 0 0 18px color-mix(in srgb, var(--dgl) 20%, transparent); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .tdfold:not(.easyx *)::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 5px; background: color-mix(in srgb, var(--muted) 40%, transparent); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .tdfold.dot-todo:not(.easyx *)::before { background: var(--warn); } :root[data-ds]:not([data-theme="light"]) #todayBody .tdfold.dot-ok:not(.easyx *)::before { background: var(--good); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .tdfold.dot-now:not(.easyx *)::before { background: var(--dgl); box-shadow: 0 0 10px var(--dgl); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .tdfold:not(.easyx *) > summary h2 { font-family: var(--dsh); font-weight: 400 !important; letter-spacing: .04em; font-size: 1.35rem; }
+:root[data-ds]:not([data-theme="light"]) #todayBody .tdfold.dot-now:not(.easyx *) > summary h2 svg.i { color: var(--dgl); }
+:root[data-ds]:not([data-theme="light"]) #todayBody :is(.card-head h2, .card > h2):not(.easyx *) { font-family: var(--dsh); font-weight: 400; letter-spacing: .04em; font-size: 1.35rem; }
+/* «Jetzt dran»: wie die Begrüssung, Figur mit Lichteffekten, Text links frei */
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) { overflow: hidden; background: radial-gradient(60% 60% at 85% 100%, color-mix(in srgb, var(--dgl) 55%, transparent), transparent 70%), radial-gradient(60% 60% at 25% 100%, color-mix(in srgb, var(--dgl) 22%, transparent), transparent 70%), #060606;
+  border-color: color-mix(in srgb, var(--dgl) 45%, transparent); box-shadow: inset 0 0 26px color-mix(in srgb, var(--dgl) 50%, transparent); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *)::before { content: ""; position: absolute; z-index: 0; right: -15%; top: 0; width: 80%; height: 100%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--dgl) 60%, #fff 10%) 0%, color-mix(in srgb, var(--dgl) 28%, transparent) 40%, transparent 72%), repeating-conic-gradient(from 200deg at 55% 50%, color-mix(in srgb, var(--dgl) 24%, transparent) 0 3deg, transparent 3deg 11deg);
+  -webkit-mask-image: radial-gradient(closest-side at 55% 50%, #000 20%, transparent 95%); mask-image: radial-gradient(closest-side at 55% 50%, #000 20%, transparent 95%); opacity: .85; }
+@media (prefers-reduced-motion: no-preference) { :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *)::before { animation: breathe 5s ease-in-out infinite; } }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *) > .cardart.big { z-index: 1; filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--dgl) 90%, #fff)) drop-shadow(0 0 14px color-mix(in srgb, var(--dgl) 70%, transparent)); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *) > :not(.cardart) { position: relative; z-index: 2; }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *) > :is(.nowlbl, h2, p) { max-width: 62%; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) h2 { font-family: var(--dsh); font-weight: 400; letter-spacing: .03em; font-size: 2rem; line-height: 1.02; }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) .nowact .btn { font-family: var(--dsh); font-weight: 400; font-size: 1.15rem; letter-spacing: .03em; padding: 8px 22px; color: #fff !important; background: rgba(0,0,0,.35) !important; border: 2px solid #fff !important; border-radius: 12px; clip-path: none;
+  box-shadow: 0 0 14px rgba(255,255,255,.45), inset 0 0 10px rgba(255,255,255,.25); }
+@media (prefers-reduced-motion: no-preference) { :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) .nowact .btn:first-child { animation: dspulse 2s ease-in-out infinite; } }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) .lesson-stats > div { background: rgba(0,0,0,.45); border-color: color-mix(in srgb, var(--dgl) 30%, transparent); }
 </style>
 </head>
 <body>
@@ -7603,7 +7632,25 @@ function renderToday() {
 const easyDefault = () => !SYNC_AUTO && !SYNC_HELPER;   // ohne Abgleich über die eigene App = Freundesversion
 const easyOn = () => { const v = (state.settings || {}).easyHome; return v === undefined ? easyDefault() : !!v; };
 // Heldenfarbe wie bei Rivals Vision: mittlere Farbe der kräftigen Pixel des grossen Bildes, einmal pro Held berechnet (nur im Speicher)
-const TINT = new Map();
+const TINT = new Map(), HUE = new Map();
+// «Dein Design»: die Hauptfarbe des Helden (häufigster Farbton im Bild, nicht der Mittelwert; sonst wird z. B. Blau + Rot zu Violett)
+const HUE_FIX = { Psylocke: [155, 90, 255] };   // Wunsch der Nutzerin: Psylocke violett
+function heroHue(h, cb) {
+  if (HUE_FIX[h]) return cb(HUE_FIX[h]); if (HUE.has(h)) return cb(HUE.get(h)); const src = heroArtOf(h); if (!src) return;
+  const im = new Image(); im.onload = () => { try {
+    const c = document.createElement("canvas"); c.width = 48; c.height = 60; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 48, 60);
+    const d = x.getImageData(0, 0, 48, 60).data, bins = Array.from({ length: 12 }, () => ({ w: 0, hs: 0 }));
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const R = d[i] / 255, G = d[i + 1] / 255, B = d[i + 2] / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), dd = mx - mn;
+      if (dd < .18 || mx < .25) continue; let H = mx === R ? ((G - B) / dd) % 6 : mx === G ? (B - R) / dd + 2 : (R - G) / dd + 4; H = (H * 60 + 360) % 360;
+      const k = Math.floor(H / 30) % 12, skin = H < 45 && dd < .55 ? .25 : 1, w = dd * dd * mx * skin; bins[k].w += w; bins[k].hs += H * w; }
+    const sc = k => bins[k].w + .5 * (bins[(k + 11) % 12].w + bins[(k + 1) % 12].w); let best = 0; bins.forEach((b, k) => { if (sc(k) > sc(best)) best = k; });
+    let v = null;
+    if (bins[best].w) { const H = bins[best].hs / bins[best].w, S = .72, L = .5, C = (1 - Math.abs(2 * L - 1)) * S, X = C * (1 - Math.abs((H / 60) % 2 - 1)), m0 = L - C / 2;
+      const [a1, b1, c1] = H < 60 ? [C, X, 0] : H < 120 ? [X, C, 0] : H < 180 ? [0, C, X] : H < 240 ? [0, X, C] : H < 300 ? [X, 0, C] : [C, 0, X];
+      v = [a1, b1, c1].map(t => Math.round((t + m0) * 255)); }
+    HUE.set(h, v); cb(v); } catch (e) { HUE.set(h, null); } };
+  im.src = src;
+}
 function heroTint(h, cb) {
   if (TINT.has(h)) return cb(TINT.get(h)); const src = heroArtOf(h); if (!src) return;
   const im = new Image(); im.onload = () => { try {
@@ -7644,7 +7691,7 @@ function frameApply(root) {
 }
 function tintApply(root) {
   frameApply(root);
-  (root || document).querySelectorAll("[data-tint]").forEach(el => heroTint(el.dataset.tint, v => { if (v) el.style.setProperty("--tint", `rgb(${v.join(",")})`); }));
+  (root || document).querySelectorAll("[data-tint]").forEach(el => (el.closest('.easyx[data-glow="ds"]') ? heroHue : heroTint)(el.dataset.tint, v => { if (v) el.style.setProperty("--tint", `rgb(${v.join(",")})`); }));
 }
 function nextTrainingHtml() {
   if (prepNow()) return "";   // steht schon in «Fürs nächste Training»
@@ -23356,7 +23403,7 @@ function dsApply() {
   if (!on) { delete r.dataset.ds; return; }
   r.dataset.ds = dc;
   const c = {}; (state.matches || []).slice(-40).forEach(m => { if (m.hero) c[m.hero] = (c[m.hero] || 0) + 1; }); const h = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
-  if (h && h !== dsApply.h) { dsApply.h = h; heroTint(h, v => { if (v) r.style.setProperty("--dstint", `rgb(${v.join(",")})`); }); }
+  if (h && h !== dsApply.h) { dsApply.h = h; heroHue(h, v => { if (v) r.style.setProperty("--dstint", `rgb(${v.join(",")})`); }); }
 }
 function render() {
   dsApply();
