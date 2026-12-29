@@ -2836,7 +2836,7 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 @media (prefers-reduced-motion: no-preference) { .easyx .easyhead.x > .cardart.big { animation: popIn .6s cubic-bezier(.2,.9,.3,1.1) both; } }
 @keyframes popIn { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 /* Einheitlich (Wunsch der Nutzerin gegen «Farbenwirrwarr»): alle Bild-Hintergründe in der gewählten Farbe */
-.easyx[data-tm="theme"] [data-tint] { --tint: var(--g1) !important; }
+.easyx[data-tm="theme"]:not([data-glow="ds"]) [data-tint] { --tint: var(--g1) !important; }
 .easyx[data-tm="theme"][data-glow="violet"] .easym.art { background: radial-gradient(110% 80% at 50% 18%, #5b3bd6 0%, #23164f 55%, #0d0a18 100%); }
 .easyx[data-tm="theme"][data-glow="gold"] .easym.art { background: radial-gradient(110% 80% at 50% 18%, #b9862a 0%, #4a3410 55%, #120d05 100%); }
 .easyx[data-tm="theme"] .easym.w.art, .easyx[data-tm="theme"] .easym.l.art { }
@@ -2879,29 +2879,72 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 .easyx[data-glow="ds"] .dslogo { display: flex; align-items: center; gap: 7px; margin: 2px 2px -4px; opacity: .8; }
 .easyx[data-glow="ds"] .dslogo svg { width: 11px; height: 16px; fill: var(--g1); }
 .easyx[data-glow="ds"] .dslogo span { font-family: var(--cond); font-size: .9rem; letter-spacing: 3px; text-transform: uppercase; }
-.easyx[data-glow="ds"] .easyhead.x { overflow: hidden; border-radius: 16px; border-color: rgba(255,255,255,.3); color: #f4f4f5; --text-2: #b4b4bb;
-  background: radial-gradient(60% 60% at 85% 100%, rgba(255,255,255,.8), transparent 70%), radial-gradient(60% 60% at 30% 100%, rgba(154,154,154,.6), transparent 70%), #050505;
-  box-shadow: inset 0 0 26px rgba(255,255,255,.55); }
-.easyx[data-glow="ds"] .easyhead.x.pop { margin-top: 0; min-height: 190px; }
-.easyx[data-glow="ds"] .easyhead.x > .cardart.pose { top: 0; bottom: 0; right: -6px; width: 56%; background-size: cover; background-position: 50% 0; animation: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0, #000 22%);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--g2) 45%, transparent)); }
-.easyx[data-glow="ds"] .easyhead.x .fx::before, .easyx[data-glow="ds"] .easyhead.x .fx::after { display: none; }
-.easyx[data-glow="ds"] .easyhead.x .fx b { background: color-mix(in srgb, var(--g2) 60%, #fff); box-shadow: 0 0 6px 2px var(--g2), 30px -40px 0 0 color-mix(in srgb, var(--g2) 70%, #fff), 60px -90px 0 -1px var(--g2), -20px -120px 0 0 color-mix(in srgb, var(--g2) 80%, #fff), 45px -150px 0 -1px #fff; }
-.easyx[data-glow="ds"] .easyhead.x h2 { font-size: 2.6rem; margin: 6px 0 2px; }
-.easyx[data-glow="ds"] .easyhead.x h2 .hw { background: linear-gradient(180deg, #fff 35%, color-mix(in srgb, var(--g1) 80%, #9a9a9a)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.easyx[data-glow="ds"] .wktrend { display: grid; gap: 2px; margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; color: #fff; text-align: left; cursor: pointer; }
-.easyx[data-glow="ds"] .wkt { display: flex; align-items: baseline; gap: 8px; }
-.easyx[data-glow="ds"] .wkt b { font-family: var(--cond); font-weight: 400; font-size: 2rem; line-height: 1; text-shadow: 0 0 8px var(--g1); }
-.easyx[data-glow="ds"] .wkt i { font-style: normal; font-size: .82rem; font-weight: 600; } .easyx[data-glow="ds"] .wkt .up { color: #3ecf7a; } .easyx[data-glow="ds"] .wkt .down { color: #f05454; } .easyx[data-glow="ds"] .wkt .eq { color: var(--text-2); }
-.easyx[data-glow="ds"] .wktrend small { color: var(--text-2); font-size: .74rem; }
-.easyx[data-glow="ds"] .easym, .easyx[data-glow="ds"] .easym.w, .easyx[data-glow="ds"] .easym.l { border: 0; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 26px color-mix(in srgb, var(--g1) 55%, transparent); }
-.easyx[data-glow="ds"] .easym.w::before, .easyx[data-glow="ds"] .easym.l::before { content: ""; position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: 5px; background: #3ecf7a; }
-.easyx[data-glow="ds"] .easym.l::before { background: #f05454; }
-.easyx[data-glow="ds"] .easym .res { display: none; }
-.easyx[data-tm="theme"][data-glow="ds"] .easym.art { background: radial-gradient(60% 60% at 85% 100%, color-mix(in srgb, var(--g1) 55%, transparent), transparent 70%), radial-gradient(60% 60% at 30% 100%, color-mix(in srgb, var(--g2) 45%, transparent), transparent 70%), var(--b3); }
-.easyx[data-glow="ds"] .easym .fxg { display: none; }
-.easyx[data-glow="ds"] .easym .emi { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--g2) 45%, transparent)); }
+/* Farbe für «Dein Design» (Wunsch der Nutzerin: weniger steril). --gl: Glut, Funken, Leuchten; --ac: Knopf und Zahlen; --tint: Farbe des Helden */
+.easyx[data-glow="ds"] { --gl: #9a9a9a; --gl2: #9a9a9a; --ac: #ffffff; }
+.easyx[data-glow="ds"][data-dc="hero"] [data-tint] { --gl: color-mix(in srgb, var(--tint, #9a9a9a) 80%, #fff 20%); --gl2: color-mix(in srgb, var(--tint, #9a9a9a) 65%, #000); }
+.easyx[data-glow="ds"][data-dc="violet"] { --gl: #9b6bff; --gl2: #5b2fd0; --ac: #b48cff; }
+.easyx[data-glow="ds"][data-dc="gold"] { --gl: #f2c14e; --gl2: #c98a16; --ac: #f2c14e; }
+.easyx[data-glow="ds"][data-dc="mix"] [data-tint] { --gl: color-mix(in srgb, var(--tint, #9b6bff) 80%, #fff 20%); --gl2: color-mix(in srgb, var(--tint, #9b6bff) 65%, #000); }
+.easyx[data-glow="ds"][data-dc="mix"] { --ac: #b48cff; }
+.easyx[data-glow="ds"][data-dc="violet"] .dslogo svg, .easyx[data-glow="ds"][data-dc="mix"] .dslogo svg { fill: #b48cff; } .easyx[data-glow="ds"][data-dc="gold"] .dslogo svg { fill: #f2c14e; }
+.easyx[data-glow="ds"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.easyx[data-glow="ds"] .glowpick { flex-wrap: wrap; justify-content: center; }
+.easyx[data-glow="ds"] > * { margin-top: 0; margin-bottom: 0; }
+.easyx[data-glow="ds"] .dshead { position: relative; overflow: hidden; isolation: isolate; padding: 0; min-height: 192px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--gl) 45%, transparent); background: #060606; color: #fff;
+  box-shadow: inset 0 0 26px color-mix(in srgb, var(--gl) 60%, transparent); }
+.easyx[data-glow="ds"] .dsstage { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(45% 65% at 78% 38%, color-mix(in srgb, var(--gl) 50%, transparent), transparent 75%), radial-gradient(60% 60% at 85% 100%, color-mix(in srgb, var(--gl) 80%, transparent), transparent 70%), radial-gradient(60% 60% at 30% 100%, color-mix(in srgb, var(--gl2) 60%, transparent), transparent 70%), #060606; }
+.easyx[data-glow="ds"] .dsfig { position: absolute; z-index: 2; top: 0; right: -40px; height: 300px; width: auto; max-width: none; pointer-events: none;
+  filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--gl) 90%, #fff)) drop-shadow(0 0 14px color-mix(in srgb, var(--gl) 70%, transparent)) drop-shadow(0 12px 16px rgba(0,0,0,.6)); -webkit-mask-image: linear-gradient(#000 70%, transparent 97%); mask-image: linear-gradient(#000 70%, transparent 97%); }
+.easyx[data-glow="ds"] .dssparks { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.easyx[data-glow="ds"] .dssparks b { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: color-mix(in srgb, var(--gl) 60%, #fff); box-shadow: 0 0 8px 2px var(--gl); opacity: .8; }
+@media (prefers-reduced-motion: no-preference) { .easyx[data-glow="ds"] .dssparks b { opacity: 0; animation: dsrise 3.2s linear infinite; } }
+@keyframes dsrise { from { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-90px); opacity: 0; } }
+.easyx[data-glow="ds"] .dstxt { position: relative; z-index: 3; padding: 14px 16px 0; max-width: 60%; display: flex; flex-direction: column; gap: 4px; }
+.easyx[data-glow="ds"] .dsdt { font-size: .74rem; color: rgba(255,255,255,.75); }
+.easyx[data-glow="ds"] .dsmost { font-size: .8rem; color: rgba(255,255,255,.8); }
+.easyx[data-glow="ds"] .dshead h2 { margin: 0; font-size: 2.3rem; line-height: 1.02; font-weight: 400; }
+.easyx[data-glow="ds"] .dshead h2 .hw { background: linear-gradient(180deg, #fff 35%, #fff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.easyx[data-glow="ds"] .wktrend { display: grid; gap: 2px; margin-top: 6px; padding: 0; border: 0; background: none; font: inherit; color: #fff; text-align: left; cursor: pointer; }
+.easyx[data-glow="ds"] .wkt { display: flex; align-items: baseline; gap: 6px; }
+.easyx[data-glow="ds"] .wkt b { font-family: var(--cond); font-weight: 400; font-size: 2rem; line-height: 1; text-shadow: 0 0 10px var(--ac); color: #fff; }
+.easyx[data-glow="ds"] .wkt i { font-style: normal; font-size: .82rem; font-weight: 600; } .easyx[data-glow="ds"] .wkt .up { color: #3ecf7a; } .easyx[data-glow="ds"] .wkt .down { color: #f05454; } .easyx[data-glow="ds"] .wkt .eq { color: rgba(255,255,255,.7); }
+.easyx[data-glow="ds"] .wktrend small { color: rgba(255,255,255,.75); font-size: .68rem; }
+.easyx[data-glow="ds"] .dscta { position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 28px); margin: 12px 14px 14px; padding: 10px 12px; cursor: pointer;
+  font-family: var(--cond); font-size: 1.25rem; line-height: 1.1; letter-spacing: .02em; color: var(--ac); border: 2px solid var(--ac); border-radius: 12px; background: rgba(0,0,0,.35);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ac) 50%, transparent), inset 0 0 10px color-mix(in srgb, var(--ac) 30%, transparent); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.easyx[data-glow="ds"] .dscta svg { width: 13px; height: 13px; fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) { .easyx[data-glow="ds"] .dscta { animation: dspulse 2s ease-in-out infinite; } }
+.easyx[data-glow="ds"] .dssec { display: grid; gap: 10px; }
+.easyx[data-glow="ds"] .dsh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; }
+.easyx[data-glow="ds"] .dsh h2 { margin: 0; font-family: var(--cond); font-weight: 400; font-size: 1.35rem; letter-spacing: .03em; }
+.easyx[data-glow="ds"] .dstiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.easyx[data-glow="ds"] .dstile { position: relative; display: block; min-width: 0; height: 108px; overflow: hidden; padding: 0; border: 1px solid color-mix(in srgb, var(--gl) 40%, transparent); border-radius: 16px; cursor: pointer; text-align: left; color: #fff; font: inherit;
+  background: #060606; box-shadow: inset 0 0 26px color-mix(in srgb, var(--gl) 60%, transparent); }
+.easyx[data-glow="ds"] .dstile .dsstage { background: radial-gradient(55% 75% at 78% 45%, color-mix(in srgb, var(--gl) 55%, transparent), transparent 75%), radial-gradient(70% 60% at 85% 100%, color-mix(in srgb, var(--gl) 70%, transparent), transparent 70%), radial-gradient(60% 60% at 20% 100%, color-mix(in srgb, var(--gl2) 50%, transparent), transparent 70%), #060606; }
+.easyx[data-glow="ds"] .dstile.w::before, .easyx[data-glow="ds"] .dstile.l::before { content: ""; position: absolute; z-index: 3; left: 0; top: 0; bottom: 0; width: 5px; background: #3ecf7a; }
+.easyx[data-glow="ds"] .dstile.l::before { background: #f05454; }
+.easyx[data-glow="ds"] .dsimg { position: absolute; z-index: 1; right: -12px; top: 0; height: 135%; width: auto; max-width: none; pointer-events: none; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--gl) 90%, #fff)) drop-shadow(0 0 9px color-mix(in srgb, var(--gl) 65%, transparent)); }
+.easyx[data-glow="ds"] .dsimg.sm { height: 80%; top: 6px; right: 6px; border-radius: 10px; }
+.easyx[data-glow="ds"] .dsimg.av { height: auto; top: 10px; right: 10px; }
+.easyx[data-glow="ds"] .dstt { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 18px 9px 7px 12px; display: grid; background: linear-gradient(90deg, rgba(0,0,0,.7), rgba(0,0,0,.25) 70%, transparent), linear-gradient(transparent, rgba(0,0,0,.45) 60%); }
+.easyx[data-glow="ds"] .dstt b { font-family: var(--cond); font-weight: 400; font-size: 1.05rem; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.easyx[data-glow="ds"] .dstt > span { font-size: .66rem; color: rgba(255,255,255,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.easyx[data-glow="ds"] .dstt > i { font-style: normal; font-family: var(--cond); font-size: .95rem; }
+.easyx[data-glow="ds"] .dstt strong { font-family: var(--cond); font-weight: 400; font-size: 1.7rem; line-height: 1; } .easyx[data-glow="ds"] .dstt strong small { font-size: .9rem; }
+
+/* Lichteffekte an den Figuren (Wunsch der Nutzerin): Lichtschein hinter dem Kopf, feine Strahlen, beides in der Farbe */
+.easyx[data-glow="ds"] .dsrays { position: absolute; z-index: 1; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.easyx[data-glow="ds"] .dsrays::before { content: ""; position: absolute; right: -12%; top: -35%; width: 80%; height: 150%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gl) 75%, #fff 15%) 0%, color-mix(in srgb, var(--gl) 35%, transparent) 38%, transparent 72%); filter: blur(4px); opacity: .8; }
+.easyx[data-glow="ds"] .dsrays::after { content: ""; position: absolute; right: -30%; top: -60%; width: 125%; height: 220%;
+  background: repeating-conic-gradient(from 200deg at 68% 42%, color-mix(in srgb, var(--gl) 38%, transparent) 0 3deg, transparent 3deg 11deg);
+  -webkit-mask-image: radial-gradient(closest-side at 68% 42%, #000 10%, transparent 85%); mask-image: radial-gradient(closest-side at 68% 42%, #000 10%, transparent 85%); opacity: .5; }
+.easyx[data-glow="ds"] .dstile .dsrays::before { right: -18%; top: -40%; width: 85%; height: 170%; opacity: .6; }
+.easyx[data-glow="ds"] .dstile .dsrays::after { opacity: .35; }
+@media (prefers-reduced-motion: no-preference) { .easyx[data-glow="ds"] .dshead .dsrays::before { animation: breathe 5s ease-in-out infinite; } .easyx[data-glow="ds"] .dshead .dsrays::after { animation: dsspin 60s linear infinite; transform-origin: 68% 42%; } }
+@keyframes dsspin { to { transform: rotate(360deg); } }
+.easyx[data-glow="ds"] .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .easyx[data-glow="ds"] .card:not(.easyhead) { border-radius: 16px; }
 :root:not([data-theme="light"]) .easyx[data-glow="ds"] .prepcard.ex { background: var(--b3); box-shadow: inset 0 0 26px color-mix(in srgb, var(--g1) 30%, transparent); }
 .easyx[data-glow="ds"] .ctabtn { clip-path: none; border: 2px solid var(--g1); border-radius: 12px; color: var(--g1); background: rgba(0,0,0,.35);
@@ -7590,7 +7633,7 @@ function easyHomeHtml(o) {
   const dlt = wr !== null && pwr !== null ? wr - pwr : null;
   const wkBox = ds ? `<button type="button" class="wktrend" data-go="log">${w7.length ? `<span class="wkt"><b>${wr} %</b>${dlt !== null ? `<i class="${dlt > 0 ? "up" : dlt < 0 ? "down" : "eq"}" title="Unterschied zur Vorwoche in Prozentpunkten">${dlt > 0 ? "▲ " + dlt : dlt < 0 ? "▼ " + -dlt : "± 0"} Pkt.</i>` : ""}</span><small>${w7w}S ${w7.length - w7w}N${pwr !== null ? ` · Vorwoche ${pwr} %` : " · Siegquote 7 Tage"}</small>` : `<span class="wkt"><b>Noch keine Matches</b></span><small>Deine Wochenbilanz</small>`}</button>` : "";
   const BOLT = `<svg viewBox="0 0 20 30" aria-hidden="true"><path d="M12 0 1 17h7l-2 13L19 11h-7z"/></svg>`;
-  const head = (ds ? `<div class="dslogo" aria-hidden="true">${BOLT}<span>Rivals Coach</span></div>` : "") + `<div class="card easyhead x${hasArt ? " pop" : ""}"${hasArt ? ` data-tint="${esc(o.artHero)}"` : ""}>${hasArt ? `<i class="fx" aria-hidden="true"><b></b><b></b><b></b></i>` : ""}${hasArt ? `<i class="cardart big pose" aria-hidden="true"${ds ? ` data-fh="${esc(o.artHero)}" data-fk=".42" data-ft=".08"` : ""} style="background-image:url('${heroPoseOf(o.artHero)}')"></i>` : ""}
+  const head = (ds ? `<div class="dslogo" aria-hidden="true">${BOLT}<span>Rivals Coach</span></div>` : "") + `<div class="card easyhead x${hasArt ? " pop" : ""}"${hasArt ? ` data-tint="${esc(o.artHero)}"` : ""}>${hasArt ? `<i class="fx" aria-hidden="true"><b></b><b></b><b></b></i>` : ""}${hasArt ? `<i class="cardart big pose" aria-hidden="true" style="background-image:url('${heroPoseOf(o.artHero)}')"></i>` : ""}
     <div class="small">${esc(o.dateTxt)}</div><h2><span class="hw">Hey${me ? " " + esc(me) : ""}</span> 👋</h2>${w7.length && o.artHero ? `<p class="small" style="margin:2px 0 0">meistens ${esc(o.artHero)}</p>` : ""}
     ${ds ? wkBox : `<button type="button" class="wkpill" data-go="log">${TROPHY}<span><b>${w7.length ? `${w7w}S ${w7.length - w7w}N` : "Noch keine Matches"}${w7.length ? ` <em>${wr} %</em>` : ""}</b><small>Deine Wochenbilanz</small></span>${icon("chevron")}</button>`}</div>`;
   // Wie «Top heroes» bei Rivals Vision, aber nur aus den eigenen Matches der letzten 30 Tage, ab 3 Matches pro Held
@@ -7611,13 +7654,39 @@ function easyHomeHtml(o) {
       ${res ? `<i class="res">${res}</i>` : ""}<span class="emt"><b>${esc(mapS || m.hero || "Match")}</b><small>${esc(m.hero || "")}${m.date ? " · " + esc(fmtDate(m.date).slice(0, 5)) : ""}</small>${k ? `<small class="kl">K/D/A</small><strong class="kda">${esc(k)}</strong>` : ""}</span></button>`; };
   const lastCard = `<div class="card easylast"><div class="card-head"><h2>Deine letzten Matches</h2>${ms.length ? `<button type="button" class="linkbtn seeall" data-go="log">Alle anzeigen ›</button>` : ""}</div>
     ${last.length ? `<div class="easyms">${last.map(row).join("")}</div>` : `<p class="small muted" style="margin:0">Noch keine Matches. Sie kommen von selbst, sobald dein Spielername unter «Alles › Daten & Sync» steht.</p>`}</div>`;
+  const foot = `<div class="easyfoot"><button type="button" class="btn ghost" data-easy="off">${icon("list")}Ganzen Tagesablauf zeigen</button><p class="small muted" style="margin:6px 0 0">Lektionen, Helden und alles andere findest du unten unter «Alles».</p>
+      <div class="glowpick" role="group" aria-label="Aussehen der Startseite"><span class="small muted">Aussehen:</span><button type="button" data-glow="ds" aria-pressed="${glow === "ds"}">Dein Design</button><button type="button" data-glow="gold" aria-pressed="${glow === "gold"}">Gold</button><button type="button" data-glow="violet" aria-pressed="${glow === "violet"}">Violett</button></div></div>`;
+  if (ds) {
+    // Aufbau wie in der Vorschau aus dem Design-Turnier: Begrüssung mit Knopf, darunter breite Kacheln
+    const x = prepNow(), xd = x && !!lessonsDone()[x.l.id], xq = x && prepQuizDone(x.l.id), xr = x && xd && (!x.p.q || xq), xquiz = x && prepQ && prepQ.l === x.l.id;
+    const TRI = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>`;
+    const cta = x && !xr && !xquiz ? `<button type="button" class="dscta" ${!xd ? `data-lesson="${x.l.id}"` : `data-prep="qstart" data-l="${x.l.id}"`}>${!xd ? "Vorbereitung starten" : "Kurz-Quiz starten"}${TRI}</button>`
+      : `<button type="button" class="dscta" data-go="log">Match eintragen${TRI}</button>`;
+    const sparks = [[58, 120, 0], [70, 80, -1.1], [82, 140, -2], [64, 60, -.6], [90, 100, -1.6], [76, 30, -2.6]].map(([l, t, d]) => `<b style="left:${l}%;top:${t}px;animation-delay:${d}s"></b>`).join("");
+    const pose = o.artHero ? heroPoseOf(o.artHero) : "";
+    const dhead = `<div class="dslogo" aria-hidden="true">${BOLT}<span>Rivals Coach</span></div><div class="card easyhead dshead"${o.artHero ? ` data-tint="${esc(o.artHero)}"` : ""}><i class="dsstage" aria-hidden="true"></i>${pose ? `<i class="dsrays" aria-hidden="true"></i>` : ""}${pose ? `<img class="dsfig" src="${pose}" alt="">` : ""}<i class="dssparks" aria-hidden="true">${sparks}</i>
+      <div class="dstxt"><div class="dsdt">${esc(o.dateTxt)}</div><h2><span class="hw">Hey${me ? " " + esc(me) : ""}</span> 👋</h2>${w7.length && o.artHero ? `<div class="dsmost">meistens ${esc(o.artHero)}</div>` : ""}${wkBox}</div>${cta}</div>`;
+    const pic = h => { const a = h ? heroPoseOf(h) : "", i = !a && h ? heroImgOf(h) : ""; return a ? `<i class="dsrays" aria-hidden="true"></i><img class="dsimg" src="${a}" alt="">` : i ? `<img class="dsimg sm" src="${i}" alt="">` : h ? `<span class="dsimg av">${av(h, "sm")}</span>` : ""; };
+    const tile = m => { const k = [m.k, m.d, m.a].every(v => v !== null && v !== undefined && v !== "") ? `${m.k} / ${m.d} / ${m.a}` : "", mapS = m.map ? String(m.map).split(":")[0] : "";
+      const res = m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "";
+      return `<button type="button" class="dstile${m.result === "W" ? " w" : m.result === "L" ? " l" : ""}"${m.hero ? ` data-tint="${esc(m.hero)}"` : ""} data-go="log" title="${esc([m.hero, m.map, fmtDate(m.date || ""), res].filter(Boolean).join(" · "))}"><i class="dsstage" aria-hidden="true"></i>${pic(m.hero)}
+        <span class="dstt"><b>${esc(mapS || m.hero || "Match")}</b><span>${esc(m.hero || "")}${m.date ? " · " + esc(fmtDate(m.date).slice(0, 5)) : ""}${res ? `<em class="sr"> · ${res}</em>` : ""}</span>${k ? `<i>${esc(k)}</i>` : ""}</span></button>`; };
+    const dlast = `<div class="dssec easylast"><div class="dsh"><h2>Deine letzten Matches</h2>${ms.length ? `<button type="button" class="linkbtn seeall" data-go="log">Alle anzeigen ›</button>` : ""}</div>
+      ${ms.length ? `<div class="dstiles">${ms.slice(0, 4).map(tile).join("")}</div>` : `<p class="small muted" style="margin:0">Noch keine Matches. Sie kommen von selbst, sobald dein Spielername unter «Alles › Daten & Sync» steht.</p>`}</div>`;
+    const dheroes = tops.length ? `<div class="dssec easyheroes"><div class="dsh"><h2>Deine Helden</h2><button type="button" class="linkbtn seeall" data-go="heroes">Alle anzeigen ›</button></div>
+      <div class="dstiles">${tops.slice(0, 4).map(([h, v]) => `<button type="button" class="dstile hero" data-tint="${esc(h)}" data-go="heroes" title="${esc(h)}"><i class="dsstage" aria-hidden="true"></i>${pic(h)}<span class="dstt"><b>${esc(h)}</b><strong>${Math.round(v.w / v.n * 100)}<small>%</small></strong><span>${v.n} Matches · 30 Tage</span></span></button>`).join("")}</div>
+      <p class="small muted" style="margin:8px 0 0">Siegquote aus deinen eigenen Matches, ab 3 Matches pro Held. Bei so wenigen Matches ist das noch Zufall.</p></div>` : "";
+    const dc = ["hero", "violet", "gold", "mix", "mono"].includes(state.settings.dsCol) ? state.settings.dsCol : "hero";
+    return o.reH + `<div class="easyx" data-glow="ds" data-dc="${dc}" data-tm="${tm}">` + dhead + dlast + prepCardHtml({ cta: true, noCta: true }) + nextTrainingHtml() + (o.coachRow ? `<div class="tdov">${o.coachRow}</div>` : "") + dheroes + o.first + foot.replace('<div class="glowpick"', `<div class="glowpick" role="group" aria-label="Farbe von «Dein Design»"><span class="small muted">Farbe:</span>${[["hero", "Held"], ["violet", "Violett"], ["gold", "Gold"], ["mix", "Held + Violett"], ["mono", "Schwarz-Weiss"]].map(([k, t]) => `<button type="button" data-dscol="${k}" aria-pressed="${dc === k}">${t}</button>`).join("")}</div><div class="glowpick"`) + `</div>`;
+  }
   return o.reH + `<div class="easyx" data-glow="${glow}" data-tm="${tm}">` + head + prepCardHtml({ cta: true }) + nextTrainingHtml() + (o.coachRow ? `<div class="tdov">${o.coachRow}</div>` : "") + lastCard + heroCard + o.first
-    + `<div class="easyfoot"><button type="button" class="btn ghost" data-easy="off">${icon("list")}Ganzen Tagesablauf zeigen</button><p class="small muted" style="margin:6px 0 0">Lektionen, Helden und alles andere findest du unten unter «Alles».</p>
-      <div class="glowpick" role="group" aria-label="Aussehen der Startseite"><span class="small muted">Aussehen:</span><button type="button" data-glow="ds" aria-pressed="${glow === "ds"}">Dein Design</button><button type="button" data-glow="gold" aria-pressed="${glow === "gold"}">Gold</button><button type="button" data-glow="violet" aria-pressed="${glow === "violet"}">Violett</button></div></div></div>`;
+    + foot + `</div>`;
 }
 document.addEventListener("click", e => {
   const g = e.target.closest ? e.target.closest(".glowpick [data-glow]") : null;
   if (g) { state.settings.glow = g.dataset.glow; save(); render(); return; }
+  const dcb = e.target.closest ? e.target.closest(".glowpick [data-dscol]") : null;
+  if (dcb) { state.settings.dsCol = dcb.dataset.dscol; save(); render(); return; }
   const tmb = e.target.closest ? e.target.closest(".glowpick [data-tm]") : null;
   if (tmb) { state.settings.tintMode = tmb.dataset.tm; save(); render(); return; }
   const b = e.target.closest ? e.target.closest("[data-easy]") : null; if (!b) return;
@@ -9052,7 +9121,7 @@ function prepCardHtml(opt) {
       `<button type="button" class="btn small${qd || !done ? " ghost" : ""}" data-prep="qstart" data-l="${l.id}">${qd ? "Nochmal" : "Los"}</button>`, "q");
   if (prepFresh) setTimeout(() => { prepFresh = ""; }, 1500);
   const P = crewAll(), rn = P.filter(q => prepReady(q, p)).length;
-  if (opt && opt.cta) return prepEasyHtml(x, { done, qd, ready, P, rn });
+  if (opt && opt.cta) return prepEasyHtml(x, { done, qd, ready, P, rn, noCta: !!opt.noCta });
   const strip = P.length >= 2 ? `<div class="prepteam"><span class="ptdots">${P.map(q => `<span class="ptdot${prepReady(q, p) ? " on" : ""}" title="${esc(q.k)}${prepReady(q, p) ? ": bereit" : ""}">${esc(q.k.slice(0, 2))}</span>`).join("")}</span>
     <small>${rn ? `${rn} von ${P.length} sind schon bereit` : "Noch niemand bereit. Sei die erste Person."}</small></div>` : "";
   return `<div class="card prepcard${ready ? " ready" : ""}"><div class="prephead"><span class="prepday"><b>${esc(prepWhen(p.d))}</b><small>${esc(p.t || (dayDiff(today(), p.d) > 1 ? "Training" : fmtDate(p.d).slice(0, 5)))}</small></span>
@@ -9068,7 +9137,7 @@ function prepEasyHtml(x, o) {
   const s2 = !p.q ? "" : prepQ && prepQ.l === l.id ? prepQuizHtml()
     : `<button type="button" class="exstep${o.qd ? " done" : ""}" data-prep="qstart" data-l="${l.id}"><span class="pstick">${o.qd ? CHECK_SVG : 2}</span><span class="exi q">?</span>
     <span class="psx"><b>Kurz-Quiz</b><small>${o.qd ? `${o.qd[0]} von ${o.qd[1]} richtig · nochmal?` : `Teste dein Wissen · ${PREP_QN} Fragen`}</small></span></button>`;
-  const cta = o.ready || (prepQ && prepQ.l === l.id) ? "" : `<button type="button" class="ctabtn" ${!o.done ? `data-lesson="${l.id}"` : `data-prep="qstart" data-l="${l.id}"`}>${!o.done ? "Vorbereitung starten" : "Kurz-Quiz starten"}<svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></button>`;
+  const cta = o.noCta || o.ready || (prepQ && prepQ.l === l.id) ? "" : `<button type="button" class="ctabtn" ${!o.done ? `data-lesson="${l.id}"` : `data-prep="qstart" data-l="${l.id}"`}>${!o.done ? "Vorbereitung starten" : "Kurz-Quiz starten"}<svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></button>`;
   const team = o.P.length >= 2 ? `<div class="exteam"><span class="ptdots">${o.P.map(q => `<span class="ptdot${prepReady(q, p) ? " on" : ""}" title="${esc(q.k)}">${esc(q.k.slice(0, 2))}</span>`).join("")}</span><small>${o.rn ? `${o.rn} von ${o.P.length} bereit` : "Noch niemand bereit"}</small></div>` : "";
   return `<div class="card prepcard ex${o.ready ? " ready" : ""}"><div class="exh"><h2>Fürs nächste Training <span>· freiwillig</span></h2>${o.ready ? `<span class="exok">Du bist bereit ✓</span>` : ""}</div>
     <div class="edate">${icon("week")}${esc(WD[wdIdx(p.d)])}, ${esc(fmtDate(p.d))}${p.t ? ` · ${esc(p.t)}` : ""}<span class="muted">${x.by ? ` · von ${esc(x.by)}` : ""}</span></div>
