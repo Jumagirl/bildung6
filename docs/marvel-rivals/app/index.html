@@ -5167,6 +5167,7 @@ function saveLocal() {
 function save() {
   saveCore();
   autoSync();
+  if (typeof teamAutoKick === "function") teamAutoKick();
 }
 function saveCore() {
   if (typeof rvCache !== "undefined") rvCache = null;
@@ -5261,7 +5262,7 @@ async function initCloud() {
   try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
   const uid = user ? await user.id() : null;
   if (!db || !uid) { setSyncStatus("local"); return; }
-  Cloud.db = db;
+  Cloud.db = db; Cloud.uid = uid;
   Cloud.base = db.collection(`data/users/${uid}`);
   setSyncStatus("loading");
   try {
@@ -5300,6 +5301,8 @@ async function initCloud() {
     setSyncStatus("cloud");
     // Eingang: Hier legt Claude Rivals-Data-Abrufe ab; die App trägt sie von selbst ein
     Cloud.base.doc("sync-inbox").onSnapshot(snap => { if (snap.exists) takeInbox(snap.data()); }, () => {});
+    // Team-Stände automatisch austauschen (siehe «Team-Stände automatisch»)
+    teamAutoStart();
     // Persönliche Ausgangslage zum Trainingsplan (nur im Konto, nicht im Quelltext)
     Cloud.base.doc("plan-baseline").onSnapshot(snap => { PlanExtra = snap.exists ? plainJson(snap.data()) : null; if (currentTabSafe() === "plan") renderPlan(); }, () => {});
     // Änderungen von anderen Geräten live übernehmen
@@ -8137,7 +8140,7 @@ async function crewDecode(tok) {
   if (b.length > 400000) return null;
   return { team: m[1] === "RCT1", plan: m[1] === "RCP1", data: JSON.parse(new TextDecoder().decode(b)) };
 }
-async function crewImport(text) {
+async function crewImport(text, quiet) {
   const toks = String(text || "").match(/RC[TP]?1z?\.[A-Za-z0-9_-]{8,}/g) || [];
   const c = crewState(); let ok = 0, bad = 0, old = 0, plan = 0;
   for (const t of toks) {
@@ -8156,10 +8159,61 @@ async function crewImport(text) {
         c.members[x.k] = x; ok++; });
     } catch (e) { bad++; }
   }
+  if (quiet) return { ok, plan, old, bad };
   save();
   if (!toks.length) toast("Kein Code gefunden. Team-Codes beginnen mit «RC1», Coaching-Pläne mit «RCP1».");
   else toast([plan ? "Coaching-Plan übernommen" : "", ok - plan ? `${plural(ok - plan, "Stand", "Stände")} übernommen` : "", old ? `${old} älter als der vorhandene` : "", bad ? `${bad} nicht lesbar` : ""].filter(Boolean).join(" · "));
   return ok;
+}
+// ---------- Team-Stände automatisch ----------
+// Wunsch der Nutzerin: Die Team-Stände sollen sich von selbst aktualisieren, ohne Codes von Hand.
+// Freundesversion: Jede Person legt ihren Code in «team/<ihre id>» ab (alle lesen, jede schreibt nur ihr eigenes).
+// Private App: legt den eigenen Code und den Plan in «data/users/<id>/team-out» ab und liest «team-inbox».
+// Der geplante Helfer kopiert stündlich: Freundesversion «team/*» → private App «team-inbox», «team-out» → Freundesversion «team/coach».
+// Inhalt ist derselbe Team-Code wie beim Kopieren (nur Kürzel und Zahlen); beim Einlesen läuft er durch dieselbe Prüfung (crewClean, coachPlanClean).
+const TeamAuto = { last: "", lastIn: "", timer: null, busy: false, at: 0, n: 0, err: "" };
+const teamAutoShared = () => IN_VIEWER && !SYNC_AUTO && !SYNC_HELPER;
+const teamAutoOn = () => !!(Cloud.ready && Cloud.db && Cloud.uid);
+function teamAutoKick() {
+  if (!Cloud.ready || !Cloud.db || !Cloud.uid) return;
+  clearTimeout(TeamAuto.timer); TeamAuto.timer = setTimeout(teamAutoOut, 6000);
+}
+async function teamAutoOut() {
+  if (TeamAuto.busy || !Cloud.ready || !Cloud.db || !Cloud.uid) return;
+  const c = crewState(); if (!crewKey(c.me)) return;
+  TeamAuto.busy = true;
+  try {
+    const code = await crewEncode(crewMine(), "RC1");
+    const plan = c.cplan ? await crewEncode(coachPlanOut(), "RCP1") : "";
+    const sig = code + "|" + plan;
+    if (sig !== TeamAuto.last) {
+      const doc = { code, plan, at: Date.now() };
+      if (teamAutoShared()) await Cloud.db.doc("team/" + Cloud.uid).set(doc);
+      else await Cloud.base.doc("team-out").set(doc);
+      TeamAuto.last = sig; TeamAuto.err = "";
+      c.sent = Object.assign(crewMsSig(), { d: today(), auto: true }); saveCore();
+    }
+  } catch (e) { TeamAuto.err = "out"; }
+  TeamAuto.busy = false;
+}
+async function teamAutoIn(items) {
+  const list = (Array.isArray(items) ? items : []).filter(x => x && typeof x === "object").slice(0, 40);
+  const text = list.map(x => [typeof x.code === "string" ? x.code : "", typeof x.plan === "string" ? x.plan : ""].join(" ")).join(" ").slice(0, 2000000);
+  const sig = text; if (!text.trim() || sig === TeamAuto.lastIn) return;
+  TeamAuto.lastIn = sig;
+  try {
+    const r = await crewImport(text, true);
+    TeamAuto.at = Date.now(); TeamAuto.n = list.length;
+    if (r.ok) { saveCore(); autoSync(); if (typeof currentTabSafe === "function" && currentTabSafe() === "crew") renderCrew(); }
+  } catch (e) { TeamAuto.err = "in"; }
+}
+function teamAutoStart() {
+  if (!Cloud.db || !Cloud.uid) return;
+  try {
+    if (teamAutoShared()) Cloud.db.collection("team").onSnapshot(q => teamAutoIn(q.docs.filter(d => d.id !== Cloud.uid).map(d => d.data())), () => {});
+    else Cloud.base.doc("team-inbox").onSnapshot(snap => { if (snap.exists) { const d = snap.data(); teamAutoIn(d && d.items); } }, () => {});
+  } catch (e) {}
+  teamAutoKick();
 }
 const crewAge = d => d ? Math.max(0, Math.round((Date.parse(today() + "T12:00:00") - Date.parse(d + "T12:00:00")) / 864e5)) : null;
 const crewAgeTxt = d => { const a = crewAge(d); return a == null ? "ohne Datum" : a === 0 ? "heute" : a === 1 ? "gestern" : `vor ${a} Tagen`; };
@@ -8187,10 +8241,11 @@ function crewOwnStale() {
 }
 const crewNoMatches = p => !p.you && !(p.h && p.h.length) && !(p.w30 && p.w30[0]) && !(p.w7 && p.w7[0]);
 function crewHintsHtml(P) {
-  const own = P.length >= 2 ? crewOwnStale() : null, none = P.filter(crewNoMatches);
+  const auto = teamAutoOn(), own = P.length >= 2 && !auto ? crewOwnStale() : null, none = P.filter(crewNoMatches);
   if (!own && !none.length) return "";
   const ownTxt = own ? (own.first ? "Schick deinem Team einen aktuellen Code, damit es deine Matches sieht." : `Neue Matches seit deinem letzten Code${own.n ? ` (${own.n})` : ""}. Schick einen neuen, damit dein Team sie sieht.`) : "";
-  const noneTxt = none.length ? `Code ohne Matches: ${none.map(p => esc(p.k)).join(", ")}. Bitte um einen neuen Code. Ein Code zeigt nur die Matches, die beim Erstellen in der App waren.` : "";
+  const names = none.map(p => esc(p.k)).join(", ");
+  const noneTxt = !none.length ? "" : auto ? `Noch ohne Matches: ${names}. Der Stand kommt von selbst, sobald die Person die App öffnet und ihre Matches drin sind.` : `Code ohne Matches: ${names}. Bitte um einen neuen Code. Ein Code zeigt nur die Matches, die beim Erstellen in der App waren.`;
   return `<div class="card crewhint">${own ? `<p class="small hintp" style="margin:0">${ownTxt}</p><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn small" data-crew="make">${icon("copy")}Neuen Code erstellen und kopieren</button></div>` : ""}${own && noneTxt ? `<div style="height:10px"></div>` : ""}${noneTxt ? `<p class="small hintp" style="margin:0">${noneTxt}</p>` : ""}</div>`;
 }
 function crewSetupHtml() {
@@ -8206,6 +8261,7 @@ function crewSetupHtml() {
 function crewAddHtml() {
   const c = crewState(), ms = Object.values(c.members);
   return `<div class="card"><div class="card-head"><h2>${icon("download")}Codes vom Team einfügen</h2>${ms.length ? `<span class="badge">${ms.length}</span>` : ""}</div>
+    ${teamAutoOn() ? `<p class="small" style="margin:0 0 8px"><b>Läuft von selbst:</b> ${teamAutoShared() ? "Die Stände vom Team kommen hier automatisch an, sobald jemand die App öffnet. Dein Stand geht ebenso automatisch raus." : "Die Stände aus der Freundesversion holt ein Helfer etwa jede Stunde (10 bis 24 Uhr) hierher. Dein Stand und dein Plan gehen auf dem gleichen Weg raus."}${TeamAuto.at ? ` Zuletzt angekommen: ${new Date(TeamAuto.at).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}.` : ""} Codes einfügen brauchst du nur noch für Personen ohne diese App.</p>` : ""}
     <textarea id="crewIn" rows="3" placeholder="Team-Codes (RC1) oder den Coaching-Plan (RCP1) einfügen" aria-label="Team-Codes einfügen"></textarea>
     <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn" data-crew="add">Übernehmen</button></div>
     ${ms.length ? `<div class="crewlist">${ms.sort((a, b) => a.k.localeCompare(b.k)).map(p => { const a = crewAge(p.d); return `<span class="crewm${a != null && a > 7 ? " old" : ""}"><b>${esc(p.k)}</b><small>${esc(crewAgeTxt(p.d))}</small><button type="button" class="xbtn" data-crew="del" data-k="${esc(p.k)}" aria-label="${esc(p.k)} entfernen">${icon("x")}</button></span>`; }).join("")}</div>
@@ -8358,7 +8414,7 @@ function coachMemberHtml(p, pl) {
     + `<h3 class="crewsub">Deine Notiz</h3><textarea class="crewnote" data-crewnote="${esc(p.k)}" rows="2" maxlength="500" placeholder="Nur für dich, wird nie geteilt" aria-label="Notiz zu ${esc(p.k)}">${esc(c.notes[p.k] || "")}</textarea>
        ${!p.you && mateNames().length ? `<label class="small" style="display:block;margin-top:10px">Im Match-Log ist das<select data-crewlink="${esc(p.k)}"><option value="">– nicht verknüpft –</option>${mateNames().map(n => `<option value="${esc(n)}" ${c.link[p.k] === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label><p class="small muted" style="margin:2px 0 0">Nur in deiner App. Damit zeigt «Wer spielt gerade mit?», wie es in genau dieser Gruppe bisher lief.</p>` : ""}
        <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" data-crew="lead" data-k="${esc(p.k)}">${crewKey(c.lead) === p.k ? "Teamleader entfernen" : "Zum Teamleader machen"}</button></div>`;
-  const flag = crewNoMatches(p) ? "Code ohne Matches, um einen neuen bitten" : !p.you && age != null && age > 7 ? `Code ${age} Tage alt` : !p.w7[0] ? "diese Woche noch nicht gespielt" : `${p.w7[0]} Matches in 7 Tagen`;
+  const flag = crewNoMatches(p) ? (teamAutoOn() ? "noch ohne Matches" : "Code ohne Matches, um einen neuen bitten") : !p.you && age != null && age > 7 ? `Code ${age} Tage alt` : !p.w7[0] ? "diese Woche noch nicht gespielt" : `${p.w7[0]} Matches in 7 Tagen`;
   const due = c.check[p.k] && c.check[p.k] <= today();
   return foldHtml("crew-m-" + p.k, `${crewName(p)}${due ? ` <span class="crewflag todo"><i></i>draufschauen</span>` : ""}`, body,
     { pre: `<span class="crewav">${esc(p.k.slice(0, 2).toUpperCase())}</span>`, sub: `${p.r ? esc(ROLE_SHORT[p.r]) + " · " : ""}${esc(flag)}${p.you ? "" : " · " + esc(crewAgeTxt(p.d))}`, hideTitle: "Mitglied " + p.k, cls: "crewmem" });
