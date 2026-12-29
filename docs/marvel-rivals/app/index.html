@@ -1988,6 +1988,7 @@ button.kpt { cursor: pointer; } button.kpt:hover { background: var(--surface-2);
 .crewrh { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .crewflag { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--text-2); }
 .crewflag i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.crewhint .hintp::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); margin: 0 7px 1px 0; vertical-align: middle; }
 .crewflag.good i { background: var(--good); } .crewflag.todo i { background: var(--warn); } .crewflag.bad i { background: var(--bad); }
 .crewheroes, .crewgaps { display: flex; flex-wrap: wrap; gap: 6px; }
 .crewh { display: inline-grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 7px; align-items: center; padding: 5px 10px 5px 5px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); font: inherit; color: inherit; text-align: left; min-width: 0; }
@@ -2615,6 +2616,93 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .term:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .term.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .termdef{display:block;margin:6px 0 2px;padding:7px 10px;border-left:3px solid var(--accent);background:var(--surface-2);border-radius:0 8px 8px 0;font-size:.92em;line-height:1.45;color:var(--text)}
+/* ---------- Version 102: Fürs nächste Training, Leitfaden, einfache Startseite, Bewegung ---------- */
+.prepcard { position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 11%, var(--surface)), var(--surface) 62%); }
+.prepcard.ready { border-color: color-mix(in srgb, var(--good) 50%, var(--border)); background: linear-gradient(135deg, color-mix(in srgb, var(--good) 10%, var(--surface)), var(--surface) 62%); }
+.prephead { display: flex; gap: 14px; align-items: flex-start; }
+.prephead h2 { margin: 2px 0 0; font-size: 1.15rem; text-wrap: balance; }
+.prepday { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 66px; padding: 8px 10px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); text-align: center; }
+.prepday b { font-size: 1rem; line-height: 1.15; }
+.prepday small { font-size: .7rem; color: var(--muted); margin-top: 2px; max-width: 90px; overflow-wrap: anywhere; }
+.psx { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.prepsteps { display: grid; gap: 8px; margin-top: 12px; }
+.prepstep { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); transition: border-color .2s; }
+.prepstep small { color: var(--muted); font-size: .78rem; }
+.prepstep.done { border-color: color-mix(in srgb, var(--good) 40%, var(--border)); }
+.pstick { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; border: 1.5px solid var(--border); color: var(--muted); }
+.prepstep.done .pstick { border-color: var(--good); background: color-mix(in srgb, var(--good) 18%, transparent); }
+svg.ck { width: 16px; height: 16px; fill: none; stroke: var(--good); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 0; flex: none; }
+.fresh svg.ck, .tab-enter svg.ck { animation: ckDraw .5s .12s cubic-bezier(.3,.9,.3,1) both; }
+.fresh .pstick { animation: ckPop .55s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes ckDraw { from { stroke-dashoffset: 22; } }
+@keyframes ckPop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
+.prepteam { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.ptdots { display: flex; }
+.ptdot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .64rem; font-weight: 700; text-transform: uppercase; background: var(--surface-2); border: 2px solid var(--surface); color: var(--muted); margin-left: -6px; }
+.ptdot:first-child { margin-left: 0; }
+.ptdot.on { background: color-mix(in srgb, var(--good) 24%, var(--surface-2)); color: var(--text); }
+.prepteam small { color: var(--muted); }
+.pq { padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.pq.newq .pq-q, .pq.newq .pq-opts, .pq-why, .pq-end > div { animation: cardIn .32s cubic-bezier(.2,.8,.2,1) both; }
+.pq-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pq-dots { display: flex; gap: 4px; }
+.pq-dots i { width: 18px; height: 4px; border-radius: 2px; background: var(--border); }
+.pq-dots i.on { background: var(--accent); }
+.pq-dots i.cur { background: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.pq-q { font-weight: 600; margin: 8px 0 10px; text-wrap: pretty; }
+.pq-opts { display: grid; gap: 6px; }
+.pq-opt { text-align: left; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; transition: transform .08s, border-color .15s, background .15s; }
+.pq-opt:hover:not(:disabled) { border-color: var(--accent); }
+.pq-opt.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.pq-opt.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.pq-opt.dim { opacity: .55; }
+.pq-opt:disabled { cursor: default; }
+.pq-why { margin: 10px 0 8px; }
+.pq-why.ok b { color: var(--good); }
+.pq-why.bad b { color: var(--bad); }
+.pq-end { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pq-end > div:nth-child(2) { flex: 1; min-width: 160px; }
+.pq-score { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--accent); animation: ckPop .55s cubic-bezier(.3,1.6,.5,1) both; }
+.pq-score b { font-size: 1.3rem; line-height: 1; }
+.pq-score span { font-size: .62rem; color: var(--muted); }
+.preplist { display: grid; }
+.preprow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.preprow:last-child { border-bottom: 0; }
+.preprow .leadk { min-width: 72px; }
+.preprow > small { margin-left: auto; }
+.pst { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.pst.ok { color: var(--text); border-color: color-mix(in srgb, var(--good) 45%, var(--border)); }
+.pst svg.ck { width: 12px; height: 12px; }
+.easyhead h2 { margin: 6px 0 0; font-size: 1.5rem; }
+.nextcard { display: flex; gap: 14px; align-items: center; }
+.nextcard small { font-size: .8rem; }
+.easyms { display: grid; }
+.easym { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--border); }
+.easym:last-child { border-bottom: 0; }
+.easym .psx small { font-size: .76rem; }
+.easym .res { font-size: .78rem; font-weight: 600; min-width: 70px; text-align: right; color: var(--muted); }
+.easym.w .res { color: var(--good); }
+.easym.l .res { color: var(--bad); }
+.easyfoot { text-align: center; margin: 18px 0 8px; }
+.easyswitch { text-align: center; margin: 14px 0 0; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes cardIn { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes navPop { 0% { transform: scale(.78); } 60% { transform: scale(1.14); } 100% { transform: none; } }
+main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; }
+.tab-enter :is(.card, .fold) { animation: cardIn .42s cubic-bezier(.2,.8,.2,1) both; }
+.tab-enter :is(.card, .fold):nth-child(2) { animation-delay: .04s; }
+.tab-enter :is(.card, .fold):nth-child(3) { animation-delay: .08s; }
+.tab-enter :is(.card, .fold):nth-child(4) { animation-delay: .12s; }
+.tab-enter :is(.card, .fold):nth-child(5) { animation-delay: .16s; }
+.tab-enter :is(.card, .fold):nth-child(6) { animation-delay: .2s; }
+.tab-enter :is(.card, .fold):nth-child(n+7) { animation-delay: .24s; }
+.tab-enter :is(.card, .fold) :is(.card, .fold) { animation: none; }
+:is(.bottombar, #areaNav) button.pop svg.i { animation: navPop .38s cubic-bezier(.3,1.6,.5,1); }
+.btn:active { transform: scale(.97); }
+.bottombar button:active, .chip:active, .seg button:active, .pq-opt:active:not(:disabled), #subNav button:active { transform: scale(.95); }
+@media (prefers-reduced-motion: reduce) {
+  main > section.tab-enter, .tab-enter :is(.card, .fold), .fresh svg.ck, .tab-enter svg.ck, .fresh .pstick, .pq.newq .pq-q, .pq.newq .pq-opts, .pq-why, .pq-end > div, .pq-score, :is(.bottombar, #areaNav) button.pop svg.i { animation: none !important; }
+}
 </style>
 </head>
 <body>
@@ -5166,6 +5254,7 @@ function saveLocal() {
 function save() {
   saveCore();
   autoSync();
+  if (typeof teamAutoKick === "function") teamAutoKick();
 }
 function saveCore() {
   if (typeof rvCache !== "undefined") rvCache = null;
@@ -5260,7 +5349,7 @@ async function initCloud() {
   try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
   const uid = user ? await user.id() : null;
   if (!db || !uid) { setSyncStatus("local"); return; }
-  Cloud.db = db;
+  Cloud.db = db; Cloud.uid = uid;
   Cloud.base = db.collection(`data/users/${uid}`);
   setSyncStatus("loading");
   try {
@@ -5299,6 +5388,8 @@ async function initCloud() {
     setSyncStatus("cloud");
     // Eingang: Hier legt Claude Rivals-Data-Abrufe ab; die App trägt sie von selbst ein
     Cloud.base.doc("sync-inbox").onSnapshot(snap => { if (snap.exists) takeInbox(snap.data()); }, () => {});
+    // Team-Stände automatisch austauschen (siehe «Team-Stände automatisch»)
+    teamAutoStart();
     // Persönliche Ausgangslage zum Trainingsplan (nur im Konto, nicht im Quelltext)
     Cloud.base.doc("plan-baseline").onSnapshot(snap => { PlanExtra = snap.exists ? plainJson(snap.data()) : null; if (currentTabSafe() === "plan") renderPlan(); }, () => {});
     // Änderungen von anderen Geräten live übernehmen
@@ -5918,6 +6009,11 @@ function showTab(name) {
   appSeen("tab:" + name);
   render();
   renderPageHelp(name);
+  // Wunsch der Nutzerin: beim Wechsel zwischen den Seiten eine kleine Animation (aus, wenn Effekte aus sind oder das Gerät weniger Bewegung will)
+  const sec = $("#tab-" + name);
+  let fx = false; try { fx = fxOn(); } catch (e) {}
+  if (fx) document.querySelectorAll('#bottomNav [aria-selected="true"], #areaNav [aria-selected="true"]').forEach(b => b.classList.add("pop"));
+  if (sec && fx) { sec.classList.remove("tab-enter"); void sec.offsetWidth; sec.classList.add("tab-enter"); clearTimeout(showTab.t); showTab.t = setTimeout(() => sec.classList.remove("tab-enter"), 800); }
 }
 $("#quickLog").addEventListener("click", () => { showTab("log"); window.scrollTo({ top: 0 }); });
 
@@ -7206,8 +7302,40 @@ function renderToday() {
   const checkRow = dueK.length ? tdFold("td-ccheck", "Zwischenstand prüfen", `<p class="small" style="margin:0">Du wolltest heute wieder draufschauen bei: ${dueK.map(k => `<b>${esc(k)}</b>`).join(", ")}.</p><p class="small muted" style="margin:4px 0 0">Bitte um einen neuen Code, dann siehst du in «Mein Team» → Coach, wie es klappt.</p><button type="button" class="btn small" data-go="crew" style="margin-top:8px">${icon("team")}Zu Mein Team</button>`, { icon: "team", dot: "todo", sub: dueK.join(", ") }) : "";
   const coachRow = cpx ? tdFold("td-coach", cpx.pl.by ? `Vom Coach (${esc(cpx.pl.by)})` : "Vom Coach", crewPlanCardHtml(true), { icon: "team", dot: cpl && !lessonsDone()[cpl.id] ? "todo" : cpm ? "ok" : "", sub: cpm ? esc(cut([topicById(cpm.t) ? topicById(cpm.t).name : "", cpm.a].filter(Boolean).join(" · ") || "Plan dieser Woche", 60)) : "Plan dieser Woche" }) : "";
   const newsRow = news.length ? tdFold("td-news", "Gut zu wissen", notes(news), { icon: "zap", dot: "", sub: `${plural(news.length, "Hinweis", "Hinweise")} · ${esc(cut(strip(news[0][1]), 60))}` }) : "";
-  el.innerHTML = reH + hero + `<div class="tdov">${goalRow}${coachRow}${checkRow}${phRow(0)}${phRow(1)}${nmRow}${playedTodayHtml()}${phRow(2)}${newsRow}${phRow(3)}</div>` + first + moreFold;
+  if (easyOn()) { el.innerHTML = easyHomeHtml({ reH, artHero, dateTxt, coachRow, first }); return; }
+  el.innerHTML = reH + hero + prepCardHtml() + `<div class="tdov">${goalRow}${coachRow}${checkRow}${phRow(0)}${phRow(1)}${nmRow}${playedTodayHtml()}${phRow(2)}${newsRow}${phRow(3)}</div>` + first + moreFold
+    + (easyDefault() ? `<p class="small easyswitch"><button type="button" class="linkbtn" data-easy="on">Zur einfachen Startseite</button></p>` : "");
 }
+// ---------- Einfache Startseite (Freundesversion) ----------
+// Wunsch der Nutzerin: Das Team soll Lust auf die App haben, ohne viel eintragen zu müssen. In der Freundesversion zeigt «Heute» darum zuerst nur drei Dinge:
+// fürs nächste Training, das nächste Training (falls nichts vorbereitet ist) und die letzten Matches. Alles andere bleibt unter «Alles» und über den Knopf unten.
+const easyDefault = () => !SYNC_AUTO && !SYNC_HELPER;   // ohne Abgleich über die eigene App = Freundesversion
+const easyOn = () => { const v = (state.settings || {}).easyHome; return v === undefined ? easyDefault() : !!v; };
+function nextTrainingHtml() {
+  if (prepNow()) return "";   // steht schon in «Fürs nächste Training»
+  const c = crewState(), pl = c.cplan || c.plan, se = seasonOf(c) || (c.plan && c.plan.season) || null;
+  const tr = se ? seasonTrainings(se).find(t => t.d >= today()) : null;
+  const ss = pl && Array.isArray(pl.s) ? pl.s.map(x => ({ d: addDays(pl.w, x.day), k: COACH_SESS.find(y => y.id === x.k), txt: x.txt })).filter(x => x.d >= today()).sort((a, b) => a.d < b.d ? -1 : 1)[0] : null;
+  const nx = ss && (!tr || ss.d <= tr.d) ? { d: ss.d, t: ss.k ? ss.k.name : "Termin", s: ss.txt || "" } : tr ? { d: tr.d, t: "Team-Training", s: `Phase «${tr.ph.name}»` } : null;
+  if (!nx) return "";
+  return `<div class="card nextcard"><span class="prepday"><b>${esc(prepWhen(nx.d))}</b><small>${esc(WD[wdIdx(nx.d)])} ${esc(fmtDate(nx.d).slice(0, 5))}</small></span><div class="psx"><div class="nowlbl">Nächstes Training</div><b>${esc(nx.t)}</b>${nx.s ? `<small class="muted">${esc(nx.s)}</small>` : ""}</div></div>`;
+}
+function easyHomeHtml(o) {
+  const ms = state.matches.slice().sort((a, b) => matchTime(b) - matchTime(a)), last = ms.slice(0, 5);
+  const from7 = addDays(today(), -6), w7 = ms.filter(m => (m.date || "") >= from7), w7w = w7.filter(m => m.result === "W").length, me = crewKey(crewState().me);
+  const head = `<div class="card hero-banner nowcard hasart easyhead">${cardArt(o.artHero)}<div class="small">${esc(o.dateTxt)}</div>
+    <h2>Hoi${me ? " " + esc(me) : ""} 👋</h2><p class="small" style="margin:2px 0 0">${w7.length ? `Diese Woche: ${plural(w7.length, "Match", "Matches")}, ${w7w} gewonnen${o.artHero ? ` · meistens ${esc(o.artHero)}` : ""}` : "Diese Woche noch keine Matches."}</p></div>`;
+  const row = m => { const k = [m.k, m.d, m.a].every(v => v !== null && v !== undefined && v !== "") ? `${m.k}/${m.d}/${m.a}` : "";
+    return `<div class="easym ${m.result === "W" ? "w" : m.result === "L" ? "l" : ""}">${m.hero ? av(m.hero, "sm") : ""}<span class="psx"><b>${esc(m.hero || "Match")}</b><small class="muted">${esc([m.map, fmtDate(m.date || "").slice(0, 5)].filter(Boolean).join(" · "))}</small></span>${k ? `<span class="small muted">${esc(k)}</span>` : ""}<span class="res">${m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "–"}</span></div>`; };
+  const lastCard = `<div class="card"><div class="card-head"><h2>${icon("play")}Deine letzten Matches</h2>${ms.length ? `<button type="button" class="btn small ghost" data-go="log">Alle</button>` : ""}</div>
+    ${last.length ? `<div class="easyms">${last.map(row).join("")}</div>` : `<p class="small muted" style="margin:0">Noch keine Matches. Sie kommen von selbst, sobald dein Spielername unter «Alles › Daten & Sync» steht.</p>`}</div>`;
+  return o.reH + head + prepCardHtml() + nextTrainingHtml() + (o.coachRow ? `<div class="tdov">${o.coachRow}</div>` : "") + lastCard + o.first
+    + `<div class="easyfoot"><button type="button" class="btn ghost" data-easy="off">${icon("list")}Ganzen Tagesablauf zeigen</button><p class="small muted" style="margin:6px 0 0">Lektionen, Helden und alles andere findest du unten unter «Alles».</p></div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest ? e.target.closest("[data-easy]") : null; if (!b) return;
+  state.settings.easyHome = b.dataset.easy === "on"; save(); render(); window.scrollTo({ top: 0 });
+});
 
 // ---------- Alles auf einen Blick: was die App kann und wo du es findest ----------
 // Wunsch der Nutzerin: «weniger ist mehr», Farben auf einen Blick, direkt verständliche Texte. Jede Seite in einem Satz, gruppiert nach der Frage,
@@ -8075,9 +8203,9 @@ const crewUi = { code: "", share: "", pick: null, plan: "" };
 function crewState() {
   // Fehlende Felder ergänzen, ohne ein neues Objekt zu bauen: sonst gehen Änderungen an einer älteren Referenz verloren
   if (!state.crew || typeof state.crew !== "object") state.crew = {};
-  const D = { me: "", members: {}, coach: false, lview: false, clog: {}, check: {}, lead: "", name: "", notes: {}, hist: {}, cplan: null, plan: null, season: null, sess: [], link: {} };
+  const D = { me: "", members: {}, coach: false, lview: false, clog: {}, check: {}, lead: "", name: "", notes: {}, hist: {}, cplan: null, plan: null, season: null, sess: [], link: {}, sent: null, pq: {} };
   Object.keys(D).forEach(k => { if (!(k in state.crew)) state.crew[k] = D[k]; });
-  ["members", "notes", "hist", "link", "clog", "check"].forEach(k => { if (!state.crew[k] || typeof state.crew[k] !== "object") state.crew[k] = {}; });
+  ["members", "notes", "hist", "link", "clog", "check", "pq"].forEach(k => { if (!state.crew[k] || typeof state.crew[k] !== "object") state.crew[k] = {}; });
   return state.crew;
 }
 const crewKey = k => String(k || "").normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 12);
@@ -8097,7 +8225,8 @@ function crewMine() {
   const f10 = [avgD(L10), avgD(P10), L10.filter(m => m.result === "W").length, P10.filter(m => m.result === "W").length, L10.length, P10.length];
   return { v: 1, ro, f10, g: topicById(gt) ? gt : "", w30: [w30.length, w30.filter(m => m.result === "W").length], k: crewKey(c.me) || "?", d: today(), r: myRole(), pd: planStarted() ? planDoneCount() : 0, lv: currentLevel(),
     ln: Object.keys(lessonsDone()).filter(id => lessonById(id)), q: [state.quiz.asked || 0, state.quiz.correct || 0],
-    b: bk.filter(k => bootPassed(k)), bs: bk.length, h, wk, w7: [w7.length, w7.filter(m => m.result === "W").length], n: all.length };
+    b: bk.filter(k => bootPassed(k)), bs: bk.length, h, wk, w7: [w7.length, w7.filter(m => m.result === "W").length], n: all.length,
+    pq: Object.entries(c.pq || {}).filter(([l, x]) => lessonById(l) && Array.isArray(x)).slice(-6).map(([l, x]) => [l, x[0], x[1]]) };
 }
 // Einlesen: nur bekannte Felder, Zahlen begrenzt, Helden und Lektionen nur, wenn die App sie kennt
 function crewClean(o) {
@@ -8116,7 +8245,8 @@ function crewClean(o) {
     ln: [...new Set((Array.isArray(o.ln) ? o.ln : []).filter(id => typeof id === "string" && lessonById(id)))],
     q, b: (Array.isArray(o.b) ? o.b : []).filter(x => typeof x === "string" && (PROF[x] || /^R:(Vanguard|Duelist|Strategist)$/.test(x))).slice(0, 80),
     bs: num(o.bs, 200), h, wk, w7, n: num(o.n, 1e5), g: topicById(o.g) ? o.g : "",
-    w30: Array.isArray(o.w30) ? [num(o.w30[0], 9999), Math.min(num(o.w30[0], 9999), num(o.w30[1], 9999))] : null };
+    w30: Array.isArray(o.w30) ? [num(o.w30[0], 9999), Math.min(num(o.w30[0], 9999), num(o.w30[1], 9999))] : null,
+    pq: (Array.isArray(o.pq) ? o.pq : []).filter(x => Array.isArray(x) && typeof x[0] === "string" && lessonById(x[0])).slice(0, 6).map(x => { const n = num(x[2], 10); return [x[0], Math.min(n, num(x[1], 10)), n]; }) };
 }
 function crewB64(bytes) { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 function crewUnB64(t) { const s = atob(t.replace(/-/g, "+").replace(/_/g, "/")); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
@@ -8136,7 +8266,7 @@ async function crewDecode(tok) {
   if (b.length > 400000) return null;
   return { team: m[1] === "RCT1", plan: m[1] === "RCP1", data: JSON.parse(new TextDecoder().decode(b)) };
 }
-async function crewImport(text) {
+async function crewImport(text, quiet) {
   const toks = String(text || "").match(/RC[TP]?1z?\.[A-Za-z0-9_-]{8,}/g) || [];
   const c = crewState(); let ok = 0, bad = 0, old = 0, plan = 0;
   for (const t of toks) {
@@ -8155,10 +8285,61 @@ async function crewImport(text) {
         c.members[x.k] = x; ok++; });
     } catch (e) { bad++; }
   }
+  if (quiet) return { ok, plan, old, bad };
   save();
   if (!toks.length) toast("Kein Code gefunden. Team-Codes beginnen mit «RC1», Coaching-Pläne mit «RCP1».");
   else toast([plan ? "Coaching-Plan übernommen" : "", ok - plan ? `${plural(ok - plan, "Stand", "Stände")} übernommen` : "", old ? `${old} älter als der vorhandene` : "", bad ? `${bad} nicht lesbar` : ""].filter(Boolean).join(" · "));
   return ok;
+}
+// ---------- Team-Stände automatisch ----------
+// Wunsch der Nutzerin: Die Team-Stände sollen sich von selbst aktualisieren, ohne Codes von Hand.
+// Freundesversion: Jede Person legt ihren Code in «team/<ihre id>» ab (alle lesen, jede schreibt nur ihr eigenes).
+// Private App: legt den eigenen Code und den Plan in «data/users/<id>/team-out» ab und liest «team-inbox».
+// Der geplante Helfer kopiert stündlich: Freundesversion «team/*» → private App «team-inbox», «team-out» → Freundesversion «team/coach».
+// Inhalt ist derselbe Team-Code wie beim Kopieren (nur Kürzel und Zahlen); beim Einlesen läuft er durch dieselbe Prüfung (crewClean, coachPlanClean).
+const TeamAuto = { last: "", lastIn: "", timer: null, busy: false, at: 0, n: 0, err: "" };
+const teamAutoShared = () => IN_VIEWER && !SYNC_AUTO && !SYNC_HELPER;
+const teamAutoOn = () => !!(Cloud.ready && Cloud.db && Cloud.uid);
+function teamAutoKick() {
+  if (!Cloud.ready || !Cloud.db || !Cloud.uid) return;
+  clearTimeout(TeamAuto.timer); TeamAuto.timer = setTimeout(teamAutoOut, 6000);
+}
+async function teamAutoOut() {
+  if (TeamAuto.busy || !Cloud.ready || !Cloud.db || !Cloud.uid) return;
+  const c = crewState(); if (!crewKey(c.me)) return;
+  TeamAuto.busy = true;
+  try {
+    const code = await crewEncode(crewMine(), "RC1");
+    const plan = c.cplan ? await crewEncode(coachPlanOut(), "RCP1") : "";
+    const sig = code + "|" + plan;
+    if (sig !== TeamAuto.last) {
+      const doc = { code, plan, at: Date.now() };
+      if (teamAutoShared()) await Cloud.db.doc("team/" + Cloud.uid).set(doc);
+      else await Cloud.base.doc("team-out").set(doc);
+      TeamAuto.last = sig; TeamAuto.err = "";
+      c.sent = Object.assign(crewMsSig(), { d: today(), auto: true }); saveCore();
+    }
+  } catch (e) { TeamAuto.err = "out"; }
+  TeamAuto.busy = false;
+}
+async function teamAutoIn(items) {
+  const list = (Array.isArray(items) ? items : []).filter(x => x && typeof x === "object").slice(0, 40);
+  const text = list.map(x => [typeof x.code === "string" ? x.code : "", typeof x.plan === "string" ? x.plan : ""].join(" ")).join(" ").slice(0, 2000000);
+  const sig = text; if (!text.trim() || sig === TeamAuto.lastIn) return;
+  TeamAuto.lastIn = sig;
+  try {
+    const r = await crewImport(text, true);
+    TeamAuto.at = Date.now(); TeamAuto.n = list.length;
+    if (r.ok) { saveCore(); autoSync(); if (typeof currentTabSafe === "function" && currentTabSafe() === "crew") renderCrew(); }
+  } catch (e) { TeamAuto.err = "in"; }
+}
+function teamAutoStart() {
+  if (!Cloud.db || !Cloud.uid) return;
+  try {
+    if (teamAutoShared()) Cloud.db.collection("team").onSnapshot(q => teamAutoIn(q.docs.filter(d => d.id !== Cloud.uid).map(d => d.data())), () => {});
+    else Cloud.base.doc("team-inbox").onSnapshot(snap => { if (snap.exists) { const d = snap.data(); teamAutoIn(d && d.items); } }, () => {});
+  } catch (e) {}
+  teamAutoKick();
 }
 const crewAge = d => d ? Math.max(0, Math.round((Date.parse(today() + "T12:00:00") - Date.parse(d + "T12:00:00")) / 864e5)) : null;
 const crewAgeTxt = d => { const a = crewAge(d); return a == null ? "ohne Datum" : a === 0 ? "heute" : a === 1 ? "gestern" : `vor ${a} Tagen`; };
@@ -8175,6 +8356,24 @@ function crewRoleOf(k) { k = crewKey(k); if (!k) return ""; return k === crewCoa
 const CROWN_SVG = '<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><rect x="5" y="19" width="14" height="2" rx="1"/></svg>';
 const crewRoleTag = k => { const r = crewRoleOf(k); return r ? ` <span class="crewrole ${r === "Coach" ? "co" : "ld"}">${r === "Teamleader" ? CROWN_SVG : ""}${r}</span>` : ""; };
 const crewName = p => (p.you ? (crewKey(crewState().me) ? `${esc(p.k)} (du)` : "Du") : esc(p.k)) + crewRoleTag(p.k);
+// Wunsch der Nutzerin: Der Team-Code ist eine Momentaufnahme. Zwei Hinweise, damit niemand mit einem Code ohne die neuesten Matches dasteht.
+const crewMsSig = () => { const ms = state.matches || []; return { n: ms.length, t: ms.reduce((x, m) => Math.max(x, matchTime(m) || 0), 0) }; };
+function crewOwnStale() {
+  const c = crewState(), now = crewMsSig();
+  if (!crewKey(c.me) || !now.n) return null;
+  if (!c.sent) return { first: true, n: now.n };
+  const nn = Math.max(0, now.n - (c.sent.n || 0));
+  return nn > 0 || now.t > (c.sent.t || 0) ? { first: false, n: nn } : null;
+}
+const crewNoMatches = p => !p.you && !(p.h && p.h.length) && !(p.w30 && p.w30[0]) && !(p.w7 && p.w7[0]);
+function crewHintsHtml(P) {
+  const auto = teamAutoOn(), own = P.length >= 2 && !auto ? crewOwnStale() : null, none = P.filter(crewNoMatches);
+  if (!own && !none.length) return "";
+  const ownTxt = own ? (own.first ? "Schick deinem Team einen aktuellen Code, damit es deine Matches sieht." : `Neue Matches seit deinem letzten Code${own.n ? ` (${own.n})` : ""}. Schick einen neuen, damit dein Team sie sieht.`) : "";
+  const names = none.map(p => esc(p.k)).join(", ");
+  const noneTxt = !none.length ? "" : auto ? `Noch ohne Matches: ${names}. Der Stand kommt von selbst, sobald die Person die App öffnet und ihre Matches drin sind.` : `Code ohne Matches: ${names}. Bitte um einen neuen Code. Ein Code zeigt nur die Matches, die beim Erstellen in der App waren.`;
+  return `<div class="card crewhint">${own ? `<p class="small hintp" style="margin:0">${ownTxt}</p><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn small" data-crew="make">${icon("copy")}Neuen Code erstellen und kopieren</button></div>` : ""}${own && noneTxt ? `<div style="height:10px"></div>` : ""}${noneTxt ? `<p class="small hintp" style="margin:0">${noneTxt}</p>` : ""}</div>`;
+}
 function crewSetupHtml() {
   const c = crewState(), has = !!crewKey(c.me);
   return `<div class="card"><div class="card-head"><h2>${icon("upload")}Dein Stand fürs Team</h2></div>
@@ -8188,6 +8387,7 @@ function crewSetupHtml() {
 function crewAddHtml() {
   const c = crewState(), ms = Object.values(c.members);
   return `<div class="card"><div class="card-head"><h2>${icon("download")}Codes vom Team einfügen</h2>${ms.length ? `<span class="badge">${ms.length}</span>` : ""}</div>
+    ${teamAutoOn() ? `<p class="small" style="margin:0 0 8px"><b>Läuft von selbst:</b> ${teamAutoShared() ? "Die Stände vom Team kommen hier automatisch an, sobald jemand die App öffnet. Dein Stand geht ebenso automatisch raus." : "Die Stände aus der Freundesversion holt ein Helfer etwa jede Stunde (10 bis 24 Uhr) hierher. Dein Stand und dein Plan gehen auf dem gleichen Weg raus."}${TeamAuto.at ? ` Zuletzt angekommen: ${new Date(TeamAuto.at).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}.` : ""} Codes einfügen brauchst du nur noch für Personen ohne diese App.</p>` : ""}
     <textarea id="crewIn" rows="3" placeholder="Team-Codes (RC1) oder den Coaching-Plan (RCP1) einfügen" aria-label="Team-Codes einfügen"></textarea>
     <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn" data-crew="add">Übernehmen</button></div>
     ${ms.length ? `<div class="crewlist">${ms.sort((a, b) => a.k.localeCompare(b.k)).map(p => { const a = crewAge(p.d); return `<span class="crewm${a != null && a > 7 ? " old" : ""}"><b>${esc(p.k)}</b><small>${esc(crewAgeTxt(p.d))}</small><button type="button" class="xbtn" data-crew="del" data-k="${esc(p.k)}" aria-label="${esc(p.k)} entfernen">${icon("x")}</button></span>`; }).join("")}</div>
@@ -8290,7 +8490,8 @@ function coachPlan(P) {
   const c = crewState(), w = crewWeek();
   if (!c.cplan || c.cplan.w !== w) {
     const prev = c.cplan, team = coachTeamTopic(P) || (prev && prev.team) || "";
-    c.cplan = { w, team, m: {}, s: prev && Array.isArray(prev.s) ? prev.s.map(x => Object.assign({}, x)) : [] };
+    const pp = prev && prepClean(prev.p);
+    c.cplan = { w, team, m: {}, s: prev && Array.isArray(prev.s) ? prev.s.map(x => Object.assign({}, x)) : [], p: pp && pp.d >= today() ? pp : null };
   }
   P.forEach(p => { if (!c.cplan.m[p.k]) { const sg = coachSuggest(p, c.cplan.team); c.cplan.m[p.k] = { t: sg.t, l: sg.l, a: sg.hero ? `Helden-Bootcamp ${sg.hero}` : "" }; } });
   return c.cplan;
@@ -8301,13 +8502,14 @@ function coachPlanClean(o) {
   const m = {}; Object.entries(o.m && typeof o.m === "object" ? o.m : {}).slice(0, CREW_MAX + 1).forEach(([k, x]) => { const kk = crewKey(k); if (!kk || !x || typeof x !== "object") return;
     m[kk] = { t: topicById(x.t) ? x.t : "", l: lessonById(x.l) ? x.l : "", a: clip(x.a, 140) }; });
   const sess = (Array.isArray(o.s) ? o.s : []).filter(x => x && COACH_SESS.some(k => k.id === x.k) && x.day >= 0 && x.day <= 6).slice(0, 6).map(x => ({ day: Math.floor(x.day), k: x.k, txt: clip(x.txt, 80) }));
-  return { v: 1, d, w, by: crewKey(o.by), lead: crewKey(o.lead), name: clip(o.name, 24), team: topicById(o.team) ? o.team : "", m, s: sess, season: seasonOf({ season: o.season }) };
+  return { v: 1, d, w, by: crewKey(o.by), lead: crewKey(o.lead), name: clip(o.name, 24), team: topicById(o.team) ? o.team : "", m, s: sess, season: seasonOf({ season: o.season }), p: prepClean(o.p) };
 }
-const coachPlanOut = () => { const c = crewState(), pl = c.cplan; return { v: 1, d: today(), w: pl.w, by: crewKey(c.me), lead: crewKey(c.lead), name: clip(c.name, 24), team: pl.team, m: pl.m, s: pl.s, season: seasonOf(c) }; };
+const coachPlanOut = () => { const c = crewState(), pl = c.cplan; return { v: 1, d: today(), w: pl.w, by: crewKey(c.me), lead: crewKey(c.lead), name: clip(c.name, 24), team: pl.team, m: pl.m, s: pl.s, season: seasonOf(c), p: prepClean(pl.p) }; };
 function coachPlanText(pl, P) {
   const c = crewState(), t = topicById(pl.team), L = [];
   L.push(`${c.name ? c.name + ": " : ""}Coaching-Plan für die Woche ab ${fmtDate(pl.w)}`);
   if (t) L.push(`Teamthema: ${t.name}`);
+  { const pp = prepClean(pl.p), pl2 = pp && lessonById(pp.l); if (pl2) L.push(`Fürs Training am ${WD[wdIdx(pp.d)]} ${fmtDate(pp.d)} (freiwillig): Lektion «${pl2.title}»${pp.q ? " und Kurz-Quiz" : ""}`); }
   if (pl.s.length) { L.push("", "Termine:"); pl.s.slice().sort((a, b) => a.day - b.day).forEach(x => { const k = COACH_SESS.find(y => y.id === x.k); L.push(`${WD[x.day]}: ${k.name}${x.txt ? ` (${x.txt})` : ""}`); }); }
   L.push("");
   P.forEach(p => { const a = pl.m[p.k]; if (!a) return; const tt = topicById(a.t), l = lessonById(a.l);
@@ -8340,7 +8542,7 @@ function coachMemberHtml(p, pl) {
     + `<h3 class="crewsub">Deine Notiz</h3><textarea class="crewnote" data-crewnote="${esc(p.k)}" rows="2" maxlength="500" placeholder="Nur für dich, wird nie geteilt" aria-label="Notiz zu ${esc(p.k)}">${esc(c.notes[p.k] || "")}</textarea>
        ${!p.you && mateNames().length ? `<label class="small" style="display:block;margin-top:10px">Im Match-Log ist das<select data-crewlink="${esc(p.k)}"><option value="">– nicht verknüpft –</option>${mateNames().map(n => `<option value="${esc(n)}" ${c.link[p.k] === n ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label><p class="small muted" style="margin:2px 0 0">Nur in deiner App. Damit zeigt «Wer spielt gerade mit?», wie es in genau dieser Gruppe bisher lief.</p>` : ""}
        <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" data-crew="lead" data-k="${esc(p.k)}">${crewKey(c.lead) === p.k ? "Teamleader entfernen" : "Zum Teamleader machen"}</button></div>`;
-  const flag = !p.you && age != null && age > 7 ? `Code ${age} Tage alt` : !p.w7[0] ? "diese Woche noch nicht gespielt" : `${p.w7[0]} Matches in 7 Tagen`;
+  const flag = crewNoMatches(p) ? (teamAutoOn() ? "noch ohne Matches" : "Code ohne Matches, um einen neuen bitten") : !p.you && age != null && age > 7 ? `Code ${age} Tage alt` : !p.w7[0] ? "diese Woche noch nicht gespielt" : `${p.w7[0]} Matches in 7 Tagen`;
   const due = c.check[p.k] && c.check[p.k] <= today();
   return foldHtml("crew-m-" + p.k, `${crewName(p)}${due ? ` <span class="crewflag todo"><i></i>draufschauen</span>` : ""}`, body,
     { pre: `<span class="crewav">${esc(p.k.slice(0, 2).toUpperCase())}</span>`, sub: `${p.r ? esc(ROLE_SHORT[p.r]) + " · " : ""}${esc(flag)}${p.you ? "" : " · " + esc(crewAgeTxt(p.d))}`, hideTitle: "Mitglied " + p.k, cls: "crewmem" });
@@ -8505,6 +8707,147 @@ function crewPlanCardHtml(compact) {
   if (compact) return inner;
   return `<div class="card crewplan"><div class="card-head"><h2>${icon("week")}${pl.name ? esc(pl.name) + ": " : ""}Plan von ${esc(pl.by || "deinem Coach")}</h2><span class="badge">ab ${esc(fmtDate(pl.w))}</span></div>${inner}</div>`;
 }
+// ---------- Fürs nächste Training (freiwillig) und Trainingstag-Leitfaden ----------
+// Wunsch der Nutzerin: Vor einem Team-Training sollen alle wissen, welche Lektion dran ist, aber ohne Schul-Gefühl («Hausaufgaben» erinnern an Schule).
+// Darum: freiwillig, kurz, ein Knopf direkt in die Lektion, danach auf Wunsch ein Kurz-Quiz mit 3 Fragen aus der Lektion.
+// Der Coach plant Datum, Lektion und Quiz im Leitfaden. Das geht mit dem Plan ans Team (automatisch oder Plan-Code).
+// Wer die Lektion oder das Quiz gemacht hat, kommt mit dem Team-Stand zurück (Felder ln und pq). Das Coaching selbst passiert im Training, nicht in der App.
+const PREP_QN = 3;
+const wdIdx = d => (new Date(d + "T12:00:00").getDay() + 6) % 7;
+const CHECK_SVG = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+function prepClean(o) {
+  if (!o || typeof o !== "object" || !/^\d{4}-\d{2}-\d{2}$/.test(o.d || "") || !lessonById(o.l)) return null;
+  return { d: o.d, l: o.l, q: o.q ? 1 : 0, t: clip(o.t, 40) };
+}
+// Welche Vorbereitung gilt? Die selbst geplante (Coach), sonst die aus dem Plan vom Coach. Nach dem Trainingstag verschwindet sie.
+function prepNow() {
+  const c = crewState(), own = c.cplan && prepClean(c.cplan.p), got = c.plan && prepClean(c.plan.p), p = own || got;
+  if (!p || p.d < today()) return null;
+  return { p, l: lessonById(p.l), by: own ? "" : (c.plan.by || ""), own: !!own };
+}
+const prepWhen = d => { const n = dayDiff(today(), d); return n === 0 ? "Heute" : n === 1 ? "Morgen" : `${WD[wdIdx(d)]} ${fmtDate(d).slice(0, 5)}`; };
+const prepQuizDone = l => { const x = (crewState().pq || {})[l]; return Array.isArray(x) ? x : null; };
+let prepQ = null, prepFresh = "";   // laufendes Kurz-Quiz; prepFresh: eben erledigt, Häkchen einmal animieren
+// Jede Lektion hat 2 Fragen. Die dritte kommt aus einer früheren Lektion (zuerst aus selbst gemachten): Mischen und Wiederholen helfen beim Behalten.
+function prepQuizStart(l) {
+  const L = lessonById(l); if (!L || !L.quiz.length) return;
+  const own = L.quiz.map((_, i) => [l, i]), done = Object.keys(lessonsDone()).filter(id => id !== l && lessonById(id)), idx = LESSONS.indexOf(L);
+  const pool = (done.length ? done : LESSONS.slice(Math.max(0, idx - 6), idx).map(x => x.id)).filter(id => id !== l && lessonById(id).quiz.length);
+  const oid = pool.length ? pool[Math.floor(Math.random() * pool.length)] : "", old = oid ? [[oid, Math.floor(Math.random() * lessonById(oid).quiz.length)]] : [];
+  prepQ = { l, qs: shuffle(own).slice(0, PREP_QN - old.length).concat(old), i: 0, s: 0, pick: null };
+}
+const prepQItem = () => { const [id, qi] = prepQ.qs[prepQ.i]; return { q: lessonById(id).quiz[qi], id }; };
+function prepQuizHtml() {
+  const L = lessonById(prepQ.l); if (!L) return "";
+  const n = prepQ.qs.length;
+  if (prepQ.i >= n) return `<div class="pq pq-end"><div class="pq-score"><b>${prepQ.s}</b><span>von ${n}</span></div><div><b>${prepQ.s === n ? "Alles gewusst. Stark!" : prepQ.s ? "Gut gemacht." : "Danke fürs Probieren."}</b>
+    <p class="small muted" style="margin:2px 0 0">${prepQ.s === n ? "Damit bist du fürs Training bereit." : "Was du falsch hattest, bleibt nach dem Nachlesen oft besser hängen."}</p></div><button type="button" class="btn small" data-prep="qclose">Fertig</button></div>`;
+  const { q, id: qid } = prepQItem(), ans = prepQ.pick;
+  const opts = q.opts.map((o, j) => `<button type="button" class="pq-opt${ans === null ? "" : j === q.a ? " ok" : j === ans ? " bad" : " dim"}" data-prep="qa" data-n="${j}"${ans === null ? "" : " disabled"}>${esc(o)}</button>`).join("");
+  const why = ans === null ? "" : `<p class="small pq-why ${ans === q.a ? "ok" : "bad"}"><b>${ans === q.a ? "Richtig." : "Nicht ganz."}</b> ${esc(String(q.why || "").split("\n")[0])}</p>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn small" data-prep="qnext">${prepQ.i + 1 < n ? "Weiter" : "Ergebnis"}</button></div>`;
+  return `<div class="pq${ans === null ? " newq" : ""}"><div class="pq-top"><span class="small muted">Kurz-Quiz · Frage ${prepQ.i + 1} von ${n}</span><span class="pq-dots">${prepQ.qs.map((_, i) => `<i class="${i < prepQ.i ? "on" : i === prepQ.i ? "cur" : ""}"></i>`).join("")}</span></div>
+    ${qid !== prepQ.l ? `<div class="small muted" style="margin-top:6px">Zum Wiederholen aus «${esc(lessonById(qid).title)}»</div>` : ""}<div class="pq-q">${esc(q.q)}</div><div class="pq-opts">${opts}</div>${why}</div>`;
+}
+const prepReady = (p, pp) => p.ln.includes(pp.l) && (!pp.q || (p.pq || []).some(x => x[0] === pp.l));
+function prepCardHtml() {
+  const x = prepNow(); if (!x) return "";
+  const { p, l } = x, done = !!lessonsDone()[l.id], qd = prepQuizDone(l.id), ready = done && (!p.q || qd);
+  const fresh = k => prepFresh === k ? " fresh" : "";
+  const step = (n, ok, title, sub, btn, k) => `<div class="prepstep${ok ? " done" : ""}${fresh(k)}"><span class="pstick">${ok ? CHECK_SVG : n}</span><div class="psx"><b>${title}</b><small>${sub}</small></div>${btn}</div>`;
+  const st1 = step(1, done, `Lektion «${esc(l.title)}»`, done ? "schon gemacht" : `etwa ${l.minutes} Minuten`,
+    `<button type="button" class="btn small${done ? " ghost" : ""}" data-lesson="${l.id}">${done ? "Ansehen" : state.lessons.progress[l.id] ? "Weiter" : "Öffnen"}</button>`, "l");
+  const st2 = !p.q ? "" : prepQ && prepQ.l === l.id ? prepQuizHtml()
+    : step(2, !!qd, "Kurz-Quiz", qd ? `${qd[0]} von ${qd[1]} richtig` : `${PREP_QN} Fragen, etwa 1 Minute`,
+      `<button type="button" class="btn small${qd || !done ? " ghost" : ""}" data-prep="qstart" data-l="${l.id}">${qd ? "Nochmal" : "Los"}</button>`, "q");
+  if (prepFresh) setTimeout(() => { prepFresh = ""; }, 1500);
+  const P = crewAll(), rn = P.filter(q => prepReady(q, p)).length;
+  const strip = P.length >= 2 ? `<div class="prepteam"><span class="ptdots">${P.map(q => `<span class="ptdot${prepReady(q, p) ? " on" : ""}" title="${esc(q.k)}${prepReady(q, p) ? ": bereit" : ""}">${esc(q.k.slice(0, 2))}</span>`).join("")}</span>
+    <small>${rn ? `${rn} von ${P.length} sind schon bereit` : "Noch niemand bereit. Sei die erste Person."}</small></div>` : "";
+  return `<div class="card prepcard${ready ? " ready" : ""}"><div class="prephead"><span class="prepday"><b>${esc(prepWhen(p.d))}</b><small>${esc(p.t || (dayDiff(today(), p.d) > 1 ? "Training" : fmtDate(p.d).slice(0, 5)))}</small></span>
+    <div class="psx"><div class="nowlbl">Fürs nächste Training · freiwillig</div><h2>${ready ? "Du bist bereit 🙌" : "Wenn du Lust hast: kurz reinschauen"}</h2>
+    <p class="small muted" style="margin:2px 0 0">${x.by ? `Von ${esc(x.by)}. ` : x.own ? "Von dir fürs Team geplant. " : ""}Dann geht es im Training direkt los.</p></div></div>
+    <div class="prepsteps">${st1}${st2}</div>${strip}${x.own ? `<div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="linkbtn small" data-prep="guide">Zum Leitfaden</button></div>` : ""}</div>`;
+}
+// Ablauf am Trainingstag: zuerst aus dem Kopf abrufen (Lektion), dann der Ablauf der Saison-Phase, zum Schluss das Nächste ansagen
+function prepSteps(p, ph) {
+  const l = lessonById(p.l);
+  return [`Ankommen, etwa 5 Minuten: Jede Person sagt aus dem Kopf eine Sache aus der Lektion «${l.title}». Wer sie nicht angeschaut hat, hört einfach zu.`]
+    .concat((ph || SEASON_PHASES[0]).train, ["Zum Schluss: den nächsten Termin und die nächste Lektion ansagen."]);
+}
+function prepChatText(p, ph) {
+  const c = crewState(), l = lessonById(p.l), L = [`${c.name ? c.name + ": " : ""}Training am ${WD[wdIdx(p.d)]} ${fmtDate(p.d)}${p.t ? ", " + p.t : ""}`];
+  if (ph) L.push(`Phase: ${ph.name}`);
+  L.push("", `Wenn ihr vorher Lust habt (freiwillig, etwa ${l.minutes} Minuten): Lektion «${l.title}». Sie steht in der App auf «Heute» unter «Fürs nächste Training».`);
+  if (p.q) L.push(`Danach gibt es dort ein Kurz-Quiz mit ${PREP_QN} Fragen, etwa 1 Minute.`);
+  L.push("", "Ablauf:"); prepSteps(p, ph).forEach((t, i) => L.push(`${i + 1}. ${t}`));
+  return L.join("\n");
+}
+function prepDefaultDate(pl, se) {
+  const tr = se && seasonTrainings(se).find(t => t.d >= today()); if (tr) return tr.d;
+  const s = (pl.s || []).map(x => addDays(pl.w, x.day)).filter(d => d >= today()).sort()[0]; if (s) return s;
+  return addDays(today(), (5 - wdIdx(today()) + 7) % 7 || 7);
+}
+function prepGuideHtml(P) {
+  const c = crewState(), pl = coachPlan(P), p = prepClean(pl.p), se = seasonOf(c), edit = !p || crewUi.prepEdit;
+  const d = p ? p.d : prepDefaultDate(pl, se), ph = se ? seasonPhaseAt(se, d) : null;
+  const tops = (ph ? ph.topics : [pl.team]).map(topicById).filter(Boolean), sug = [...new Set(tops.flatMap(t => t.lessons || []))].map(lessonById).filter(Boolean);
+  const cnt = l => P.filter(q => q.ln.includes(l.id)).length;
+  const lopt = l => `<option value="${l.id}" ${p && p.l === l.id ? "selected" : ""}>${esc(l.title)} (${cnt(l)}/${P.length} gemacht)</option>`;
+  const firstOpen = sug.find(l => cnt(l) < P.length) || sug[0];
+  const sel = (p ? "" : firstOpen ? `<option value="${firstOpen.id}" selected hidden>${esc(firstOpen.title)}</option>` : "")
+    + (sug.length ? `<optgroup label="${esc(ph ? `Passt zur Phase «${ph.name}»` : "Passt zum Teamthema")}">${sug.map(lopt).join("")}</optgroup>` : "")
+    + `<optgroup label="Alle Lektionen">${LESSONS.filter(l => !sug.includes(l)).map(lopt).join("")}</optgroup>`;
+  const form = `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <label class="small">Training am<input type="date" id="prepD" value="${esc(d)}"></label>
+      <label class="small" style="flex:1 1 160px">Uhrzeit oder Ort<input type="text" id="prepT" maxlength="40" value="${esc(p ? p.t : "")}" placeholder="z. B. 20 Uhr, Discord"></label></div>
+    <label class="small" style="display:block;margin-top:8px">Lektion vorher (freiwillig fürs Team)<select id="prepL">${sel}</select></label>
+    <label class="small inline-label" style="margin-top:8px"><input type="checkbox" id="prepQ" ${!p || p.q ? "checked" : ""}> Kurz-Quiz freischalten (2 Fragen aus der Lektion, 1 zum Wiederholen)</label>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" data-prep="set">${p ? "Speichern" : "Fürs Team planen"}</button>${p ? `<button type="button" class="btn ghost" data-prep="cancel">Abbrechen</button>` : ""}</div>
+    <p class="small muted" style="margin:6px 0 0">Das Team sieht die Lektion auf «Heute» unter «Fürs nächste Training», als freiwilliges Angebot. Sie geht mit dem Plan ans Team: in der Freundesversion von selbst, sonst mit dem Plan-Code.</p>`;
+  if (edit) return foldHtml("crew-prep", "Trainingstag-Leitfaden", form, { icon: "list", open: true, nohide: true, sub: p ? "wird geändert" : "noch nichts geplant" });
+  const l = lessonById(p.l), rn = P.filter(q => prepReady(q, p)).length, ln = P.filter(q => q.ln.includes(p.l)).length;
+  const rows = P.map(q => { const L = q.ln.includes(p.l), Q = (q.pq || []).find(x => x[0] === p.l);
+    return `<div class="preprow"><span class="leadk"><b>${esc(q.k)}</b>${q.you ? ` <small class="muted">(du)</small>` : ""}</span>
+      <span class="pst${L ? " ok" : ""}">${L ? CHECK_SVG : ""}Lektion${L ? "" : " offen"}</span>${p.q ? `<span class="pst${Q ? " ok" : ""}">${Q ? `${CHECK_SVG}Quiz ${Q[1]}/${Q[2]}` : "Quiz offen"}</span>` : ""}
+      <small class="muted">${q.you ? "jetzt" : `Stand ${crewAge(q.d) === 0 ? "heute" : esc(fmtDate(q.d).slice(0, 5))}`}</small></div>`; }).join("");
+  const body = kpiRow([
+    { l: "Training", v: esc(prepWhen(p.d)), s: `${WD[wdIdx(p.d)]} ${esc(fmtDate(p.d))}${p.t ? " · " + esc(p.t) : ""}` },
+    { l: "Lektion gemacht", v: `${ln}<i>/${P.length}</i>`, p: P.length ? ln / P.length : 0, s: esc(l.title) },
+    { l: "Bereit", v: `${rn}<i>/${P.length}</i>`, p: P.length ? rn / P.length : 0, s: p.q ? "Lektion und Quiz" : "Lektion", t: rn === P.length ? "good" : "" }
+  ]) + `<h3 class="crewsub">Wer ist bereit?</h3><div class="preplist">${rows}</div>
+    <p class="small muted" style="margin:4px 0 0">Laut dem neuesten Stand jeder Person. Ein Stand wird neu, wenn die Person ihre App öffnet.</p>
+    <h3 class="crewsub">Ablauf am Training${ph ? ` · Phase «${esc(ph.name)}»` : ""}</h3><ol class="small sol">${prepSteps(p, ph).map(t => `<li>${esc(t)}</li>`).join("")}</ol>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn" data-prep="chat">${icon("copy")}Für den Chat kopieren</button><button type="button" class="btn ghost" data-prep="edit">${icon("edit")}Ändern</button><button type="button" class="btn ghost" data-prep="del">Entfernen</button></div>
+    ${crewUi.prepText ? `<textarea class="crewcode" readonly rows="6" aria-label="Text für den Chat">${esc(crewUi.prepText)}</textarea>` : ""}
+    <p class="small muted" style="margin:6px 0 0">Der Ablauf ist ein Vorschlag. Dass Abrufen aus dem Kopf beim Behalten hilft, ist gut belegt (Schule, Studium und Labor). Für Spiele ist es nicht eigens untersucht.</p>`;
+  return foldHtml("crew-prep", "Trainingstag-Leitfaden", body, { icon: "list", open: true, nohide: true, sub: `${prepWhen(p.d)} · ${l.title} · ${rn} von ${P.length} bereit` });
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest ? e.target.closest("[data-prep]") : null; if (!b) return;
+  const a = b.dataset.prep, c = crewState(), rr = () => { if (typeof render === "function") render(); };
+  if (a === "set") {
+    const P = crewAll(), pl = coachPlan(P), d = ($("#prepD") || {}).value || "", l = ($("#prepL") || {}).value || "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < today()) { toast("Bitte ein Datum ab heute wählen"); return; }
+    if (!lessonById(l)) { toast("Bitte eine Lektion wählen"); return; }
+    pl.p = { d, l, q: ($("#prepQ") || {}).checked ? 1 : 0, t: clip(($("#prepT") || {}).value || "", 40) };
+    crewUi.prepEdit = false; crewUi.prepText = ""; crewUi.plan = ""; UIFOLD["crew-prep"] = true; save(); renderCrew(); toast("Geplant. Das Team sieht es auf «Heute».");
+  } else if (a === "edit") { crewUi.prepEdit = true; renderCrew(); }
+  else if (a === "cancel") { crewUi.prepEdit = false; renderCrew(); }
+  else if (a === "del") { if (c.cplan) c.cplan.p = null; crewUi.prepEdit = false; crewUi.prepText = ""; crewUi.plan = ""; save(); renderCrew(); toast("Vorbereitung entfernt"); }
+  else if (a === "chat") {
+    const pp = c.cplan && prepClean(c.cplan.p); if (!pp) return; const se = seasonOf(c), t = prepChatText(pp, se ? seasonPhaseAt(se, pp.d) : null); crewUi.prepText = t;
+    try { await navigator.clipboard.writeText(t); toast("Kopiert. Jetzt im Gruppenchat einfügen."); } catch (err) { toast("Kopieren nicht möglich, bitte im Feld markieren"); }
+    renderCrew();
+  } else if (a === "guide") { c.coach = true; UIFOLD["crew-prep"] = true; save(); showTab("crew"); window.scrollTo({ top: 0 }); }
+  else if (a === "qstart") { prepQuizStart(b.dataset.l); rr(); }
+  else if (a === "qa" && prepQ && prepQ.pick === null) { const { q } = prepQItem(); prepQ.pick = +b.dataset.n; if (prepQ.pick === q.a) prepQ.s++; rr(); }
+  else if (a === "qnext" && prepQ) {
+    prepQ.i++; prepQ.pick = null;
+    if (prepQ.i >= prepQ.qs.length) { c.pq[prepQ.l] = [prepQ.s, prepQ.qs.length, today()]; const ks = Object.keys(c.pq); ks.slice(0, Math.max(0, ks.length - 6)).forEach(k => delete c.pq[k]); prepFresh = "q"; save(); if (prepQ.s === prepQ.qs.length) celebrate(); }
+    rr();
+  } else if (a === "qclose") { prepQ = null; rr(); setTimeout(() => { prepFresh = ""; }, 900); }
+});
 // ---------- Saisonplan (3 bis 4 Monate) und «Wer spielt gerade mit?» ----------
 // Wunsch der Nutzerin: Vorbereitung über 3 bis 4 Monate, aber locker: nicht jede Woche Training und nicht jeder gemeinsame Abend ist Training.
 // Dazu: Wer gerade zusammen spielt, wählt die Personen und bekommt einen Vorschlag nur für diese Gruppe.
@@ -8698,7 +9041,7 @@ function renderCrew() {
   const isLead = crewRoleOf(c.me) === "Teamleader", view = c.coach ? "coach" : isLead && c.lview ? "lead" : "team";
   const segB = (v, label) => `<button type="button" data-crew="view" data-v="${v}" aria-pressed="${view === v}" class="${view === v ? "on" : ""}">${label}</button>`;
   const head = `<div class="crewtop">${c.name ? `<h2 class="crewteam">${esc(c.name)}</h2>` : ""}<div class="seg" role="group" aria-label="Ansicht">${segB("team", "Team")}${isLead ? segB("lead", "Teamleader") : ""}${segB("coach", icon("team") + "Coach")}</div></div>`;
-  el.innerHTML = head + crewPlanCardHtml(false) + (P.length >= 2 ? sessHtml(P) : "") + (view === "coach" ? seasonHtml(P) + coachHtml(P) + foldHtml("crew-dash", "Team-Dashboard", crewDashHtml(P), { icon: "dashboard", sub: "Rollen, Pool, Lernstand, Teamthema" }) : view === "lead" ? leaderHtml(P) : crewDashHtml(P)) + (P.length ? heroPicksHtml(P) : "") + crewSetupHtml() + crewAddHtml() + crewShareHtml();
+  el.innerHTML = head + crewHintsHtml(P) + (view === "coach" ? "" : prepCardHtml()) + crewPlanCardHtml(false) + (P.length >= 2 ? sessHtml(P) : "") + (view === "coach" ? seasonHtml(P) + prepGuideHtml(P) + coachHtml(P) + foldHtml("crew-dash", "Team-Dashboard", crewDashHtml(P), { icon: "dashboard", sub: "Rollen, Pool, Lernstand, Teamthema" }) : view === "lead" ? leaderHtml(P) : crewDashHtml(P)) + (P.length ? heroPicksHtml(P) : "") + crewSetupHtml() + crewAddHtml() + crewShareHtml();
 }
 document.addEventListener("input", e => {
   const t = e.target; if (!t) return;
@@ -8731,7 +9074,7 @@ document.addEventListener("click", async e => {
   const a = b.dataset.crew, c = crewState();
   if (a === "make") {
     if (!crewKey(c.me)) { toast("Trag zuerst dein Kürzel ein"); return; }
-    const code = await crewEncode(crewMine(), "RC1"); crewUi.code = code;
+    const code = await crewEncode(crewMine(), "RC1"); crewUi.code = code; c.sent = Object.assign(crewMsSig(), { d: today() }); save();
     try { await navigator.clipboard.writeText(code); toast("Code kopiert. Jetzt in den Gruppenchat einfügen."); } catch (err) { toast("Kopieren nicht möglich, bitte im Feld markieren"); }
     renderCrew();
   } else if (a === "add") {
@@ -12418,6 +12761,7 @@ function completeLesson(l, p) {
   state.lessons.activeFocus = l.id;
   delete state.lessons.progress[l.id];
   celebrate();
+  { const px = prepNow(); if (px && px.p.l === l.id) { prepFresh = "l"; setTimeout(() => toast("Fürs nächste Training bereit ✓"), 400); } }
   // Routine-Punkt „Tägliche Lektion …“ automatisch abhaken
   const item = state.routine.find(r => r.toLowerCase().startsWith("tägliche lektion"));
   if (item) state.routineDone[today()] = [...new Set((state.routineDone[today()] || []).concat(item))];
