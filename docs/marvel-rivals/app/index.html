@@ -2835,6 +2835,12 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 .easyx .glowpick button[aria-pressed="true"] { border-color: var(--g1); color: #fff; background: var(--gsoft); }
 @media (prefers-reduced-motion: no-preference) { .easyx .easyhead.x > .cardart.big { animation: popIn .6s cubic-bezier(.2,.9,.3,1.1) both; } }
 @keyframes popIn { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* Einheitlich (Wunsch der Nutzerin gegen «Farbenwirrwarr»): alle Bild-Hintergründe in der gewählten Farbe */
+.easyx[data-tm="theme"] [data-tint] { --tint: var(--g1) !important; }
+.easyx[data-tm="theme"][data-glow="violet"] .easym.art { background: radial-gradient(110% 80% at 50% 18%, #5b3bd6 0%, #23164f 55%, #0d0a18 100%); }
+.easyx[data-tm="theme"][data-glow="gold"] .easym.art { background: radial-gradient(110% 80% at 50% 18%, #b9862a 0%, #4a3410 55%, #120d05 100%); }
+.easyx[data-tm="theme"] .easym.w.art, .easyx[data-tm="theme"] .easym.l.art { }
+.easyx[data-tm="theme"] .easyhead.x { background: radial-gradient(80% 120% at 85% 30%, color-mix(in srgb, var(--g1) 45%, transparent), transparent 70%), linear-gradient(110deg, #141418 40%, color-mix(in srgb, var(--g1) 22%, #141418) 100%); border-color: color-mix(in srgb, var(--g1) 45%, transparent); }
 </style>
 </head>
 <body>
@@ -7500,14 +7506,17 @@ function easyHomeHtml(o) {
       ${res ? `<i class="res">${res}</i>` : ""}<span class="emt"><b>${esc(mapS || m.hero || "Match")}</b><small>${esc(m.hero || "")}${m.date ? " · " + esc(fmtDate(m.date).slice(0, 5)) : ""}</small>${k ? `<small class="kl">K/D/A</small><strong class="kda">${esc(k)}</strong>` : ""}</span></button>`; };
   const lastCard = `<div class="card easylast"><div class="card-head"><h2>Deine letzten Matches</h2>${ms.length ? `<button type="button" class="linkbtn seeall" data-go="log">Alle anzeigen ›</button>` : ""}</div>
     ${last.length ? `<div class="easyms">${last.map(row).join("")}</div>` : `<p class="small muted" style="margin:0">Noch keine Matches. Sie kommen von selbst, sobald dein Spielername unter «Alles › Daten & Sync» steht.</p>`}</div>`;
-  const glow = (state.settings || {}).glow === "violet" ? "violet" : "gold";
-  return o.reH + `<div class="easyx" data-glow="${glow}">` + head + prepCardHtml({ cta: true }) + nextTrainingHtml() + (o.coachRow ? `<div class="tdov">${o.coachRow}</div>` : "") + lastCard + heroCard + o.first
+  const glow = (state.settings || {}).glow === "violet" ? "violet" : "gold", tm = (state.settings || {}).tintMode === "hero" ? "hero" : "theme";
+  return o.reH + `<div class="easyx" data-glow="${glow}" data-tm="${tm}">` + head + prepCardHtml({ cta: true }) + nextTrainingHtml() + (o.coachRow ? `<div class="tdov">${o.coachRow}</div>` : "") + lastCard + heroCard + o.first
     + `<div class="easyfoot"><button type="button" class="btn ghost" data-easy="off">${icon("list")}Ganzen Tagesablauf zeigen</button><p class="small muted" style="margin:6px 0 0">Lektionen, Helden und alles andere findest du unten unter «Alles».</p>
-      <div class="glowpick" role="group" aria-label="Farbe der Startseite"><span class="small muted">Farbe:</span><button type="button" data-glow="gold" aria-pressed="${glow === "gold"}">Gold</button><button type="button" data-glow="violet" aria-pressed="${glow === "violet"}">Violett</button></div></div></div>`;
+      <div class="glowpick" role="group" aria-label="Farbe der Startseite"><span class="small muted">Farbe:</span><button type="button" data-glow="gold" aria-pressed="${glow === "gold"}">Gold</button><button type="button" data-glow="violet" aria-pressed="${glow === "violet"}">Violett</button></div>
+      <div class="glowpick" role="group" aria-label="Hintergrund der Bilder"><span class="small muted">Hintergrund:</span><button type="button" data-tm="theme" aria-pressed="${tm === "theme"}">Einheitlich</button><button type="button" data-tm="hero" aria-pressed="${tm === "hero"}">Heldenfarbe</button></div></div></div>`;
 }
 document.addEventListener("click", e => {
   const g = e.target.closest ? e.target.closest(".glowpick [data-glow]") : null;
   if (g) { state.settings.glow = g.dataset.glow; save(); render(); return; }
+  const tmb = e.target.closest ? e.target.closest(".glowpick [data-tm]") : null;
+  if (tmb) { state.settings.tintMode = tmb.dataset.tm; save(); render(); return; }
   const b = e.target.closest ? e.target.closest("[data-easy]") : null; if (!b) return;
   state.settings.easyHome = b.dataset.easy === "on"; save(); render(); window.scrollTo({ top: 0 });
 });
@@ -8958,7 +8967,7 @@ function prepEasyHtml(x, o) {
     <span class="psx"><b>Kurz-Quiz</b><small>${o.qd ? `${o.qd[0]} von ${o.qd[1]} richtig · nochmal?` : `Teste dein Wissen · ${PREP_QN} Fragen`}</small></span></button>`;
   const cta = o.ready || (prepQ && prepQ.l === l.id) ? "" : `<button type="button" class="ctabtn" ${!o.done ? `data-lesson="${l.id}"` : `data-prep="qstart" data-l="${l.id}"`}>${!o.done ? "Vorbereitung starten" : "Kurz-Quiz starten"}<svg class="tri" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg></button>`;
   const team = o.P.length >= 2 ? `<div class="exteam"><span class="ptdots">${o.P.map(q => `<span class="ptdot${prepReady(q, p) ? " on" : ""}" title="${esc(q.k)}">${esc(q.k.slice(0, 2))}</span>`).join("")}</span><small>${o.rn ? `${o.rn} von ${o.P.length} bereit` : "Noch niemand bereit"}</small></div>` : "";
-  return `<div class="card prepcard ex${o.ready ? " ready" : ""}"><div class="exh"><h2>Fürs nächste Training <span>· freiwillig</span></h2>${o.ready ? `<span class="exok">Bereit ✓</span>` : ""}</div>
+  return `<div class="card prepcard ex${o.ready ? " ready" : ""}"><div class="exh"><h2>Fürs nächste Training <span>· freiwillig</span></h2>${o.ready ? `<span class="exok">Du bist bereit ✓</span>` : ""}</div>
     <div class="edate">${icon("week")}${esc(WD[wdIdx(p.d)])}, ${esc(fmtDate(p.d))}${p.t ? ` · ${esc(p.t)}` : ""}<span class="muted">${x.by ? ` · von ${esc(x.by)}` : ""}</span></div>
     <div class="prepsteps">${s1}${s2}</div>${cta}${team}</div>`;
 }
