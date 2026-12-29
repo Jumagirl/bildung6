@@ -5374,9 +5374,9 @@ const TITLES = {
 // Fünf Bereiche statt dreizehn Reiter. Jeder Bereich zeigt nur seine wichtigsten Seiten (core); die übrigen stehen unter «Mehr».
 // Die Seiten selbst (tab-…) bleiben unverändert.
 const AREAS = [
-  { id: "today", label: "Heute", icon: "home", q: "Was ist jetzt dran?", info: "Was jetzt dran ist, dein Wochenziel und dein Team", tabs: ["today", "goals", "crew"], home: true },
+  { id: "today", label: "Heute", icon: "home", q: "Was ist jetzt dran?", info: "Was jetzt dran ist und dein Wochenziel", tabs: ["today", "goals", "crew"], home: true },
   { id: "learn", label: "Lernen", icon: "book", q: "Was lerne und übe ich?", info: "Trainingsplan, Lektionen und Helden-Bootcamp; unter «Mehr»: Quiz, Training, Schwächen, Zuschauen und Lexikon", tabs: ["plan", "lessons", "bootcamp", "quiz", "training", "weak", "watch", "lexicon"], core: 3 },
-  { id: "play", label: "Matches", icon: "play", q: "Wie spiele ich?", info: "Profil, Matches und Review; unter «Mehr»: Video-Review, Auswertung, Verlauf, Dashboard, Squad und Rang-Weg", tabs: ["profile", "log", "review", "video", "analysis", "progress", "dashboard", "squad", "top"], core: 3 },
+  { id: "play", label: "Matches", icon: "play", q: "Wie spiele ich?", info: "Profil, Matches und Review; unter «Mehr»: Video-Review, Auswertung, Verlauf, Dashboard und Rang-Weg", tabs: ["profile", "log", "review", "video", "analysis", "progress", "dashboard", "squad", "top"], core: 3 },
   { id: "heroes", label: "Helden", icon: "heroes", q: "Wen spiele ich, gegen wen?", info: "Helden-Guide, Team & Counter und Meta; unter «Mehr»: Team-Ups", tabs: ["heroes", "team", "meta", "teamups"], core: 3 },
   { id: "all", label: "Alles", icon: "grid", q: "Was kann die App?", info: "Alle Seiten auf einen Blick, Daten & Sync und KI-Coach", tabs: ["hub", "data", "ai"] }
 ];
@@ -5385,6 +5385,13 @@ const subMore = {};   // welcher Bereich seine «Mehr»-Zeile gerade offen hat
 // Jede Person blendet aus, was sie nicht braucht (state.settings.hideTabs, state.settings.hideBlocks = {key: Titel}).
 // Ausgeblendete Seiten bleiben über Links und die Suche erreichbar; Heute, Übersicht und Daten & Sync bleiben immer.
 const TAB_ALWAYS = ["today", "hub", "data"];
+// Team-Funktionen (Mein Team, Squad, Coach, «Fürs nächste Training», Teamtraining) sind seit 29.12.2026 aus (Wunsch der Nutzerin).
+// Code und Daten (state.crew, state.settings.mates) bleiben gespeichert. Wieder an: Alles › App anpassen › Team-Funktionen.
+const TEAM_TABS = ["crew", "squad"];
+const teamOn = () => !!(state.settings && state.settings.teamOn);
+function teamTabsApply() {
+  AREAS.forEach(a => { if (!a.tabsAll) a.tabsAll = a.tabs.slice(); const t = a.tabsAll.filter(x => teamOn() || !TEAM_TABS.includes(x)); if (t.join() !== a.tabs.join()) { a.tabs = t; searchIdx = null; } });
+}
 const TAB_PRESETS = {
   all: { label: "Alles zeigen", hide: [] },
   simple: { label: "Einfach", hide: ["training", "watch", "lexicon", "video", "analysis", "progress", "dashboard", "squad", "top", "teamups", "ai"] }
@@ -6319,7 +6326,7 @@ function ring(ratio, label) {
 // ---------- Tabs ----------
 function currentTab() { return document.querySelector("main > section:not([hidden])").id.replace("tab-", ""); }
 function showTab(name) {
-  if (!TITLES[name]) name = "today";
+  if (!TITLES[name] || (TEAM_TABS.includes(name) && !teamOn())) name = "today";
   renderNav(name);
   document.querySelectorAll("main > section").forEach(s => { s.hidden = s.id !== "tab-" + name; });
   $("#pageTitle").textContent = TITLES[name][0];
@@ -7617,8 +7624,8 @@ function renderToday() {
   const nmRow = nmH ? tdFold("td-nm", "Dein nächstes Match", `<div class="tmorebody">${nmH}</div>`, { icon: "target", dot: nowPh === 1 ? "now" : "", sub: fN && !fN.done ? `Match ${fN.real || fN.k} · ${esc(focusBlockLabel(fN.blk.key))} · ${esc(cut(strip(fN.seg.t), 70))}` : fxChosen(tdy).length ? `Achte auf: ${esc(cut(fxChosen(tdy).map(x => x.tag).join(", "), 70))}` : "Was du im Match beachtest" }) : "";
   const gT = g ? goalTasks(g) : [], gD = g ? gT.filter(t => taskDone(g, t.id)).length : 0;
   const goalRow = tdFold("td-goal", "Wochenziel", goalStripHtml("today"), { icon: "goals", dot: g ? (gT.length && gD === gT.length ? "ok" : "") : "todo", sub: g ? `${esc(cut(g.title, 50))}${gT.length ? ` · ${gD} von ${gT.length} Aufgaben` : ""}` : "Noch keins · ein Tipp setzt eins" });
-  const cpx = crewMyPlan(), cpm = cpx && cpx.mine, cpl = cpm && lessonById(cpm.l);
-  const cc = crewState(), dueK = Object.keys(cc.check || {}).filter(k => cc.check[k] <= today() && cc.members[k]);
+  const cpx = teamOn() && crewMyPlan(), cpm = cpx && cpx.mine, cpl = cpm && lessonById(cpm.l);
+  const cc = crewState(), dueK = !teamOn() ? [] : Object.keys(cc.check || {}).filter(k => cc.check[k] <= today() && cc.members[k]);
   const checkRow = dueK.length ? tdFold("td-ccheck", "Zwischenstand prüfen", `<p class="small" style="margin:0">Du wolltest heute wieder draufschauen bei: ${dueK.map(k => `<b>${esc(k)}</b>`).join(", ")}.</p><p class="small muted" style="margin:4px 0 0">Bitte um einen neuen Code, dann siehst du in «Mein Team» → Coach, wie es klappt.</p><button type="button" class="btn small" data-go="crew" style="margin-top:8px">${icon("team")}Zu Mein Team</button>`, { icon: "team", dot: "todo", sub: dueK.join(", ") }) : "";
   const coachRow = cpx ? tdFold("td-coach", cpx.pl.by ? `Vom Coach (${esc(cpx.pl.by)})` : "Vom Coach", crewPlanCardHtml(true), { icon: "team", dot: cpl && !lessonsDone()[cpl.id] ? "todo" : cpm ? "ok" : "", sub: cpm ? esc(cut([topicById(cpm.t) ? topicById(cpm.t).name : "", cpm.a].filter(Boolean).join(" · ") || "Plan dieser Woche", 60)) : "Plan dieser Woche" }) : "";
   const newsRow = news.length ? tdFold("td-news", "Gut zu wissen", notes(news), { icon: "zap", dot: "", sub: `${plural(news.length, "Hinweis", "Hinweise")} · ${esc(cut(strip(news[0][1]), 60))}` }) : "";
@@ -7694,6 +7701,7 @@ function tintApply(root) {
   (root || document).querySelectorAll("[data-tint]").forEach(el => (el.closest('.easyx[data-glow="ds"]') ? heroHue : heroTint)(el.dataset.tint, v => { if (v) el.style.setProperty("--tint", `rgb(${v.join(",")})`); }));
 }
 function nextTrainingHtml() {
+  if (!teamOn()) return "";
   if (prepNow()) return "";   // steht schon in «Fürs nächste Training»
   const c = crewState(), pl = c.cplan || c.plan, se = seasonOf(c) || (c.plan && c.plan.season) || null;
   const tr = se ? seasonTrainings(se).find(t => t.d >= today()) : null;
@@ -7867,17 +7875,19 @@ function customHtml() {
     ${AREAS.map(a => { const ts = a.tabs.filter(t => !TAB_ALWAYS.includes(t)); return ts.length ? `<div class="cgrp"><b class="small">${esc(a.label)}</b><div class="chips">${ts.map(t => `<button type="button" class="chip ctab ${tabHidden(t) ? "" : "on"}" data-ctab="${t}" aria-pressed="${!tabHidden(t)}">${tabHidden(t) ? "" : icon("check")}${esc(NAV_LABEL[t] || TITLES[t][0])}</button>`).join("")}</div></div>` : ""; }).join("")}
     ${tabHidden("quiz") || tabHidden("review") ? `<p class="small note-lite" style="margin:8px 0 0">Tipp: ${tabHidden("quiz") ? "Im Quiz holst du Wissen aus dem Kopf. Abrufen hat in der Lernforschung den grössten Nutzen (für Spiele nicht eigens untersucht)." : "Im Review siehst du deine Fehler im Replay; das ist der Kern des Trainingsplans."} Lass die Seite lieber an.</p>` : ""}
     <div class="cgrp"><b class="small">Ausgeblendete Blöcke</b>${blocks.length ? `<div class="chips">${blocks.map(([k, t]) => `<button type="button" class="chip" data-cblock="${esc(k)}" title="Wieder zeigen">${icon("plus")}${esc(t || k)}</button>`).join("")}</div><p class="small muted" style="margin:4px 0 0">Antippen zeigt den Block wieder.</p>` : `<p class="small muted" style="margin:4px 0 0">Keine.</p>`}</div>
+    <div class="cgrp"><b class="small">Team-Funktionen</b><p class="small muted" style="margin:2px 0 6px">${teamOn() ? "An: Mein Team, Squad, Coach-Ansicht und «Fürs nächste Training» sind sichtbar." : "Aus. Mein Team, Squad, Coach-Ansicht und «Fürs nächste Training» sind ausgeblendet. Deine Team-Daten bleiben gespeichert."}</p><button type="button" class="btn ghost small" data-cteam>${teamOn() ? "Ausschalten" : "Wieder einschalten"}</button></div>
     ${nHid || blocks.length ? `<button type="button" class="btn ghost small" data-creset style="margin-top:10px">Alles wieder zeigen</button>` : ""}`;
   return foldHtml("custom", "App anpassen", body, { icon: "edit", nohide: true, sub: nHid || blocks.length ? `${plural(nHid, "Seite", "Seiten")} und ${plural(blocks.length, "Block", "Blöcke")} ausgeblendet` : "Seiten und Blöcke ausblenden, die du nicht brauchst" });
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest ? e.target.closest("[data-fhide],[data-ctab],[data-cpreset],[data-cblock],[data-creset]") : null; if (!t) return;
+  const t = e.target.closest ? e.target.closest("[data-fhide],[data-ctab],[data-cpreset],[data-cblock],[data-creset],[data-cteam]") : null; if (!t) return;
   const st = hideSet();
   if (t.dataset.fhide) { if (!blockHideable(t.dataset.fhide)) return; e.preventDefault(); st.hideBlocks[t.dataset.fhide] = t.dataset.ft || t.dataset.fhide; save(); render(); toast("Block ausgeblendet. Zurückholen: Alles › App anpassen"); return; }
   if (t.dataset.ctab) { const k = t.dataset.ctab; if (TAB_ALWAYS.includes(k)) return; if (st.hideTabs[k]) delete st.hideTabs[k]; else st.hideTabs[k] = true; }
   else if (t.dataset.cpreset) { const p = TAB_PRESETS[t.dataset.cpreset]; if (!p) return; st.hideTabs = {}; p.hide.forEach(k => { st.hideTabs[k] = true; }); }
   else if (t.dataset.cblock) delete st.hideBlocks[t.dataset.cblock];
   else if (t.dataset.creset !== undefined) { st.hideTabs = {}; st.hideBlocks = {}; }
+  else if (t.dataset.cteam !== undefined) { st.teamOn = !teamOn(); teamTabsApply(); if (st.teamOn && typeof teamAutoStart === "function") teamAutoStart(); toast(st.teamOn ? "Team-Funktionen sind wieder an" : "Team-Funktionen sind aus"); }
   UIFOLD.custom = true; save(); renderNav(currentTab()); render();
 });
 function hubFilter() {
@@ -8738,6 +8748,7 @@ const TeamAuto = { last: "", lastIn: "", timer: null, busy: false, at: 0, n: 0, 
 const teamAutoShared = () => IN_VIEWER && !SYNC_AUTO && !SYNC_HELPER;
 const teamAutoOn = () => !!(Cloud.ready && Cloud.db && Cloud.uid);
 function teamAutoKick() {
+  if (!teamOn()) return;
   if (!Cloud.ready || !Cloud.db || !Cloud.uid) return;
   clearTimeout(TeamAuto.timer); TeamAuto.timer = setTimeout(teamAutoOut, 6000);
 }
@@ -8771,6 +8782,7 @@ async function teamAutoIn(items) {
   } catch (e) { TeamAuto.err = "in"; }
 }
 function teamAutoStart() {
+  if (!teamOn()) return;
   if (!teamAutoShared() && Cloud.base) Cloud.base.doc("coach-inbox").onSnapshot(snap => { if (snap.exists) coachInboxTake(snap.data()); }, () => {});
   if (!Cloud.db || !Cloud.uid) return;
   try {
@@ -9159,6 +9171,7 @@ function prepClean(o) {
 }
 // Welche Vorbereitung gilt? Die selbst geplante (Coach), sonst die aus dem Plan vom Coach. Nach dem Trainingstag verschwindet sie.
 function prepNow() {
+  if (!teamOn()) return null;
   const c = crewState(), own = c.cplan && prepClean(c.cplan.p), got = c.plan && prepClean(c.plan.p), p = own || got;
   if (!p || p.d < today()) return null;
   return { p, l: lessonById(p.l), by: own ? "" : (c.plan.by || ""), own: !!own };
@@ -11120,7 +11133,7 @@ function renderLog() {
   updateNemesis();
   renderMapOptions($("#mapSelect").value);
   renderMistakeChips(); renderFxBox(); renderRuleBox(); renderFqBox(); renderTaskBox(); renderDeathBox();
-  $("#teamBox").hidden = !mateNames().length;
+  $("#teamBox").hidden = !teamOn() || !mateNames().length;
 
   const rows = state.matches.slice().reverse();
   $("#matchCount").textContent = rows.length ? plural(rows.length, "Match", "Matches") : "";
@@ -23406,7 +23419,7 @@ function dsApply() {
   if (h && h !== dsApply.h) { dsApply.h = h; heroHue(h, v => { if (v) r.style.setProperty("--dstint", `rgb(${v.join(",")})`); }); }
 }
 function render() {
-  dsApply();
+  dsApply(); teamTabsApply();
   if (platApplied !== platform()) platApply();
   applyPoolToPlan();
   if (qnAssignAll()) saveCore();
