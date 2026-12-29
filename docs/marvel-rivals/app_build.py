@@ -33,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 APP = HERE / "app" / "index.html"
 IMG = HERE / "hero_img.json"
 ART = HERE / "hero_art.json"
+POSE = HERE / "hero_pose.json"
 PRIVATE = HERE / "private.json"
 OUT = HERE / "artifact" / "rivals-coach.html"
 OUT_FRIENDS = HERE / "artifact" / "rivals-coach-friends.html"
@@ -127,6 +128,36 @@ def art():
     print(f"{len(out)} grosse Bilder gespeichert ({ART.stat().st_size // 1024} KB), ohne Bild: {', '.join(missing) or '–'}")
 
 
+def pose():
+    """Posen-Bilder («<Name> Prestige Artwork.png», offizielle Bilder aus dem Wiki) für Startseite und Kacheln, nur für die eigene Version.
+    Freigestellt, auf die Figur zugeschnitten, höchstens 480 × 600, WebP mit Transparenz."""
+    from PIL import Image
+    names = hero_names()
+    out, missing = {}, []
+    for i in range(0, len(names), 20):
+        chunk = names[i:i + 20]
+        d = api(action="query", titles="|".join(f"File:{n} Prestige Artwork.png" for n in chunk), prop="imageinfo", iiprop="url")
+        norm = {x["to"]: x["from"] for x in d["query"].get("normalized", [])}
+        info = {norm.get(p["title"], p["title"]): (p.get("imageinfo") or [None])[0] for p in d["query"]["pages"].values()}
+        for name in chunk:
+            ii = info.get(f"File:{name} Prestige Artwork.png")
+            if not ii:
+                missing.append(name)
+                continue
+            data = urllib.request.urlopen(urllib.request.Request(ii["url"], headers=UA), timeout=60).read()
+            im = Image.open(io.BytesIO(data)).convert("RGBA")
+            bb = im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
+            if bb:
+                im = im.crop(bb)
+            im.thumbnail((480, 600), Image.LANCZOS)
+            buf = io.BytesIO()
+            im.save(buf, "WEBP", quality=72, method=6)
+            out[name] = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+            time.sleep(0.4)
+    POSE.write_text(json.dumps(out), encoding="utf-8")
+    print(f"{len(out)} Posen-Bilder gespeichert ({POSE.stat().st_size // 1024} KB), ohne Bild: {', '.join(missing) or '–'}")
+
+
 def strip_wrapper(s):
     a = s.index("<title>")
     b = s.rindex("</script>") + len("</script>")
@@ -144,6 +175,10 @@ def artifact(friends=False, standalone=False):
             arts = json.loads(ART.read_text(encoding="utf-8"))
             a, b = s.index("/* HERO-ART:BEGIN */"), s.index("/* HERO-ART:END */")
             s = s[:a] + "/* HERO-ART:BEGIN */\nconst HERO_ART = " + json.dumps(arts, separators=(",", ":")) + ";\n" + s[b:]
+        if POSE.exists() and "/* HERO-POSE:BEGIN */" in s:
+            poses = json.loads(POSE.read_text(encoding="utf-8"))
+            a, b = s.index("/* HERO-POSE:BEGIN */"), s.index("/* HERO-POSE:END */")
+            s = s[:a] + "/* HERO-POSE:BEGIN */\nconst HERO_POSE = " + json.dumps(poses, separators=(",", ":")) + ";\n" + s[b:]
             print(f"{len(arts)} grosse Heldenbilder eingesetzt")
     else:
         print("Ohne Heldenbilder (erst `icons` ausführen)")
@@ -185,7 +220,8 @@ def split_friends():
     (OUT_SPLIT / "img").mkdir(parents=True)
     (OUT_SPLIT / "art").mkdir()
     slug = lambda n: re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
-    for marker, var, folder in (("HERO-IMG", "HERO_IMG", "img"), ("HERO-ART", "HERO_ART", "art")):
+    (OUT_SPLIT / "pose").mkdir()
+    for marker, var, folder in (("HERO-IMG", "HERO_IMG", "img"), ("HERO-ART", "HERO_ART", "art"), ("HERO-POSE", "HERO_POSE", "pose")):
         a, b = s.index(f"/* {marker}:BEGIN */"), s.index(f"/* {marker}:END */")
         body = s[a:b]
         data = json.loads(body[body.index("=") + 1:].strip().rstrip(";"))
@@ -214,7 +250,7 @@ def split_friends():
     for f in sorted(OUT_SPLIT.rglob("*")):
         pass
     sizes = {f.name: f.stat().st_size // 1024 for f in OUT_SPLIT.iterdir() if f.is_file()}
-    print(f"Aufgeteilt nach {OUT_SPLIT}: {sizes}, Bilder: {len(list((OUT_SPLIT / 'img').iterdir()))} + {len(list((OUT_SPLIT / 'art').iterdir()))}")
+    print(f"Aufgeteilt nach {OUT_SPLIT}: {sizes}, Bilder: {len(list((OUT_SPLIT / 'img').iterdir()))} + {len(list((OUT_SPLIT / 'art').iterdir()))} + {len(list((OUT_SPLIT / 'pose').iterdir()))}")
 
 
 if __name__ == "__main__":
@@ -223,6 +259,8 @@ if __name__ == "__main__":
         icons()
     elif cmd == "art":
         art()
+    elif cmd == "pose":
+        pose()
     elif cmd == "artifact":
         artifact()
     elif cmd == "friends":

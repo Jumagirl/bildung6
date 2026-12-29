@@ -2784,7 +2784,7 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 .easyx .easym.art { background: radial-gradient(110% 80% at 50% 20%, color-mix(in srgb, var(--tint) 75%, #000) 0%, #0d0d11 85%); }
 .easyx .easym.w.art { background: radial-gradient(110% 80% at 50% 20%, color-mix(in srgb, var(--tint) 60%, #0a2a16) 0%, #08140d 85%); }
 .easyx .easym.l.art { background: radial-gradient(110% 80% at 50% 20%, color-mix(in srgb, var(--tint) 60%, #2a0a0e) 0%, #14080a 85%); }
-.easyx .easym .emi { inset: 0 0 auto 0; height: 66%; background-size: 150% auto; background-position: 50% 0%; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+.easyx .easym .emi { inset: 0 0 auto 0; height: 74%; background-size: 170% auto; background-position: 50% 0%; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
 .easyx .easym::after { background: linear-gradient(180deg, transparent 50%, rgba(6,6,9,.9) 70%); }
 .easyx .easym { height: 200px; }
 .easyx .easym .emt .kda { white-space: nowrap; }
@@ -2841,6 +2841,32 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 .easyx[data-tm="theme"][data-glow="gold"] .easym.art { background: radial-gradient(110% 80% at 50% 18%, #b9862a 0%, #4a3410 55%, #120d05 100%); }
 .easyx[data-tm="theme"] .easym.w.art, .easyx[data-tm="theme"] .easym.l.art { }
 .easyx[data-tm="theme"] .easyhead.x { background: radial-gradient(80% 120% at 85% 30%, color-mix(in srgb, var(--g1) 45%, transparent), transparent 70%), linear-gradient(110deg, #141418 40%, color-mix(in srgb, var(--g1) 22%, #141418) 100%); border-color: color-mix(in srgb, var(--g1) 45%, transparent); }
+/* Lichteffekte (Wunsch der Nutzerin: epischer, dramatischer), immer in der gewählten Farbe */
+.easyx .easyhead.x { overflow: visible; }
+.easyx .easyhead.x .fx { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; z-index: 0; pointer-events: none; }
+.easyx .easyhead.x .fx::before { content: ""; position: absolute; right: -15%; top: -40%; width: 90%; height: 180%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--g1) 70%, #fff 10%) 0%, color-mix(in srgb, var(--g1) 35%, transparent) 35%, transparent 70%); filter: blur(6px); opacity: .85; }
+.easyx .easyhead.x .fx::after { content: ""; position: absolute; right: -30%; top: -60%; width: 130%; height: 220%;
+  background: repeating-conic-gradient(from 200deg at 70% 45%, color-mix(in srgb, var(--g1) 40%, transparent) 0 3deg, transparent 3deg 11deg);
+  -webkit-mask-image: radial-gradient(closest-side at 70% 45%, #000 10%, transparent 85%); mask-image: radial-gradient(closest-side at 70% 45%, #000 10%, transparent 85%); opacity: .55; }
+.easyx .easyhead.x .fx b { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: color-mix(in srgb, var(--g1) 60%, #fff);
+  box-shadow: 0 0 6px 2px var(--g1), 30px -40px 0 0 color-mix(in srgb, var(--g1) 70%, #fff), 60px -90px 0 -1px var(--g1), -20px -120px 0 0 color-mix(in srgb, var(--g1) 80%, #fff), 45px -150px 0 -1px #fff;
+  opacity: .9; }
+.easyx .easyhead.x .fx b:nth-child(1) { right: 34%; } .easyx .easyhead.x .fx b:nth-child(2) { right: 18%; transform: scale(.8); } .easyx .easyhead.x .fx b:nth-child(3) { right: 8%; transform: scale(1.2); }
+.easyx .easyhead.x > .cardart.big { filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--g1) 90%, #fff)) drop-shadow(0 0 14px color-mix(in srgb, var(--g1) 65%, transparent)) drop-shadow(0 12px 16px rgba(0,0,0,.6)); }
+.easyx .easyhead.x > .cardart.pose { width: 52%; right: 0; top: -34px; background-size: contain; background-repeat: no-repeat; background-position: center top; -webkit-mask-image: none; mask-image: none; }
+.easyx .easyhead.x.pop { margin-top: 34px; }
+.easyx .easym .fxg { position: absolute; inset: 0 0 26% 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(60% 45% at 50% 35%, color-mix(in srgb, var(--g1) 60%, #fff 15%) 0%, color-mix(in srgb, var(--g1) 25%, transparent) 45%, transparent 75%),
+    repeating-conic-gradient(from 0deg at 50% 35%, color-mix(in srgb, var(--g1) 22%, transparent) 0 4deg, transparent 4deg 13deg);
+  -webkit-mask-image: radial-gradient(closest-side at 50% 38%, #000 30%, transparent 100%); mask-image: radial-gradient(closest-side at 50% 38%, #000 30%, transparent 100%); }
+.easyx .easym .emi { z-index: 0; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--g1) 85%, #fff)) drop-shadow(0 0 8px color-mix(in srgb, var(--g1) 55%, transparent)); }
+@media (prefers-reduced-motion: no-preference) {
+  .easyx .easyhead.x .fx b { animation: ember 6s linear infinite; } .easyx .easyhead.x .fx b:nth-child(2) { animation-delay: -2s; animation-duration: 7.5s; } .easyx .easyhead.x .fx b:nth-child(3) { animation-delay: -4s; animation-duration: 5s; }
+  .easyx .easyhead.x .fx::before { animation: breathe 5s ease-in-out infinite; }
+}
+@keyframes ember { from { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } to { transform: translateY(-60px); opacity: 0; } }
+@keyframes breathe { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -5851,6 +5877,11 @@ const heroImgOf = name => HERO_IMG[String(name).replace(/ \(.*\)$/, "")] || "";
 const HERO_ART = {};
 /* HERO-ART:END */
 const heroArtOf = name => HERO_ART[String(name).replace(/ \(.*\)$/, "")] || "";
+// Posen-Bilder («Prestige Artwork» aus dem Wiki) für die Startseite, nur in der eigenen Version (app_build.py pose); sonst das grosse Bild
+/* HERO-POSE:BEGIN */
+const HERO_POSE = {};
+/* HERO-POSE:END */
+const heroPoseOf = name => HERO_POSE[String(name).replace(/ \(.*\)$/, "")] || heroArtOf(name);
 // Kennzahlen-Leiste (Mini-Dashboard) wie im Profil: grosse Zahl, kurze Beschriftung, optional Balken und Zusatz.
 // Alle Werte kommen aus dem eigenen Stand (Plan, Lektionen, Matches), nie aus Schätzungen ohne Kennzeichen.
 // it: { l: Beschriftung, v: Wert (HTML), s: Zusatz, p: Anteil 0..1 für den Balken, t: "good" | "bad" | "todo" | "gold", go: Seite zum Antippen }
@@ -7468,7 +7499,28 @@ function heroTint(h, cb) {
     TINT.set(h, v); cb(v);
   } catch (e) { TINT.set(h, null); } }; im.src = src;
 }
+// Ausschnitt pro Bild: Oberkante der Figur und Breite von Kopf und Schultern messen, dann so zoomen, dass sie die Kachel füllen
+const FRAME = new Map();
+function heroFrame(h, cb) {
+  if (FRAME.has(h)) return cb(FRAME.get(h)); const src = heroPoseOf(h); if (!src) return;
+  const im = new Image(); im.onload = () => { try {
+    const W = 120, H = 150, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(im, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, op = (i, j) => d[(j * W + i) * 4 + 3] > 120;
+    let t = 0; for (; t < H; t++) { let n = 0; for (let i = 0; i < W; i++) if (op(i, t)) n++; if (n >= 3) break; }
+    let l = W, r = 0, sx = 0, n = 0; const b2 = Math.min(H, t + Math.round(H * .16));   // Kopfbereich
+    for (let j = t; j < b2; j++) for (let i = 0; i < W; i++) if (op(i, j)) { if (i < l) l = i; if (i > r) r = i; sx += i; n++; }
+    const v = n ? { t: t / H, cx: sx / n / W, w: Math.max(.25, (r - l + 1) / W), iw: im.naturalWidth, ih: im.naturalHeight } : null; FRAME.set(h, v); cb(v);
+  } catch (e) { FRAME.set(h, null); } }; im.src = src;
+}
+function frameApply(root) {
+  (root || document).querySelectorAll(".emi[data-fh]").forEach(el => heroFrame(el.dataset.fh, v => { if (!v) return;
+    const tw = el.clientWidth, th = el.clientHeight; if (!tw) return;
+    const k = Math.max(1.05, Math.min(2.4, .5 / v.w)), bw = tw * k, bh = bw * v.ih / v.iw;   // Kopf etwa halb so breit wie die Kachel, darunter die Schultern
+    const px = tw / 2 - v.cx * bw, py = th * .07 - v.t * bh;
+    el.style.backgroundSize = `${Math.round(bw)}px auto`; el.style.backgroundPosition = `${Math.round(Math.min(0, Math.max(tw - bw, px)))}px ${Math.round(Math.min(th * .07, py))}px`; }));
+}
 function tintApply(root) {
+  frameApply(root);
   (root || document).querySelectorAll("[data-tint]").forEach(el => heroTint(el.dataset.tint, v => { if (v) el.style.setProperty("--tint", `rgb(${v.join(",")})`); }));
 }
 function nextTrainingHtml() {
@@ -7485,7 +7537,7 @@ function easyHomeHtml(o) {
   const from7 = addDays(today(), -6), w7 = ms.filter(m => (m.date || "") >= from7), w7w = w7.filter(m => m.result === "W").length, me = crewKey(crewState().me);
   const hasArt = !!(o.artHero && heroArtOf(o.artHero)), wr = w7.length ? Math.round(w7w / w7.length * 100) : null;
   const TROPHY = `<svg class="trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>`;
-  const head = `<div class="card easyhead x${hasArt ? " pop" : ""}"${hasArt ? ` data-tint="${esc(o.artHero)}"` : ""}>${hasArt ? cardArt(o.artHero) : ""}
+  const head = `<div class="card easyhead x${hasArt ? " pop" : ""}"${hasArt ? ` data-tint="${esc(o.artHero)}"` : ""}>${hasArt ? `<i class="fx" aria-hidden="true"><b></b><b></b><b></b></i>` : ""}${hasArt ? `<i class="cardart big pose" aria-hidden="true" style="background-image:url('${heroPoseOf(o.artHero)}')"></i>` : ""}
     <div class="small">${esc(o.dateTxt)}</div><h2>Hey${me ? " " + esc(me) : ""} 👋</h2>${w7.length && o.artHero ? `<p class="small" style="margin:2px 0 0">meistens ${esc(o.artHero)}</p>` : ""}
     <button type="button" class="wkpill" data-go="log">${TROPHY}<span><b>${w7.length ? `${w7w}S ${w7.length - w7w}N` : "Noch keine Matches"}${w7.length ? ` <em>${wr} %</em>` : ""}</b><small>Deine Wochenbilanz</small></span>${icon("chevron")}</button></div>`;
   // Wie «Top heroes» bei Rivals Vision, aber nur aus den eigenen Matches der letzten 30 Tage, ab 3 Matches pro Held
@@ -7493,24 +7545,23 @@ function easyHomeHtml(o) {
   ms.filter(m => m.hero && (m.date || "") >= from30 && (m.result === "W" || m.result === "L")).forEach(m => { const x = hm[m.hero] || (hm[m.hero] = { n: 0, w: 0 }); x.n++; if (m.result === "W") x.w++; });
   const tops = Object.entries(hm).filter(([, x]) => x.n >= 3).sort((p1, p2) => p2[1].n - p1[1].n || p2[1].w / p2[1].n - p1[1].w / p1[1].n).slice(0, 6);
   const heroCard = tops.length ? `<div class="card easyheroes"><div class="card-head"><h2>Deine Helden</h2><button type="button" class="linkbtn seeall" data-go="heroes">Alle anzeigen ›</button></div>
-    <div class="easyms">${tops.map(([h, x]) => { const art = heroArtOf(h), img = !art ? heroImgOf(h) : "";
-      return `<button type="button" class="easym ehero${art ? " art" : ""}"${art ? ` data-tint="${esc(h)}"` : ""} data-go="heroes" title="${esc(h)}">${art ? `<span class="emi" style="background-image:url('${art}')"></span>` : img ? `<img class="emic" src="${img}" alt="">` : `<span class="emic">${av(h, "sm")}</span>`}
+    <div class="easyms">${tops.map(([h, x]) => { const art = heroPoseOf(h), img = !art ? heroImgOf(h) : "";
+      return `<button type="button" class="easym ehero${art ? " art" : ""}"${art ? ` data-tint="${esc(h)}"` : ""} data-go="heroes" title="${esc(h)}">${art ? `<i class="fxg" aria-hidden="true"></i>` : ""}${art ? `<span class="emi" data-fh="${esc(h)}" style="background-image:url('${art}')"></span>` : img ? `<img class="emic" src="${img}" alt="">` : `<span class="emic">${av(h, "sm")}</span>`}
         <span class="emt"><b>${esc(h)}</b><strong>${Math.round(x.w / x.n * 100)}<i>%</i></strong><small>${x.n} Matches · 30 Tage</small></span></button>`; }).join("")}</div>
     <p class="small muted" style="margin:6px 0 0">Siegquote aus deinen eigenen Matches, ab 3 Matches pro Held. Bei so wenigen Matches ist das noch Zufall.</p></div>` : "";
   // Wunsch der Nutzerin (Vorschau 3): die letzten Matches als Bildkacheln, mit Map und Datum dabei
   const row = m => { const k = [m.k, m.d, m.a].every(v => v !== null && v !== undefined && v !== "") ? `${m.k} / ${m.d} / ${m.a}` : "";
-    const art = m.hero ? heroArtOf(m.hero) : "", img = !art && m.hero ? heroImgOf(m.hero) : "", res = m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "";
+    const art = m.hero ? heroPoseOf(m.hero) : "", img = !art && m.hero ? heroImgOf(m.hero) : "", res = m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "";
     const mapS = m.map ? String(m.map).split(":")[0] : "";
     return `<button type="button" class="easym ${m.result === "W" ? "w" : m.result === "L" ? "l" : ""}${art ? " art" : ""}"${art ? ` data-tint="${esc(m.hero)}"` : ""} data-go="log" title="${esc([m.hero, m.map, fmtDate(m.date || "")].filter(Boolean).join(" · "))}">
-      ${art ? `<span class="emi" style="background-image:url('${art}')"></span>` : img ? `<img class="emic" src="${img}" alt="">` : m.hero ? `<span class="emic">${av(m.hero, "sm")}</span>` : ""}
+      ${art ? `<i class="fxg" aria-hidden="true"></i>` : ""}${art ? `<span class="emi" data-fh="${esc(m.hero)}" style="background-image:url('${art}')"></span>` : img ? `<img class="emic" src="${img}" alt="">` : m.hero ? `<span class="emic">${av(m.hero, "sm")}</span>` : ""}
       ${res ? `<i class="res">${res}</i>` : ""}<span class="emt"><b>${esc(mapS || m.hero || "Match")}</b><small>${esc(m.hero || "")}${m.date ? " · " + esc(fmtDate(m.date).slice(0, 5)) : ""}</small>${k ? `<small class="kl">K/D/A</small><strong class="kda">${esc(k)}</strong>` : ""}</span></button>`; };
   const lastCard = `<div class="card easylast"><div class="card-head"><h2>Deine letzten Matches</h2>${ms.length ? `<button type="button" class="linkbtn seeall" data-go="log">Alle anzeigen ›</button>` : ""}</div>
     ${last.length ? `<div class="easyms">${last.map(row).join("")}</div>` : `<p class="small muted" style="margin:0">Noch keine Matches. Sie kommen von selbst, sobald dein Spielername unter «Alles › Daten & Sync» steht.</p>`}</div>`;
-  const glow = (state.settings || {}).glow === "violet" ? "violet" : "gold", tm = (state.settings || {}).tintMode === "hero" ? "hero" : "theme";
+  const glow = (state.settings || {}).glow === "violet" ? "violet" : "gold", tm = "theme";   // Wunsch der Nutzerin: einheitlich, Standard Gold
   return o.reH + `<div class="easyx" data-glow="${glow}" data-tm="${tm}">` + head + prepCardHtml({ cta: true }) + nextTrainingHtml() + (o.coachRow ? `<div class="tdov">${o.coachRow}</div>` : "") + lastCard + heroCard + o.first
     + `<div class="easyfoot"><button type="button" class="btn ghost" data-easy="off">${icon("list")}Ganzen Tagesablauf zeigen</button><p class="small muted" style="margin:6px 0 0">Lektionen, Helden und alles andere findest du unten unter «Alles».</p>
-      <div class="glowpick" role="group" aria-label="Farbe der Startseite"><span class="small muted">Farbe:</span><button type="button" data-glow="gold" aria-pressed="${glow === "gold"}">Gold</button><button type="button" data-glow="violet" aria-pressed="${glow === "violet"}">Violett</button></div>
-      <div class="glowpick" role="group" aria-label="Hintergrund der Bilder"><span class="small muted">Hintergrund:</span><button type="button" data-tm="theme" aria-pressed="${tm === "theme"}">Einheitlich</button><button type="button" data-tm="hero" aria-pressed="${tm === "hero"}">Heldenfarbe</button></div></div></div>`;
+      <div class="glowpick" role="group" aria-label="Farbe der Startseite"><span class="small muted">Farbe:</span><button type="button" data-glow="gold" aria-pressed="${glow === "gold"}">Gold</button><button type="button" data-glow="violet" aria-pressed="${glow === "violet"}">Violett</button></div></div></div>`;
 }
 document.addEventListener("click", e => {
   const g = e.target.closest ? e.target.closest(".glowpick [data-glow]") : null;
