@@ -89,7 +89,7 @@ def icons():
 
 def art():
     """Grosse Heldenbilder für Karten wie bei Rivals Vision: «<Name> Full Body Artwork.png» aus dem Wiki,
-    freigestellt, auf den Oberkörper zugeschnitten, 300 px hoch, WebP mit Transparenz. Nur für die eigene Version."""
+    freigestellt, auf den Oberkörper zugeschnitten, 600 px hoch (scharf auf Handys mit doppelter Pixeldichte), WebP mit Transparenz. Nur für die eigene Version."""
     from PIL import Image
     names = hero_names()
     out, missing = {}, []
@@ -118,9 +118,9 @@ def art():
             tot = sum(cols) or 1
             cx = l + int(sum(i * 2 * c for i, c in enumerate(cols)) / tot)
             x0 = max(0, min(im.size[0] - cw, cx - cw // 2))
-            im = im.crop((x0, t, x0 + cw, t + ch)).resize((240, 300), Image.LANCZOS)
+            im = im.crop((x0, t, x0 + cw, t + ch)).resize((480, 600), Image.LANCZOS)
             buf = io.BytesIO()
-            im.save(buf, "WEBP", quality=70, method=6)
+            im.save(buf, "WEBP", quality=74, method=6)
             out[name] = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
             time.sleep(0.4)
     ART.write_text(json.dumps(out), encoding="utf-8")

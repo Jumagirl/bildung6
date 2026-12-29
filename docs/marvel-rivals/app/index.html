@@ -2676,13 +2676,20 @@ svg.ck { width: 16px; height: 16px; fill: none; stroke: var(--good); stroke-widt
 .easyhead h2 { margin: 6px 0 0; font-size: 1.5rem; }
 .nextcard { display: flex; gap: 14px; align-items: center; }
 .nextcard small { font-size: .8rem; }
-.easyms { display: grid; }
-.easym { display: flex; align-items: center; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--border); }
-.easym:last-child { border-bottom: 0; }
-.easym .psx small { font-size: .76rem; }
-.easym .res { font-size: .78rem; font-weight: 600; min-width: 70px; text-align: right; color: var(--muted); }
-.easym.w .res { color: var(--good); }
-.easym.l .res { color: var(--bad); }
+.easyms { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.easyms::-webkit-scrollbar { display: none; }
+.easym { flex: none; width: 136px; height: 190px; position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); padding: 0; font: inherit; color: #fff; text-align: left; cursor: pointer; scroll-snap-align: start; }
+.easym .emi { position: absolute; inset: 0; background: center 12% / cover no-repeat; }
+.easym .emic { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 16px; }
+.easym .emic .av { width: 64px; height: 64px; font-size: 1.1rem; }
+.easym::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, rgba(8, 8, 12, .92) 100%); pointer-events: none; }
+.easym .emt { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1; display: grid; gap: 1px; white-space: normal; min-width: 0; }
+.easym .emt b { font-size: .86rem; line-height: 1.15; }
+.easym .emt small { font-size: .68rem; opacity: .8; line-height: 1.25; }
+.easym .emt .emap { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; opacity: .9; }
+.easym .res { position: absolute; top: 8px; right: 8px; z-index: 1; font-style: normal; font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; }
+.easym.w .res { color: #4ade80; } .easym.l .res { color: #f87171; }
+.easym:active { transform: scale(.97); }
 .easyfoot { text-align: center; margin: 18px 0 8px; }
 .easyswitch { text-align: center; margin: 14px 0 0; }
 @keyframes tabIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -2740,6 +2747,15 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 .bln { display: flex; align-items: center; gap: 8px; font-size: .82rem; padding: 4px 2px; cursor: pointer; }
 .bln input { width: 18px; height: 18px; flex: none; accent-color: var(--good); }
 .bln.on span { color: var(--text); } .bln span { color: var(--muted); }
+/* Version 103: Heldenfarbe und Bild, das oben etwas herausragt (nach Rivals Vision) */
+.easym { --tint: var(--surface-3); }
+.easym.art { background: linear-gradient(165deg, color-mix(in srgb, var(--tint) 70%, #000) 0%, color-mix(in srgb, var(--tint) 30%, #0b0b10) 100%); border-color: color-mix(in srgb, var(--tint) 45%, var(--border)); transition: background .4s; }
+.easym .emi { background-size: 150% auto; background-position: 50% 4%; }
+:root[data-look="klar"] .easyhead.pop { --tint: var(--surface-3); overflow: visible; margin-top: 30px; min-height: 150px;
+  background: linear-gradient(110deg, var(--surface) 40%, color-mix(in srgb, var(--tint) 45%, var(--surface)) 100%); border-color: color-mix(in srgb, var(--tint) 35%, var(--border)); }
+:root[data-look="klar"] .easyhead.pop > .cardart.big { top: -30px; bottom: 0; height: auto; max-height: none; width: 48%; right: 4px; opacity: 1; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55));
+  background-size: cover; background-position: center top; -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 80%, transparent 100%); }
+:root[data-look="klar"] .easyhead.pop > *:not(.cardart) { max-width: 58%; }
 </style>
 </head>
 <body>
@@ -7339,7 +7355,7 @@ function renderToday() {
   const checkRow = dueK.length ? tdFold("td-ccheck", "Zwischenstand prüfen", `<p class="small" style="margin:0">Du wolltest heute wieder draufschauen bei: ${dueK.map(k => `<b>${esc(k)}</b>`).join(", ")}.</p><p class="small muted" style="margin:4px 0 0">Bitte um einen neuen Code, dann siehst du in «Mein Team» → Coach, wie es klappt.</p><button type="button" class="btn small" data-go="crew" style="margin-top:8px">${icon("team")}Zu Mein Team</button>`, { icon: "team", dot: "todo", sub: dueK.join(", ") }) : "";
   const coachRow = cpx ? tdFold("td-coach", cpx.pl.by ? `Vom Coach (${esc(cpx.pl.by)})` : "Vom Coach", crewPlanCardHtml(true), { icon: "team", dot: cpl && !lessonsDone()[cpl.id] ? "todo" : cpm ? "ok" : "", sub: cpm ? esc(cut([topicById(cpm.t) ? topicById(cpm.t).name : "", cpm.a].filter(Boolean).join(" · ") || "Plan dieser Woche", 60)) : "Plan dieser Woche" }) : "";
   const newsRow = news.length ? tdFold("td-news", "Gut zu wissen", notes(news), { icon: "zap", dot: "", sub: `${plural(news.length, "Hinweis", "Hinweise")} · ${esc(cut(strip(news[0][1]), 60))}` }) : "";
-  if (easyOn()) { el.innerHTML = easyHomeHtml({ reH, artHero, dateTxt, coachRow, first }); return; }
+  if (easyOn()) { el.innerHTML = easyHomeHtml({ reH, artHero, dateTxt, coachRow, first }); tintApply(el); return; }
   el.innerHTML = reH + hero + prepCardHtml() + `<div class="tdov">${goalRow}${coachRow}${checkRow}${phRow(0)}${phRow(1)}${nmRow}${playedTodayHtml()}${phRow(2)}${newsRow}${phRow(3)}</div>` + first + moreFold
     + (easyDefault() ? `<p class="small easyswitch"><button type="button" class="linkbtn" data-easy="on">Zur einfachen Startseite</button></p>` : "");
 }
@@ -7348,6 +7364,20 @@ function renderToday() {
 // fürs nächste Training, das nächste Training (falls nichts vorbereitet ist) und die letzten Matches. Alles andere bleibt unter «Alles» und über den Knopf unten.
 const easyDefault = () => !SYNC_AUTO && !SYNC_HELPER;   // ohne Abgleich über die eigene App = Freundesversion
 const easyOn = () => { const v = (state.settings || {}).easyHome; return v === undefined ? easyDefault() : !!v; };
+// Heldenfarbe wie bei Rivals Vision: mittlere Farbe der kräftigen Pixel des grossen Bildes, einmal pro Held berechnet (nur im Speicher)
+const TINT = new Map();
+function heroTint(h, cb) {
+  if (TINT.has(h)) return cb(TINT.get(h)); const src = heroArtOf(h); if (!src) return;
+  const im = new Image(); im.onload = () => { try {
+    const c = document.createElement("canvas"); c.width = 40; c.height = 50; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 40, 50);
+    const d = x.getImageData(0, 0, 40, 50).data; let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); if (mx - mn < 40 || mx < 60) continue; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+    const v = n ? [r / n, g / n, b / n].map(Math.round) : null; TINT.set(h, v); cb(v);
+  } catch (e) { TINT.set(h, null); } }; im.src = src;
+}
+function tintApply(root) {
+  (root || document).querySelectorAll("[data-tint]").forEach(el => heroTint(el.dataset.tint, v => { if (v) el.style.setProperty("--tint", `rgb(${v.join(",")})`); }));
+}
 function nextTrainingHtml() {
   if (prepNow()) return "";   // steht schon in «Fürs nächste Training»
   const c = crewState(), pl = c.cplan || c.plan, se = seasonOf(c) || (c.plan && c.plan.season) || null;
@@ -7360,10 +7390,14 @@ function nextTrainingHtml() {
 function easyHomeHtml(o) {
   const ms = state.matches.slice().sort((a, b) => matchTime(b) - matchTime(a)), last = ms.slice(0, 5);
   const from7 = addDays(today(), -6), w7 = ms.filter(m => (m.date || "") >= from7), w7w = w7.filter(m => m.result === "W").length, me = crewKey(crewState().me);
-  const head = `<div class="card hero-banner nowcard hasart easyhead">${cardArt(o.artHero)}<div class="small">${esc(o.dateTxt)}</div>
-    <h2>Hoi${me ? " " + esc(me) : ""} 👋</h2><p class="small" style="margin:2px 0 0">${w7.length ? `Diese Woche: ${plural(w7.length, "Match", "Matches")}, ${w7w} gewonnen${o.artHero ? ` · meistens ${esc(o.artHero)}` : ""}` : "Diese Woche noch keine Matches."}</p></div>`;
+  const head = `<div class="card hero-banner nowcard hasart easyhead${o.artHero && heroArtOf(o.artHero) ? " pop" : ""}"${o.artHero && heroArtOf(o.artHero) ? ` data-tint="${esc(o.artHero)}"` : ""}>${cardArt(o.artHero)}<div class="small">${esc(o.dateTxt)}</div>
+    <h2>Hey${me ? " " + esc(me) : ""} 👋</h2><p class="small" style="margin:2px 0 0">${w7.length ? `Diese Woche: ${plural(w7.length, "Match", "Matches")}, ${w7w} gewonnen${o.artHero ? ` · meistens ${esc(o.artHero)}` : ""}` : "Diese Woche noch keine Matches."}</p></div>`;
+  // Wunsch der Nutzerin (Vorschau 3): die letzten Matches als Bildkacheln, mit Map und Datum dabei
   const row = m => { const k = [m.k, m.d, m.a].every(v => v !== null && v !== undefined && v !== "") ? `${m.k}/${m.d}/${m.a}` : "";
-    return `<div class="easym ${m.result === "W" ? "w" : m.result === "L" ? "l" : ""}">${m.hero ? av(m.hero, "sm") : ""}<span class="psx"><b>${esc(m.hero || "Match")}</b><small class="muted">${esc([m.map, fmtDate(m.date || "").slice(0, 5)].filter(Boolean).join(" · "))}</small></span>${k ? `<span class="small muted">${esc(k)}</span>` : ""}<span class="res">${m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "–"}</span></div>`; };
+    const art = m.hero ? heroArtOf(m.hero) : "", img = !art && m.hero ? heroImgOf(m.hero) : "", res = m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "";
+    return `<button type="button" class="easym ${m.result === "W" ? "w" : m.result === "L" ? "l" : ""}${art ? " art" : ""}"${art ? ` data-tint="${esc(m.hero)}"` : ""} data-go="log" title="${esc([m.hero, m.map].filter(Boolean).join(" · "))}">
+      ${art ? `<span class="emi" style="background-image:url('${art}')"></span>` : img ? `<img class="emic" src="${img}" alt="">` : m.hero ? `<span class="emic">${av(m.hero, "sm")}</span>` : ""}
+      ${res ? `<i class="res">${res}</i>` : ""}<span class="emt"><b>${esc(m.hero || "Match")}</b>${m.map ? `<small class="emap">${esc(m.map)}</small>` : ""}<small>${esc([k, fmtDate(m.date || "").slice(0, 5)].filter(Boolean).join(" · "))}</small></span></button>`; };
   const lastCard = `<div class="card"><div class="card-head"><h2>${icon("play")}Deine letzten Matches</h2>${ms.length ? `<button type="button" class="btn small ghost" data-go="log">Alle</button>` : ""}</div>
     ${last.length ? `<div class="easyms">${last.map(row).join("")}</div>` : `<p class="small muted" style="margin:0">Noch keine Matches. Sie kommen von selbst, sobald dein Spielername unter «Alles › Daten & Sync» steht.</p>`}</div>`;
   return o.reH + head + prepCardHtml() + nextTrainingHtml() + (o.coachRow ? `<div class="tdov">${o.coachRow}</div>` : "") + lastCard + o.first
