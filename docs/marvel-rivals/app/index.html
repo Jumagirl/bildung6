@@ -8939,7 +8939,7 @@ function boardLineups(people) {
     const pick = ps.map((p, i) => as[i] ? p.h.filter(h => heroRole(h) === as[i]) : []);
     let best = { tu: [], hs: ps.map(() => "") };
     const go = (i, hs) => { if (i === ps.length) { const t = boardTu(hs.filter(Boolean)); if (t.length > best.tu.length || (!best.tu.length && hs.filter(Boolean).length > best.hs.filter(Boolean).length)) best = { tu: t, hs: hs.slice() }; return; }
-      const opts = pick[i].length ? pick[i] : [""]; opts.forEach(h => { hs[i] = h; go(i + 1, hs); }); };
+      const opts = pick[i].length ? pick[i] : [""]; opts.forEach(h => { if (h && hs.slice(0, i).includes(h)) return; hs[i] = h; go(i + 1, hs); }); if (pick[i].length) { hs[i] = ""; go(i + 1, hs); } };
     go(0, []);
     const filled = as.filter(Boolean).length, main = ps.filter((p, i) => as[i] && p.r[as[i]] === 2).length;
     return { as, hs: best.hs, tu: best.tu, filled, main, sc: filled * 10 + main * 3 + best.tu.length * 2 };
@@ -8949,7 +8949,9 @@ function boardLineups(people) {
   // Die Variante mit den meisten Team-Ups immer zeigen, auch wenn dafür jemand flexen muss
   const tuBest = scored.slice().sort((a, b) => b.filled - a.filled || b.tu.length - a.tu.length || b.sc - a.sc)[0];
   if (tuBest && tuBest.tu.length) add(tuBest);
-  scored.forEach(x => { if (top.length < 3) add(x); });
+  // Auffüllen nur mit Aufstellungen, die genauso viele Plätze besetzen (sonst sitzt grundlos jemand draussen)
+  const fmax = scored.length ? Math.max(...scored.map(x => x.filled)) : 0;
+  scored.forEach(x => { if (top.length < 3 && x.filled === fmax) add(x); });
   return { ps, top };
 }
 function boardManHtml(k) {
