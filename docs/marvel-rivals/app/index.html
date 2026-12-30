@@ -3054,14 +3054,18 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 @media (min-width: 700px) { .easyx[data-glow="ds"] .dshead { --ay: 96px; --hh: 84px; --rs: 860px; } .easyx[data-glow="ds"] .dstile { --ay: 56px; --hh: 58px; --rs: 460px; height: 150px; } }
 @media (prefers-reduced-motion: no-preference) { .easyx[data-glow="ds"] .dshead .dsrays::after { animation: beamspin 110s linear infinite; } }
 @keyframes beamspin { to { rotate: 360deg; } }
-/* Wunsch der Nutzerin 30.12.2026: Zahlen nicht alle gleich weiss. Siegquote im Verlauf Weiss zur Heldfarbe, Kills und Assists in der Heldfarbe, Tode rot */
-.easyx[data-glow="ds"] :is(.wkt b, .dstt strong) { background: linear-gradient(180deg, #fff 30%, color-mix(in srgb, var(--gl, #9a9a9a) 55%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gl, #9a9a9a) 70%, transparent)) drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
-.easyx[data-glow="ds"] .dstt strong small { color: color-mix(in srgb, var(--gl, #9a9a9a) 45%, #fff); }
-.easyx[data-glow="ds"] .dstt .kda { display: block; white-space: nowrap; }
-.easyx[data-glow="ds"] .dstt .kda b { display: inline; font: inherit; letter-spacing: inherit; text-transform: none; margin: 0; font-weight: 400; color: color-mix(in srgb, var(--gl, #9a9a9a) 35%, #fff); }
-.easyx[data-glow="ds"] .dstt .kda b.kd { color: #ff6b57; }
-.easyx[data-glow="ds"] .dstt .kda b.ka { color: color-mix(in srgb, var(--gl, #9a9a9a) 60%, #fff); }
-.easyx[data-glow="ds"] .dstt .kda { color: rgba(255,255,255,.55); }
+.crewwp .wpchip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 4px 4px 4px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: color-mix(in srgb, var(--c) 14%, transparent); font-size: .85rem; }
+.crewwp .wpchip svg { width: 15px; height: 15px; color: var(--c); flex: none; }
+.crewwp .wpchip b { font-weight: 600; }
+.crewwp .wpchip button { border: 0; background: rgba(255,255,255,.08); color: inherit; width: 24px; height: 24px; border-radius: 50%; padding: 0; line-height: 1; font-size: 1rem; cursor: pointer; }
+/* Wunsch der Nutzerin 30.12.2026: Zahlen nach Bedeutung färben, grün gut, rot schlecht, weiss neutral (wie früher) */
+.easyx[data-glow="ds"] :is(.wkt b, .dstt strong) { --nc: #fff; color: var(--nc); text-shadow: 0 0 10px color-mix(in srgb, var(--nc) 45%, transparent), 0 2px 3px rgba(0,0,0,.7); }
+.easyx[data-glow="ds"] :is(.wkt b, .dstt strong).pos { --nc: #4ade80; }
+.easyx[data-glow="ds"] :is(.wkt b, .dstt strong).neg { --nc: #ff6b6b; }
+.easyx[data-glow="ds"] .dstt strong small { color: inherit; opacity: .85; }
+.easyx[data-glow="ds"] .dstt .kda { display: block; white-space: nowrap; color: rgba(255,255,255,.55); }
+.easyx[data-glow="ds"] .dstt .kda b { display: inline; font: inherit; letter-spacing: inherit; text-transform: none; margin: 0; font-weight: 400; color: #4ade80; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.easyx[data-glow="ds"] .dstt .kda b.kd { color: #ff6b6b; }
 /* Wunsch der Nutzerin 30.12.2026: Figuren mit Glow hervorheben, viel Kontrast, Schatten */
 .easyx[data-glow="ds"] :is(.dsfig, .dsimg:not(.sm):not(.av)) { filter: contrast(1.1) saturate(1.12) drop-shadow(0 0 1px color-mix(in srgb, var(--gl) 55%, #fff)) drop-shadow(0 0 12px color-mix(in srgb, var(--gl) 95%, transparent)) drop-shadow(0 0 26px color-mix(in srgb, var(--gl) 55%, transparent)) drop-shadow(-9px 12px 12px rgba(0,0,0,.75)); }
 .easyx[data-glow="ds"] .dstile .dsstage { box-shadow: inset 0 -30px 40px -20px rgba(0,0,0,.85), inset 24px 0 40px -24px rgba(0,0,0,.8); }
@@ -7841,7 +7845,7 @@ function easyHomeHtml(o) {
   const glow = ["violet", "gold", "ds"].includes((state.settings || {}).glow) ? state.settings.glow : "ds", tm = "theme", ds = glow === "ds";   // Wunsch der Nutzerin: Standard ist ihr Design aus dem Design-Turnier
   const from14 = addDays(today(), -13), pw = ms.filter(m => (m.date || "") >= from14 && (m.date || "") < from7 && (m.result === "W" || m.result === "L")), pwr = pw.length ? Math.round(pw.filter(m => m.result === "W").length / pw.length * 100) : null;
   const dlt = wr !== null && pwr !== null ? wr - pwr : null;
-  const wkBox = ds ? `<button type="button" class="wktrend" data-go="log">${w7.length ? `<span class="wkt"><b>${wr} %</b>${dlt !== null ? `<i class="${dlt > 0 ? "up" : dlt < 0 ? "down" : "eq"}" title="Unterschied zur Vorwoche in Prozentpunkten">${dlt > 0 ? "▲ " + dlt : dlt < 0 ? "▼ " + -dlt : "± 0"} Pkt.</i>` : ""}</span><small>${w7w}S ${w7.length - w7w}N${pwr !== null ? ` · Vorwoche ${pwr} %` : " · Siegquote 7 Tage"}</small>` : `<span class="wkt"><b>Noch keine Matches</b></span><small>Deine Wochenbilanz</small>`}</button>` : "";
+  const wkBox = ds ? `<button type="button" class="wktrend" data-go="log">${w7.length ? `<span class="wkt"><b class="${numTone(wr)}">${wr} %</b>${dlt !== null ? `<i class="${dlt > 0 ? "up" : dlt < 0 ? "down" : "eq"}" title="Unterschied zur Vorwoche in Prozentpunkten">${dlt > 0 ? "▲ " + dlt : dlt < 0 ? "▼ " + -dlt : "± 0"} Pkt.</i>` : ""}</span><small>${w7w}S ${w7.length - w7w}N${pwr !== null ? ` · Vorwoche ${pwr} %` : " · Siegquote 7 Tage"}</small>` : `<span class="wkt"><b>Noch keine Matches</b></span><small>Deine Wochenbilanz</small>`}</button>` : "";
   const BOLT = `<svg viewBox="0 0 20 30" aria-hidden="true"><path d="M12 0 1 17h7l-2 13L19 11h-7z"/></svg>`;
   const head = (ds ? `<div class="dslogo" aria-hidden="true">${BOLT}<span>Rivals Coach</span></div>` : "") + `<div class="card easyhead x${hasArt ? " pop" : ""}"${hasArt ? ` data-tint="${esc(o.artHero)}"` : ""}>${hasArt ? `<i class="fx" aria-hidden="true"><b></b><b></b><b></b></i>` : ""}${hasArt ? `<i class="cardart big pose" aria-hidden="true" style="background-image:url('${heroPoseOf(o.artHero)}')"></i>` : ""}
     <div class="small">${esc(o.dateTxt)}</div><h2><span class="hw">Hey${me ? " " + esc(me) : ""}</span> 👋</h2>${w7.length && o.artHero ? `<p class="small" style="margin:2px 0 0">meistens ${esc(o.artHero)}</p>` : ""}
@@ -7884,7 +7888,7 @@ function easyHomeHtml(o) {
     const dlast = `<div class="dssec easylast"><div class="dsh"><h2>Deine letzten Matches</h2>${ms.length ? `<button type="button" class="linkbtn seeall" data-go="log">Alle anzeigen ›</button>` : ""}</div>
       ${ms.length ? `<div class="dstiles">${ms.slice(0, 4).map(tile).join("")}</div>` : `<p class="small muted" style="margin:0">Noch keine Matches. Sie kommen von selbst, sobald dein Spielername unter «Alles › Daten & Sync» steht.</p>`}</div>`;
     const dheroes = tops.length ? `<div class="dssec easyheroes"><div class="dsh"><h2>Deine Helden</h2><button type="button" class="linkbtn seeall" data-go="heroes">Alle anzeigen ›</button></div>
-      <div class="dstiles">${tops.slice(0, 4).map(([h, v]) => `<button type="button" class="dstile hero" data-tint="${esc(h)}" data-go="heroes" title="${esc(h)}"><i class="dsstage" aria-hidden="true"></i>${pic(h)}<span class="dstt"><b>${esc(h)}</b><strong>${Math.round(v.w / v.n * 100)}<small>%</small></strong><span>${v.n} Matches</span></span></button>`).join("")}</div>
+      <div class="dstiles">${tops.slice(0, 4).map(([h, v]) => `<button type="button" class="dstile hero" data-tint="${esc(h)}" data-go="heroes" title="${esc(h)}"><i class="dsstage" aria-hidden="true"></i>${pic(h)}<span class="dstt"><b>${esc(h)}</b><strong class="${numTone(Math.round(v.w / v.n * 100))}">${Math.round(v.w / v.n * 100)}<small>%</small></strong><span>${v.n} Matches</span></span></button>`).join("")}</div>
       <p class="small muted" style="margin:8px 0 0">Siegquote der letzten 30 Tage aus deinen eigenen Matches, ab 3 Matches pro Held. Bei so wenigen Matches ist das noch Zufall.</p></div>` : "";
     const dc = ["hero", "violet", "gold", "mix", "mono"].includes(state.settings.dsCol) ? state.settings.dsCol : "hero";
     return o.reH + `<div class="easyx" data-glow="ds" data-dc="${dc}" data-tm="${tm}">` + dhead + dlast + prepCardHtml({ cta: true, noCta: true }) + nextTrainingHtml() + (o.coachRow ? `<div class="tdov">${o.coachRow}</div>` : "") + dheroes + o.first + foot.replace('<div class="glowpick"', `<div class="glowpick" role="group" aria-label="Farbe von «Dein Design»"><span class="small muted">Farbe:</span>${[["hero", "Held"], ["violet", "Violett"], ["gold", "Gold"], ["mix", "Held + Violett"], ["mono", "Schwarz-Weiss"]].map(([k, t]) => `<button type="button" data-dscol="${k}" aria-pressed="${dc === k}">${t}</button>`).join("")}</div><div class="glowpick"`) + `</div>`;
@@ -8778,6 +8782,12 @@ function crewState() {
   return state.crew;
 }
 const crewKey = k => String(k || "").normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 12);
+// Wunschhelden fürs Team (Wunsch der Nutzerin 30.12.2026): Jede Person trägt selbst ein, welche Helden sie spielen würde, über alle Rollen.
+// Leer = wie bisher (alle Helden der Hauptrolle und die oft gespielten).
+const TEAM_WP_MAX = 12;
+// Zahlenfarbe auf «Heute» (Wunsch der Nutzerin): grün = gut, rot = schlecht, weiss = neutral. Siegquote: Faustregel der App, ab 53 % grün, bis 47 % rot.
+const numTone = wr => wr == null ? "" : wr >= 53 ? "pos" : wr <= 47 ? "neg" : "neu";
+const teamHeroes = () => [...new Set((state.settings.teamHeroes || []).filter(h => typeof h === "string" && PROF[h]))].slice(0, TEAM_WP_MAX);
 function crewMine() {
   const c = crewState(), since = addDays(today(), -90), all = heroOnly(state.matches), ms = all.filter(m => (m.date || "") >= since);
   const byH = group(ms, m => m.hero), heroes = Object.keys(byH).filter(h => PROF[h]).sort((a, b) => byH[b].length - byH[a].length).slice(0, 10);
@@ -8794,7 +8804,7 @@ function crewMine() {
   const f10 = [avgD(L10), avgD(P10), L10.filter(m => m.result === "W").length, P10.filter(m => m.result === "W").length, L10.length, P10.length];
   return { v: 1, ro, f10, g: topicById(gt) ? gt : "", w30: [w30.length, w30.filter(m => m.result === "W").length], k: crewKey(c.me) || "?", d: today(), r: myRole(), pd: planStarted() ? planDoneCount() : 0, lv: currentLevel(),
     ln: Object.keys(lessonsDone()).filter(id => lessonById(id)), q: [state.quiz.asked || 0, state.quiz.correct || 0],
-    b: bk.filter(k => bootPassed(k)), bs: bk.length, h, wk, w7: [w7.length, w7.filter(m => m.result === "W").length], n: all.length,
+    b: bk.filter(k => bootPassed(k)), bs: bk.length, h, wp: teamHeroes(), wk, w7: [w7.length, w7.filter(m => m.result === "W").length], n: all.length,
     pq: Object.entries(c.pq || {}).filter(([l, x]) => lessonById(l) && Array.isArray(x)).slice(-6).map(([l, x]) => [l, x[0], x[1]]),
     rb: ro ? boardClean(c.board) : null };
 }
@@ -8814,7 +8824,7 @@ function crewClean(o) {
   return { v: 1, k, d, f10, ro: o.ro === "coach" || o.ro === "lead" ? o.ro : "", r: CREW_ROLES.includes(o.r) ? o.r : "", pd: num(o.pd, PLAN_N), lv: num(o.lv, 3),
     ln: [...new Set((Array.isArray(o.ln) ? o.ln : []).filter(id => typeof id === "string" && lessonById(id)))],
     q, b: (Array.isArray(o.b) ? o.b : []).filter(x => typeof x === "string" && (PROF[x] || /^R:(Vanguard|Duelist|Strategist)$/.test(x))).slice(0, 80),
-    bs: num(o.bs, 200), h, wk, w7, n: num(o.n, 1e5), g: topicById(o.g) ? o.g : "",
+    bs: num(o.bs, 200), h, wp: [...new Set((Array.isArray(o.wp) ? o.wp : []).filter(x => typeof x === "string" && PROF[x]))].slice(0, TEAM_WP_MAX), wk, w7, n: num(o.n, 1e5), g: topicById(o.g) ? o.g : "",
     w30: Array.isArray(o.w30) ? [num(o.w30[0], 9999), Math.min(num(o.w30[0], 9999), num(o.w30[1], 9999))] : null,
     pq: (Array.isArray(o.pq) ? o.pq : []).filter(x => Array.isArray(x) && typeof x[0] === "string" && lessonById(x[0])).slice(0, 6).map(x => { const n = num(x[2], 10); return [x[0], Math.min(n, num(x[1], 10)), n]; }),
     rb: o.ro === "coach" || o.ro === "lead" ? boardClean(o.rb) : null };
@@ -8966,13 +8976,23 @@ function crewHintsHtml(P) {
 function crewSetupHtml() {
   const c = crewState(), has = !!crewKey(c.me);
   return `<div class="card"><div class="card-head"><h2>${icon("upload")}Dein Stand fürs Team</h2></div>
-    <p class="small muted" style="margin:0 0 10px">Der Code enthält nur Zahlen: Plantag, Lektionen, Quiz, Bootcamp, deine bis zu 10 meistgespielten Helden der letzten 90 Tage (Matches, Siege, KDA, Tode) und die Themen deiner Schwächen. Keine Spielernamen, keine Notizen, kein Match-Log. Schick ihn in euren Gruppenchat.</p>
+    <p class="small muted" style="margin:0 0 10px">Der Code enthält nur Zahlen: Plantag, Lektionen, Quiz, Bootcamp, deine bis zu 10 meistgespielten Helden der letzten 90 Tage (Matches, Siege, KDA, Tode), deine Wunschhelden und die Themen deiner Schwächen. Keine Spielernamen, keine Notizen, kein Match-Log. Schick ihn in euren Gruppenchat.</p>
     <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
       <label class="small" style="flex:1 1 140px">Dein Kürzel im Team<input type="text" id="crewMe" maxlength="12" value="${esc(c.me || "")}" placeholder="z. B. JU" autocomplete="off"></label>
       <span class="small" style="flex:1 1 200px"><span class="muted">Hauptrolle</span><span class="chips" style="margin-top:4px">${CREW_ROLES.map(r => `<button type="button" class="chip ${myRole() === r ? "on" : ""}" data-crew="role" data-r="${r}" aria-pressed="${myRole() === r}">${esc(ROLE_SHORT[r])}</button>`).join("")}</span></span>
       <button type="button" class="btn" data-crew="make" ${has ? "" : "disabled"}>${icon("copy")}Code erstellen und kopieren</button></div>
+    ${crewWpHtml()}
     ${crewUi.code ? `<textarea class="crewcode" readonly rows="3" aria-label="Dein Team-Code">${esc(crewUi.code)}</textarea><p class="small muted" style="margin:4px 0 0">Kopieren ging nicht? Tipp ins Feld, alles markieren und kopieren. Neu erstellen, wenn du weitergespielt hast.</p>` : ""}</div>`;
 }
+function crewWpHtml() {
+  const wp = teamHeroes(), by = r => Object.keys(PROF).filter(h => heroRole(h) === r && !wp.includes(h)).sort();
+  return `<div class="crewwp" style="margin-top:12px"><div class="small"><b>Helden, die du im Team spielen würdest</b> <span class="muted">${wp.length} von ${TEAM_WP_MAX}</span></div>
+    <p class="small muted" style="margin:2px 0 6px">Auch aus anderen Rollen, z. B. ein Tank, den du als Support auch kannst. Die Helden-Vorschläge nehmen dann nur diese. Leer lassen: alle Helden deiner Hauptrolle und die, die du oft spielst.</p>
+    ${wp.length ? `<div class="chips" style="margin-bottom:6px">${wp.map(h => `<span class="wpchip" style="--c:${DASH_CV[heroRole(h)] || "#888"}">${roleIcon(heroRole(h))}<b>${esc(h)}</b><button type="button" data-crew="wpdel" data-h="${esc(h)}" aria-label="${esc(h)} entfernen">×</button></span>`).join("")}</div>` : ""}
+    ${wp.length < TEAM_WP_MAX ? `<select data-crewwp aria-label="Held hinzufügen"><option value="">+ Held hinzufügen</option>${CREW_ROLES.map(r => `<optgroup label="${esc(ROLE_DE[r])}">${by(r).map(h => `<option value="${esc(h)}">${esc(h)}</option>`).join("")}</optgroup>`).join("")}</select>` : ""}</div>`;
+}
+document.addEventListener("change", e => { const t = e.target; if (!t || !t.matches || !t.matches("select[data-crewwp]") || !t.value || !PROF[t.value]) return;
+  state.settings.teamHeroes = teamHeroes().concat(t.value).slice(0, TEAM_WP_MAX); crewUi.code = ""; save(); if (typeof teamAutoKick === "function") teamAutoKick(); renderCrew(); });
 function crewAddHtml() {
   const c = crewState(), ms = Object.values(c.members);
   return `<div class="card"><div class="card-head"><h2>${icon("download")}Codes vom Team einfügen</h2>${ms.length ? `<span class="badge">${ms.length}</span>` : ""}</div>
@@ -9221,7 +9241,7 @@ function pickScore(p, h, mainOf) {
 }
 function heroPicks(P) {
   const heroesOf = r => Object.keys(PROF).filter(h => heroRole(h) === r);
-  const cand = p => { const r = p.r || myRoleOf(p); const set = new Set(r ? heroesOf(r) : []); (p.h || []).filter(x => x[1] >= 3).forEach(x => set.add(x[0])); return [...set].filter(h => PROF[h]); };
+  const cand = p => { if (p.wp && p.wp.length) return p.wp.filter(h => PROF[h]); const r = p.r || myRoleOf(p); const set = new Set(r ? heroesOf(r) : []); (p.h || []).filter(x => x[1] >= 3).forEach(x => set.add(x[0])); return [...set].filter(h => PROF[h]); };
   // 1. Runde: Haupthelden ohne Doppelte im Team (bessere Zahlen gewinnen)
   const mainOf = new Map(), main = new Map(), all = [];
   P.forEach(p => cand(p).forEach(h => all.push([p, pickScore(p, h, new Map())])));
@@ -9234,8 +9254,8 @@ function heroPicks(P) {
     const sc = cand(p).map(h => pickScore(p, h, mainOf)).sort((a, b) => b.sc - a.sc), m = sc.find(x => x.h === main.get(p.k)) || sc[0];
     if (!m) return { p, picks: [] };
     const rest = sc.filter(x => x.h !== m.h);
-    const sub = rest.find(x => x.own && heroRole(x.h) === heroRole(m.h) && (x.ban == null || x.ban < 30)) || rest.find(x => heroRole(x.h) === heroRole(m.h) && (x.ban == null || x.ban < 30)) || rest[0];
-    const metaOk = x => x !== sub && !x.own && heroRole(x.h) === heroRole(m.h);
+    const sub = rest.find(x => x.own && heroRole(x.h) === heroRole(m.h) && (x.ban == null || x.ban < 30)) || rest.find(x => heroRole(x.h) === heroRole(m.h) && (x.ban == null || x.ban < 30)) || rest.find(x => x.ban == null || x.ban < 30) || rest[0];
+    const metaOk = x => x !== sub && !x.own && (heroRole(x.h) === heroRole(m.h) || (p.wp && p.wp.length));
     const meta = rest.find(x => metaOk(x) && !usedMeta.has(x.h) && !mainOf.has(x.h)) || rest.find(metaOk) || rest.find(x => x !== sub);
     if (meta) usedMeta.add(meta.h);
     return { p, picks: [{ k: "Hauptheld", x: m }, sub && { k: "Ersatz", x: sub }, meta && { k: "Meta-Kandidat", x: meta }].filter(Boolean) };
@@ -9245,7 +9265,7 @@ function myRoleOf(p) { const r = {}; (p.h || []).forEach(x => { const q = heroRo
 function heroPicksHtml(P) {
   if (!P.length) return "";
   const res = heroPicks(P), st = META.statistik || {};
-  const body = `<p class="small muted" style="margin:0 0 10px">Drei Helden pro Person, mit Grund: ein <b>Hauptheld</b>, ein <b>Ersatz</b> (falls gebannt oder gekontert, möglichst selten gebannt) und ein <b>Meta-Kandidat</b> zum Ausprobieren. Haupthelden doppeln sich im Team nicht.</p>`
+  const body = `<p class="small muted" style="margin:0 0 10px">Drei Helden pro Person, mit Grund: ein <b>Hauptheld</b>, ein <b>Ersatz</b> (falls gebannt oder gekontert, möglichst selten gebannt) und ein <b>Meta-Kandidat</b> zum Ausprobieren. Haupthelden doppeln sich im Team nicht. Wer unter «Dein Stand fürs Team» Wunschhelden einträgt, bekommt nur Vorschläge daraus.</p>`
     + res.map(({ p, picks }) => `<div class="pickp"><h3 class="crewsub">${crewName(p)} ${p.r ? roleChip(p.r, ROLE_SHORT[p.r]) : ""}</h3>${picks.length ? `<div class="hpicks">${picks.map(({ k, x }) => `<div class="hpick"><div class="hpk">${av(x.h, "sm")}<div><b>${esc(x.h)}</b><small>${esc(k)}</small></div></div><ul class="small">${x.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>`).join("")}</div>` : `<p class="small muted" style="margin:0">Noch keine Daten: Person soll einen neuen Code schicken.</p>`}</div>`).join("")
     + `<p class="small muted" style="margin:10px 0 0">Eigene Zahlen: letzte 90 Tage laut Team-Code. Wenige Matches zählen weniger (bei unter 10 Matches nur ein Hinweis). Meta: ${esc(st.quelle || "Meta-Daten der App")}, Stand ${esc(fmtDate(st.stand || META.stand))}, ${esc(st.umfang || "")}. Die Meta gilt für alle Ränge und kann für euch anders aussehen. Am Ende entscheidet ihr.</p>`;
   return foldHtml("crew-picks", "Helden-Vorschläge: 3 pro Person", body, { icon: "heroes", sub: res.map(r => r.picks[0] ? `${r.p.k}: ${r.picks[0].x.h}` : "").filter(Boolean).slice(0, 3).join(" · ") });
@@ -9821,6 +9841,8 @@ document.addEventListener("click", async e => {
     renderCrew();
   } else if (a === "add") {
     const ta = $("#crewIn"); const n = await crewImport(ta ? ta.value : ""); if (n) { crewUi.share = ""; renderCrew(); }
+  } else if (a === "wpdel") {
+    state.settings.teamHeroes = teamHeroes().filter(h => h !== b.dataset.h); crewUi.code = ""; save(); if (typeof teamAutoKick === "function") teamAutoKick(); renderCrew();
   } else if (a === "role") {
     if (CREW_ROLES.includes(b.dataset.r)) { state.settings.mainRole = b.dataset.r; save(); applyPoolToPlan(); crewUi.code = ""; renderCrew(); }
   } else if (a === "del") {
