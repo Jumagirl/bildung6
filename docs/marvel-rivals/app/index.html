@@ -2978,7 +2978,6 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 :root[data-ds]:not([data-theme="light"]) #tab-profile :is(.pfwr b, .pfstats b, .pfkda b, .pfwl b), :root[data-ds]:not([data-theme="light"]) #tab-heroes .hrv { font-family: "Barlow", "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700 !important; letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfwr b { font-size: 3.2rem; }
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfstats b { font-size: 1.7rem; }
-:root[data-ds]:not([data-theme="light"]) #tab-profile .card.hasart > .cardart.big { height: 180px; width: 48%; opacity: .85; }
 /* Figur im Profil und in der Heldenkarte: leuchtender Rand und Lichtschein dahinter */
 :root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart > .cardart.big { z-index: 1; filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--dgl) 90%, #fff)) drop-shadow(0 0 14px color-mix(in srgb, var(--dgl) 70%, transparent)); }
 :root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { content: ""; position: absolute; z-index: 0; right: -15%; top: -25%; width: 75%; height: 300px; pointer-events: none;
@@ -3079,6 +3078,9 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
   -webkit-mask-image: linear-gradient(#000 55%, transparent 92%), linear-gradient(90deg, transparent 2%, #000 36%); mask-image: linear-gradient(#000 55%, transparent 92%), linear-gradient(90deg, transparent 2%, #000 36%); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; clip-path: inset(-40px -40px 3px -40px); -webkit-mask-composite: source-in; mask-composite: intersect; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--dgl) 70%, #fff)) drop-shadow(0 0 16px color-mix(in srgb, var(--dgl) 60%, transparent)); }
 :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *)::before { display: block; left: var(--ax); top: var(--ay); right: auto; width: 520px; height: 520px; translate: -50% -50%; opacity: .5; background: color-mix(in srgb, var(--dgl) 72%, #fff); animation: none;
   -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
+/* Profil und Helden: nur weicher Lichtschein hinter der Figur, keine Strahlen (Wunsch der Nutzerin 30.12.: «die Streifen bei Jeffs Kopf») */
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { -webkit-mask-image: none; mask-image: none; animation: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--dgl) 42%, transparent), color-mix(in srgb, var(--dgl) 14%, transparent) 55%, transparent 100%); opacity: .9; }
 </style>
 </head>
 <body>
