@@ -3018,6 +3018,61 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
   box-shadow: 0 0 14px rgba(255,255,255,.45), inset 0 0 10px rgba(255,255,255,.25); }
 @media (prefers-reduced-motion: no-preference) { :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) .nowact .btn:first-child { animation: dspulse 2s ease-in-out infinite; } }
 :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) .lesson-stats > div { background: rgba(0,0,0,.45); border-color: color-mix(in srgb, var(--dgl) 30%, transparent); }
+/* ---------- Überarbeitung 30.12.2026 (Wunsch der Nutzerin): Lichtstrahlen statt gleichmässiger Streifen, Figuren nach Gesicht ausgerichtet ---------- */
+:root { --beams: conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 1.5deg, rgba(0,0,0,0.41) 5.4deg, rgba(0,0,0,0.9) 8deg, rgba(0,0,0,0.41) 10.6deg, transparent 14.5deg, transparent 34.5deg, rgba(0,0,0,0.20) 36.6deg, rgba(0,0,0,0.45) 38deg, rgba(0,0,0,0.20) 39.4deg, transparent 41.5deg, transparent 48deg, rgba(0,0,0,0.34) 54deg, rgba(0,0,0,0.75) 58deg, rgba(0,0,0,0.34) 62deg, transparent 68deg, transparent 92.5deg, rgba(0,0,0,0.23) 95.2deg, rgba(0,0,0,0.5) 97deg, rgba(0,0,0,0.23) 98.8deg, transparent 101.5deg, transparent 113.5deg, rgba(0,0,0,0.43) 118deg, rgba(0,0,0,0.95) 121deg, rgba(0,0,0,0.43) 124deg, transparent 128.5deg, transparent 155deg, rgba(0,0,0,0.18) 156.8deg, rgba(0,0,0,0.4) 158deg, rgba(0,0,0,0.18) 159.2deg, transparent 161deg, transparent 165deg, rgba(0,0,0,0.32) 171.6deg, rgba(0,0,0,0.7) 176deg, rgba(0,0,0,0.32) 180.4deg, transparent 187deg, transparent 213deg, rgba(0,0,0,0.23) 215.4deg, rgba(0,0,0,0.5) 217deg, rgba(0,0,0,0.23) 218.6deg, transparent 221deg, transparent 231deg, rgba(0,0,0,0.41) 235.2deg, rgba(0,0,0,0.9) 238deg, rgba(0,0,0,0.41) 240.8deg, transparent 245deg, transparent 262deg, rgba(0,0,0,0.27) 267.4deg, rgba(0,0,0,0.6) 271deg, rgba(0,0,0,0.27) 274.6deg, transparent 280deg, transparent 299.5deg, rgba(0,0,0,0.20) 301.6deg, rgba(0,0,0,0.45) 303deg, rgba(0,0,0,0.20) 304.4deg, transparent 306.5deg, transparent 316.5deg, rgba(0,0,0,0.36) 321.6deg, rgba(0,0,0,0.8) 325deg, rgba(0,0,0,0.36) 328.4deg, transparent 333.5deg, transparent 360deg); --beamfade: radial-gradient(closest-side, transparent 9%, #000 24%, rgba(0,0,0,.55) 55%, transparent 100%); }
+.easyx[data-glow="ds"] .dshead { --ax: 76%; --ay: 80px; --hh: 76px; --rs: 620px; min-height: 236px; }
+.easyx[data-glow="ds"] .dstile { --ax: 77%; --ay: 44px; --hh: 48px; --rs: 330px; height: 132px; }
+.easyx[data-glow="ds"] :is(.dsfig, .dsimg:not(.sm):not(.av)) { left: var(--ax); top: var(--ay); right: auto; bottom: auto; height: calc(var(--hh) / var(--hf, .22)); width: auto;
+  transform: translate(calc(var(--fx, .55) * -100%), calc(var(--fy, .2) * -100%)); }
+.easyx[data-glow="ds"] .dsfig { -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--gl) 70%, #fff)) drop-shadow(0 0 16px color-mix(in srgb, var(--gl) 60%, transparent)) drop-shadow(-10px 14px 18px rgba(0,0,0,.55)); }
+.easyx[data-glow="ds"][data-dc="hero"] [data-tint], .easyx[data-glow="ds"][data-dc="mix"] [data-tint] { --gl2: color-mix(in srgb, var(--tint2, var(--tint, #9a9a9a)) 70%, #000); }
+/* Grund: ruhig und dunkel, Licht sitzt hinter dem Kopf, unten Glut in der zweiten Farbe */
+.easyx[data-glow="ds"] :is(.dshead, .dstile) { background: #07070b; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 22px color-mix(in srgb, var(--gl) 26%, transparent), 0 8px 24px -14px var(--gl); border-color: color-mix(in srgb, var(--gl) 38%, transparent); }
+.easyx[data-glow="ds"] :is(.dshead, .dstile) > .dsstage { position: absolute; inset: 0; z-index: 0; background: radial-gradient(62% 95% at var(--ax) var(--ay), color-mix(in srgb, var(--gl) 46%, transparent), transparent 100%),
+  radial-gradient(95% 70% at 100% 108%, color-mix(in srgb, var(--gl2) 95%, transparent), transparent 100%), linear-gradient(100deg, #07070b 30%, color-mix(in srgb, var(--gl) 16%, #07070b)); }
+.easyx[data-glow="ds"] .dsrays::before, .easyx[data-glow="ds"] .dstile .dsrays::before { left: var(--ax); top: var(--ay); right: auto; width: calc(var(--rs) * .5); height: calc(var(--rs) * .5); translate: -50% -50%; filter: none; opacity: .85;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gl) 55%, #fff) 0%, color-mix(in srgb, var(--gl) 60%, transparent) 34%, transparent 100%); }
+.easyx[data-glow="ds"] .dsrays::after, .easyx[data-glow="ds"] .dstile .dsrays::after { left: var(--ax); top: var(--ay); right: auto; width: var(--rs); height: var(--rs); translate: -50% -50%; transform-origin: 50% 50%; opacity: .62; background: color-mix(in srgb, var(--gl) 72%, #fff);
+  -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
+.easyx[data-glow="ds"] .dstile .dsrays::after { opacity: .5; }
+.easyx[data-glow="ds"] .dstile:nth-child(even) .dsrays::after { rotate: 47deg; }
+/* Comic-Raster, läuft nach links aus */
+.easyx[data-glow="ds"] :is(.dshead, .dstile) > .dsstage::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, color-mix(in srgb, var(--gl2) 60%, #fff) 1.1px, transparent 1.5px) 0 0 / 7px 7px; opacity: .3;
+  -webkit-mask-image: linear-gradient(315deg, #000, transparent 52%); mask-image: linear-gradient(315deg, #000, transparent 52%); }
+/* Text: ein weicher Verlauf über die ganze Kachel, ohne sichtbare Kante */
+.easyx[data-glow="ds"] .dstile .dstt { inset: 0; align-content: end; padding: 9px 9px 9px 14px; background: linear-gradient(90deg, rgba(5,5,9,.82), rgba(5,5,9,.5) 36%, transparent 66%), linear-gradient(transparent 45%, rgba(5,5,9,.6)); text-shadow: 0 1px 4px rgba(0,0,0,.75); }
+.easyx[data-glow="ds"] .dstile .dstt > span { font-size: .7rem; color: rgba(255,255,255,.84); }
+.easyx[data-glow="ds"] .dshead::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, rgba(5,5,9,.78), rgba(5,5,9,.42) 40%, transparent 62%), linear-gradient(transparent 58%, rgba(5,5,9,.72)); }
+.easyx[data-glow="ds"] .dshead .dstxt { text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.easyx[data-glow="ds"] .dshead h2 { text-shadow: none; }
+.easyx[data-glow="ds"] .dshead .dscta { background: rgba(5,5,9,.62); }
+@media (min-width: 700px) { .easyx[data-glow="ds"] .dshead { --ay: 96px; --hh: 84px; --rs: 860px; } .easyx[data-glow="ds"] .dstile { --ay: 56px; --hh: 58px; --rs: 460px; height: 150px; } }
+@media (prefers-reduced-motion: no-preference) { .easyx[data-glow="ds"] .dshead .dsrays::after { animation: beamspin 110s linear infinite; } }
+@keyframes beamspin { to { rotate: 360deg; } }
+/* Dieselben Strahlen in Gold/Violett sowie auf Profil und Helden */
+.easyx .easyhead.x .fx::after { left: 74%; top: 38%; right: auto; width: 640px; height: 640px; translate: -50% -50%; opacity: .5; background: color-mix(in srgb, var(--g1) 75%, #fff);
+  -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
+.easyx .easym .fxg { background: radial-gradient(60% 45% at 50% 35%, color-mix(in srgb, var(--g1) 60%, #fff 15%) 0%, color-mix(in srgb, var(--g1) 25%, transparent) 45%, transparent 75%); overflow: hidden; }
+:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { right: auto; left: calc(100% - 96px); top: 66px; width: 330px; height: 330px; translate: -50% -50%; opacity: .24; background: var(--dgl);
+  -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
+.easyx[data-glow="ds"] .dshead h2 .hw { display: inline-block; padding-bottom: .14em; margin-bottom: -.14em; }
+/* Heldenkachel: Quote und Anzahl in einer Zeile, damit der Name unter dem Gesicht sitzt */
+.easyx[data-glow="ds"] .dstile.hero .dstt { grid-template-columns: auto minmax(0, 1fr); column-gap: 7px; align-items: baseline; }
+.easyx[data-glow="ds"] .dstile.hero .dstt b { grid-column: 1 / -1; }
+.easyx .easym .res { left: 7px; right: auto; }
+/* Profil: Figur läuft früher aus, damit die Siegquote lesbar bleibt */
+:root[data-ds][data-look="klar"]:not([data-theme="light"]) #tab-profile .card.hasart > .cardart.big { height: 205px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%), linear-gradient(#000 48%, transparent 84%); mask-image: linear-gradient(90deg, transparent, #000 40%), linear-gradient(#000 48%, transparent 84%); }
+:root[data-ds]:not([data-theme="light"]) #tab-profile .hasart .pfwr span { color: #fff; text-shadow: 0 0 6px #000, 0 1px 3px #000; }
+/* «Jetzt dran» im Tagesablauf: dieselben Strahlen, Figur nach Gesicht ausgerichtet */
+:root img.cardart.dsnow { display: none; }
+:root:is([data-ds="violet"], [data-ds="gold"], [data-ds="mono"]) #todayBody .nowcard { --dstint2: var(--dgl); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *) { --ax: 77%; --ay: 178px; --hh: 78px; border-color: color-mix(in srgb, var(--dgl) 38%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 22px color-mix(in srgb, var(--dgl) 26%, transparent), 0 8px 24px -14px var(--dgl);
+  background: radial-gradient(62% 240px at var(--ax) var(--ay), color-mix(in srgb, var(--dgl) 46%, transparent), transparent 100%), radial-gradient(95% 160px at 100% 100%, color-mix(in srgb, var(--dstint2, var(--dgl)) 45%, transparent), transparent 100%), linear-gradient(100deg, #07070b 30%, color-mix(in srgb, var(--dgl) 14%, #07070b)); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *):has(> .dsnow) > .cardart.big { display: none; }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *) > img.cardart.dsnow { display: block; left: var(--ax); top: var(--ay); right: auto; bottom: auto; width: auto; max-width: none; height: calc(var(--hh) / var(--hf, .22)); max-height: none; opacity: 1; z-index: 1; transform: translate(calc(var(--fx, .55) * -100%), calc(var(--fy, .2) * -100%));
+  -webkit-mask-image: linear-gradient(#000 55%, transparent 92%), linear-gradient(90deg, transparent 2%, #000 36%); mask-image: linear-gradient(#000 55%, transparent 92%), linear-gradient(90deg, transparent 2%, #000 36%); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; clip-path: inset(-40px -40px 3px -40px); -webkit-mask-composite: source-in; mask-composite: intersect; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--dgl) 70%, #fff)) drop-shadow(0 0 16px color-mix(in srgb, var(--dgl) 60%, transparent)); }
+:root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *)::before { display: block; left: var(--ax); top: var(--ay); right: auto; width: 520px; height: 520px; translate: -50% -50%; opacity: .5; background: color-mix(in srgb, var(--dgl) 72%, #fff); animation: none;
+  -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
 </style>
 </head>
 <body>
@@ -5408,6 +5463,7 @@ const NAV_LABEL = { profile: "Profil", video: "Video-Review", today: "Heute", pl
 const areaOf = tab => AREAS.find(a => a.tabs.includes(tab)) || AREAS[0];
 const areaLast = {};
 function renderNav(name) {
+  teamTabsApply();   // sonst steht «Mein Team» beim Start trotz ausgeschalteter Team-Funktionen da
   const area = areaOf(name);
   areaLast[area.id] = name;
   const btn = a => `<button type="button" role="tab" data-area="${a.id}" aria-selected="${a.id === area.id}">${icon(a.icon)}<span>${a.label}</span></button>`;
@@ -6034,11 +6090,17 @@ const heroImgOf = name => HERO_IMG[String(name).replace(/ \(.*\)$/, "")] || "";
 /* HERO-ART:BEGIN */
 const HERO_ART = {};
 /* HERO-ART:END */
-const heroArtOf = name => HERO_ART[String(name).replace(/ \(.*\)$/, "")] || "";
+const ART_FROM_POSE = new Set(["Cloak & Dagger", "Jubilee"]);
+const heroArtOf = name => (ART_FROM_POSE.has(name) && HERO_POSE[name]) || HERO_ART[String(name).replace(/ \(.*\)$/, "")] || "";
 // Posen-Bilder («Prestige Artwork» aus dem Wiki) für die Startseite, nur in der eigenen Version (app_build.py pose); sonst das grosse Bild
 /* HERO-POSE:BEGIN */
 const HERO_POSE = {};
 /* HERO-POSE:END */
+// Gesicht je Bild: x, y (Mitte) und Kopfhöhe als Anteil am Bild. Damit sitzen alle Köpfe gleich gross und auf gleicher Höhe;
+// bei Cloak & Dagger ist es die Mitte zwischen beiden Gesichtern.
+const HERO_FOCUS = {"Captain America":[0.64,0.15,0.22],"Doctor Strange":[0.53,0.21,0.2],"Groot":[0.65,0.17,0.25],"Hulk":[0.53,0.28,0.32],"Magneto":[0.53,0.14,0.22],"Peni Parker":[0.41,0.38,0.2],"Thor":[0.57,0.17,0.2],"Venom":[0.56,0.14,0.24],"The Thing":[0.48,0.12,0.2],"Emma Frost":[0.56,0.27,0.18],"Rogue":[0.55,0.2,0.24],"Black Panther":[0.64,0.27,0.2],"Black Widow":[0.55,0.22,0.2],"Hawkeye":[0.62,0.28,0.18],"Hela":[0.64,0.32,0.2],"Iron Fist":[0.58,0.17,0.26],"Iron Man":[0.64,0.15,0.2],"Magik":[0.53,0.25,0.2],"Mister Fantastic":[0.72,0.27,0.2],"Moon Knight":[0.66,0.2,0.22],"Namor":[0.55,0.15,0.22],"Psylocke":[0.58,0.24,0.2],"Scarlet Witch":[0.63,0.18,0.22],"Spider-Man":[0.6,0.21,0.2],"Squirrel Girl":[0.62,0.29,0.25],"Star-Lord":[0.65,0.22,0.2],"Storm":[0.63,0.23,0.23],"The Punisher":[0.58,0.13,0.2],"Winter Soldier":[0.51,0.14,0.2],"Wolverine":[0.55,0.17,0.24],"Human Torch":[0.51,0.29,0.27],"Daredevil":[0.42,0.15,0.2],"Elsa Bloodstone":[0.62,0.26,0.22],"Phoenix":[0.63,0.27,0.22],"Adam Warlock":[0.51,0.13,0.2],"Cloak & Dagger":[0.52,0.265,0.31],"Invisible Woman":[0.61,0.3,0.24],"Loki":[0.65,0.32,0.22],"Luna Snow":[0.57,0.24,0.22],"Mantis":[0.58,0.28,0.2],"Rocket Raccoon":[0.64,0.4,0.25],"Ultron":[0.53,0.13,0.22],"Gambit":[0.6,0.21,0.27],"White Fox":[0.68,0.31,0.22],"Deadpool":[0.52,0.22,0.2],"Jubilee":[0.481,0.161,0.23],"Angela":[0.5,0.3,0.22],"Jeff the Land Shark":[0.6,0.45,0.29]};
+const heroFocus = name => HERO_FOCUS[String(name).replace(/ \(.*\)$/, "")] || [.55, .2, .22];
+const focusCss = name => { const f = heroFocus(name); return `--fx:${f[0]};--fy:${f[1]};--hf:${f[2]}`; };
 const heroPoseOf = name => HERO_POSE[String(name).replace(/ \(.*\)$/, "")] || heroArtOf(name);
 // Kennzahlen-Leiste (Mini-Dashboard) wie im Profil: grosse Zahl, kurze Beschriftung, optional Balken und Zusatz.
 // Alle Werte kommen aus dem eigenen Stand (Plan, Lektionen, Matches), nie aus Schätzungen ohne Kennzeichen.
@@ -7560,7 +7622,7 @@ function renderToday() {
   const big = a => String(a || "").replace(/class="btn small( ghost)?"/g, 'class="btn"');
   const phaseOf = it => phases.findIndex(ph => ph[2].includes(it));
   const artHero = (() => { const c = {}; (state.matches || []).slice(-40).forEach(m => { if (m.hero) c[m.hero] = (c[m.hero] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ""; })();
-  const hero = `<div class="card hero-banner nowcard hasart">${cardArt(artHero)}<div class="nowtop"><div class="small">${esc(dateTxt)}${started && cur <= PLAN_N ? ` · ${planWhere(cur)}` : ""} · <span class="flame${streakDays() ? " on" : ""}" aria-hidden="true">🔥</span> ${streakDays()} ${streakDays() === 1 ? "Tag" : "Tage"} in Folge</div>
+  const hero = `<div class="card hero-banner nowcard hasart">${cardArt(artHero)}${heroPoseOf(artHero) ? `<img class="cardart dsnow" style="${focusCss(artHero)}" src="${heroPoseOf(artHero)}" alt="">` : ""}<div class="nowtop"><div class="small">${esc(dateTxt)}${started && cur <= PLAN_N ? ` · ${planWhere(cur)}` : ""} · <span class="flame${streakDays() ? " on" : ""}" aria-hidden="true">🔥</span> ${streakDays()} ${streakDays() === 1 ? "Tag" : "Tage"} in Folge</div>
       <div class="lesson-stats"><div>${ring(items.length ? doneN / items.length : 1, `${doneN}/${items.length}`)}<span>heute</span></div></div></div>
     ${now ? `<div class="nowlbl">Jetzt dran · Schritt ${nowIdx + 1} von ${items.length} · ${esc(phases[phaseOf(now)][0])}</div><h2>${now.t}</h2><p>${now.s}</p><div class="nowact">${big(now.a)}</div>`
       : (() => { const x = todayExtra(); return x ? `<div class="nowlbl">Alles erledigt für heute 🎉 · Wenn du magst</div><h2>${x.t}</h2><p>${x.s}</p><div class="nowact">${big(x.a)}</div>`
@@ -7641,7 +7703,8 @@ const easyOn = () => { const v = (state.settings || {}).easyHome; return v === u
 // Heldenfarbe wie bei Rivals Vision: mittlere Farbe der kräftigen Pixel des grossen Bildes, einmal pro Held berechnet (nur im Speicher)
 const TINT = new Map(), HUE = new Map();
 // «Dein Design»: die Hauptfarbe des Helden (häufigster Farbton im Bild, nicht der Mittelwert; sonst wird z. B. Blau + Rot zu Violett)
-const HUE_FIX = { Psylocke: [155, 90, 255] };   // Wunsch der Nutzerin: Psylocke violett
+const HUE_FIX = { Psylocke: [155, 90, 255], Jubilee: [222, 44, 136], "Cloak & Dagger": [104, 78, 214] };   // Wunsch der Nutzerin: Psylocke violett. Jubilee und Cloak & Dagger: die gemessene Farbe passt nicht zum Helden
+const HUE2 = { Jubilee: "rgb(255,190,40)", "Cloak & Dagger": "rgb(70,170,255)" };   // zweite Farbe für die Glut unten
 function heroHue(h, cb) {
   if (HUE_FIX[h]) return cb(HUE_FIX[h]); if (HUE.has(h)) return cb(HUE.get(h)); const src = heroArtOf(h); if (!src) return;
   const im = new Image(); im.onload = () => { try {
@@ -7685,7 +7748,8 @@ function heroFrame(h, cb) {
     let t = 0; for (; t < H; t++) { let n = 0; for (let i = 0; i < W; i++) if (op(i, t)) n++; if (n >= 3) break; }
     let l = W, r = 0, sx = 0, n = 0; const b2 = Math.min(H, t + Math.round(H * .16));   // Kopfbereich
     for (let j = t; j < b2; j++) for (let i = 0; i < W; i++) if (op(i, j)) { if (i < l) l = i; if (i > r) r = i; sx += i; n++; }
-    const v = n ? { t: t / H, cx: sx / n / W, w: Math.max(.25, (r - l + 1) / W), iw: im.naturalWidth, ih: im.naturalHeight } : null; FRAME.set(h, v); cb(v);
+    const f = HERO_FOCUS[String(h).replace(/ \(.*\)$/, "")], ar = im.naturalHeight / im.naturalWidth;
+    const v = f ? { t: Math.max(0, f[1] - f[2] * .6), cx: f[0], w: Math.max(.25, f[2] * 1.15 * ar), iw: im.naturalWidth, ih: im.naturalHeight } : n ? { t: t / H, cx: sx / n / W, w: Math.max(.25, (r - l + 1) / W), iw: im.naturalWidth, ih: im.naturalHeight } : null; FRAME.set(h, v); cb(v);
   } catch (e) { FRAME.set(h, null); } }; im.src = src;
 }
 function frameApply(root) {
@@ -7698,7 +7762,7 @@ function frameApply(root) {
 }
 function tintApply(root) {
   frameApply(root);
-  (root || document).querySelectorAll("[data-tint]").forEach(el => (el.closest('.easyx[data-glow="ds"]') ? heroHue : heroTint)(el.dataset.tint, v => { if (v) el.style.setProperty("--tint", `rgb(${v.join(",")})`); }));
+  (root || document).querySelectorAll("[data-tint]").forEach(el => (el.closest('.easyx[data-glow="ds"]') ? heroHue : heroTint)(el.dataset.tint, v => { if (v) el.style.setProperty("--tint", `rgb(${v.join(",")})`); const t2 = HUE2[el.dataset.tint]; if (t2) el.style.setProperty("--tint2", t2); }));
 }
 function nextTrainingHtml() {
   if (!teamOn()) return "";
@@ -7751,9 +7815,9 @@ function easyHomeHtml(o) {
       : `<button type="button" class="dscta" data-go="log">Match eintragen${TRI}</button>`;
     const sparks = [[58, 120, 0], [70, 80, -1.1], [82, 140, -2], [64, 60, -.6], [90, 100, -1.6], [76, 30, -2.6]].map(([l, t, d]) => `<b style="left:${l}%;top:${t}px;animation-delay:${d}s"></b>`).join("");
     const pose = o.artHero ? heroPoseOf(o.artHero) : "";
-    const dhead = `<div class="dslogo" aria-hidden="true">${BOLT}<span>Rivals Coach</span></div><div class="card easyhead dshead"${o.artHero ? ` data-tint="${esc(o.artHero)}"` : ""}><i class="dsstage" aria-hidden="true"></i>${pose ? `<i class="dsrays" aria-hidden="true"></i>` : ""}${pose ? `<img class="dsfig" src="${pose}" alt="">` : ""}<i class="dssparks" aria-hidden="true">${sparks}</i>
+    const dhead = `<div class="dslogo" aria-hidden="true">${BOLT}<span>Rivals Coach</span></div><div class="card easyhead dshead"${o.artHero ? ` data-tint="${esc(o.artHero)}"` : ""}><i class="dsstage" aria-hidden="true"></i>${pose ? `<i class="dsrays" aria-hidden="true"></i>` : ""}${pose ? `<img class="dsfig" style="${focusCss(o.artHero)}" src="${pose}" alt="">` : ""}<i class="dssparks" aria-hidden="true">${sparks}</i>
       <div class="dstxt"><div class="dsdt">${esc(o.dateTxt)}</div><h2><span class="hw">Hey${me ? " " + esc(me) : ""}</span> 👋</h2>${w7.length && o.artHero ? `<div class="dsmost">meistens ${esc(o.artHero)}</div>` : ""}${wkBox}</div>${cta}</div>`;
-    const pic = h => { const a = h ? heroPoseOf(h) : "", i = !a && h ? heroImgOf(h) : ""; return a ? `<i class="dsrays" aria-hidden="true"></i><img class="dsimg" src="${a}" alt="">` : i ? `<img class="dsimg sm" src="${i}" alt="">` : h ? `<span class="dsimg av">${av(h, "sm")}</span>` : ""; };
+    const pic = h => { const a = h ? heroPoseOf(h) : "", i = !a && h ? heroImgOf(h) : ""; return a ? `<i class="dsrays" aria-hidden="true"></i><img class="dsimg" style="${focusCss(h)}" src="${a}" alt="">` : i ? `<img class="dsimg sm" src="${i}" alt="">` : h ? `<span class="dsimg av">${av(h, "sm")}</span>` : ""; };
     const tile = m => { const k = [m.k, m.d, m.a].every(v => v !== null && v !== undefined && v !== "") ? `${m.k} / ${m.d} / ${m.a}` : "", mapS = m.map ? String(m.map).split(":")[0] : "";
       const res = m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "";
       return `<button type="button" class="dstile${m.result === "W" ? " w" : m.result === "L" ? " l" : ""}"${m.hero ? ` data-tint="${esc(m.hero)}"` : ""} data-go="log" title="${esc([m.hero, m.map, fmtDate(m.date || ""), res].filter(Boolean).join(" · "))}"><i class="dsstage" aria-hidden="true"></i>${pic(m.hero)}
@@ -7761,8 +7825,8 @@ function easyHomeHtml(o) {
     const dlast = `<div class="dssec easylast"><div class="dsh"><h2>Deine letzten Matches</h2>${ms.length ? `<button type="button" class="linkbtn seeall" data-go="log">Alle anzeigen ›</button>` : ""}</div>
       ${ms.length ? `<div class="dstiles">${ms.slice(0, 4).map(tile).join("")}</div>` : `<p class="small muted" style="margin:0">Noch keine Matches. Sie kommen von selbst, sobald dein Spielername unter «Alles › Daten & Sync» steht.</p>`}</div>`;
     const dheroes = tops.length ? `<div class="dssec easyheroes"><div class="dsh"><h2>Deine Helden</h2><button type="button" class="linkbtn seeall" data-go="heroes">Alle anzeigen ›</button></div>
-      <div class="dstiles">${tops.slice(0, 4).map(([h, v]) => `<button type="button" class="dstile hero" data-tint="${esc(h)}" data-go="heroes" title="${esc(h)}"><i class="dsstage" aria-hidden="true"></i>${pic(h)}<span class="dstt"><b>${esc(h)}</b><strong>${Math.round(v.w / v.n * 100)}<small>%</small></strong><span>${v.n} Matches · 30 Tage</span></span></button>`).join("")}</div>
-      <p class="small muted" style="margin:8px 0 0">Siegquote aus deinen eigenen Matches, ab 3 Matches pro Held. Bei so wenigen Matches ist das noch Zufall.</p></div>` : "";
+      <div class="dstiles">${tops.slice(0, 4).map(([h, v]) => `<button type="button" class="dstile hero" data-tint="${esc(h)}" data-go="heroes" title="${esc(h)}"><i class="dsstage" aria-hidden="true"></i>${pic(h)}<span class="dstt"><b>${esc(h)}</b><strong>${Math.round(v.w / v.n * 100)}<small>%</small></strong><span>${v.n} Matches</span></span></button>`).join("")}</div>
+      <p class="small muted" style="margin:8px 0 0">Siegquote der letzten 30 Tage aus deinen eigenen Matches, ab 3 Matches pro Held. Bei so wenigen Matches ist das noch Zufall.</p></div>` : "";
     const dc = ["hero", "violet", "gold", "mix", "mono"].includes(state.settings.dsCol) ? state.settings.dsCol : "hero";
     return o.reH + `<div class="easyx" data-glow="ds" data-dc="${dc}" data-tm="${tm}">` + dhead + dlast + prepCardHtml({ cta: true, noCta: true }) + nextTrainingHtml() + (o.coachRow ? `<div class="tdov">${o.coachRow}</div>` : "") + dheroes + o.first + foot.replace('<div class="glowpick"', `<div class="glowpick" role="group" aria-label="Farbe von «Dein Design»"><span class="small muted">Farbe:</span>${[["hero", "Held"], ["violet", "Violett"], ["gold", "Gold"], ["mix", "Held + Violett"], ["mono", "Schwarz-Weiss"]].map(([k, t]) => `<button type="button" data-dscol="${k}" aria-pressed="${dc === k}">${t}</button>`).join("")}</div><div class="glowpick"`) + `</div>`;
   }
@@ -23416,7 +23480,7 @@ function dsApply() {
   if (!on) { delete r.dataset.ds; return; }
   r.dataset.ds = dc;
   const c = {}; (state.matches || []).slice(-40).forEach(m => { if (m.hero) c[m.hero] = (c[m.hero] || 0) + 1; }); const h = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
-  if (h && h !== dsApply.h) { dsApply.h = h; heroHue(h, v => { if (v) r.style.setProperty("--dstint", `rgb(${v.join(",")})`); }); }
+  if (h && h !== dsApply.h) { dsApply.h = h; r.style.setProperty("--dstint2", HUE2[h] || "var(--dstint)"); heroHue(h, v => { if (v) r.style.setProperty("--dstint", `rgb(${v.join(",")})`); }); }
 }
 function render() {
   dsApply(); teamTabsApply();
