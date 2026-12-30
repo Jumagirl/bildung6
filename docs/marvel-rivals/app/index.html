@@ -5448,11 +5448,27 @@ const subMore = {};   // welcher Bereich seine «Mehr»-Zeile gerade offen hat
 // Jede Person blendet aus, was sie nicht braucht (state.settings.hideTabs, state.settings.hideBlocks = {key: Titel}).
 // Ausgeblendete Seiten bleiben über Links und die Suche erreichbar; Heute, Übersicht und Daten & Sync bleiben immer.
 const TAB_ALWAYS = ["today", "hub", "data"];
-// Team-Funktionen (Mein Team, Squad, Coach, «Fürs nächste Training», Teamtraining) sind seit 29.12.2026 aus (Wunsch der Nutzerin).
-// Code und Daten (state.crew, state.settings.mates) bleiben gespeichert. Wieder an: Alles › App anpassen › Team-Funktionen.
+// Team-Funktionen (Mein Team, Squad, Coach, «Fürs nächste Training», Teamtraining): am 29.12.2026 aus, seit 30.12.2026 wieder an
+// (Wunsch der Nutzerin: für ein künftiges Team). Ausschalten: Alles › App anpassen › Team-Funktionen.
+// Das alte Team wird einmal archiviert (state.crewArchive), damit ein neues Team leer startet; zurückholbar am selben Ort.
 const TEAM_TABS = ["crew", "squad"];
-const teamOn = () => !!(state.settings && state.settings.teamOn);
+const teamOn = () => !(state.settings && state.settings.teamOn === false);
+function teamArchiveOnce() {
+  const st = state.settings; if (!st || st.teamArch) return; st.teamArch = 1;
+  const c = state.crew && typeof state.crew === "object" ? state.crew : {}, mates = typeof mateNames === "function" ? mateNames() : [];
+  const used = Object.keys(c.members || {}).length || c.plan || c.cplan || c.season || mates.length;
+  if (used) { state.crewArchive = (Array.isArray(state.crewArchive) ? state.crewArchive : []).concat([{ at: today(), crew: JSON.parse(JSON.stringify(c)), mates }]); }
+  state.crew = { me: c.me || "" }; st.mates = []; if (typeof crewState === "function") crewState(); save();
+}
+function teamArchiveRestore() {
+  const a = Array.isArray(state.crewArchive) ? state.crewArchive : []; if (!a.length) return false;
+  const x = a[a.length - 1], cur = state.crew || {}, curMates = mateNames();
+  if (Object.keys(cur.members || {}).length || cur.plan || cur.cplan || curMates.length) state.crewArchive = a.slice(0, -1).concat([{ at: today(), crew: JSON.parse(JSON.stringify(cur)), mates: curMates }]);
+  else state.crewArchive = a.slice(0, -1);
+  state.crew = x.crew || {}; state.settings.mates = Array.isArray(x.mates) ? x.mates : []; crewState(); save(); return true;
+}
 function teamTabsApply() {
+  teamArchiveOnce();
   AREAS.forEach(a => { if (!a.tabsAll) a.tabsAll = a.tabs.slice(); const t = a.tabsAll.filter(x => teamOn() || !TEAM_TABS.includes(x)); if (t.join() !== a.tabs.join()) { a.tabs = t; searchIdx = null; } });
 }
 const TAB_PRESETS = {
@@ -7947,18 +7963,19 @@ function customHtml() {
     ${AREAS.map(a => { const ts = a.tabs.filter(t => !TAB_ALWAYS.includes(t)); return ts.length ? `<div class="cgrp"><b class="small">${esc(a.label)}</b><div class="chips">${ts.map(t => `<button type="button" class="chip ctab ${tabHidden(t) ? "" : "on"}" data-ctab="${t}" aria-pressed="${!tabHidden(t)}">${tabHidden(t) ? "" : icon("check")}${esc(NAV_LABEL[t] || TITLES[t][0])}</button>`).join("")}</div></div>` : ""; }).join("")}
     ${tabHidden("quiz") || tabHidden("review") ? `<p class="small note-lite" style="margin:8px 0 0">Tipp: ${tabHidden("quiz") ? "Im Quiz holst du Wissen aus dem Kopf. Abrufen hat in der Lernforschung den grössten Nutzen (für Spiele nicht eigens untersucht)." : "Im Review siehst du deine Fehler im Replay; das ist der Kern des Trainingsplans."} Lass die Seite lieber an.</p>` : ""}
     <div class="cgrp"><b class="small">Ausgeblendete Blöcke</b>${blocks.length ? `<div class="chips">${blocks.map(([k, t]) => `<button type="button" class="chip" data-cblock="${esc(k)}" title="Wieder zeigen">${icon("plus")}${esc(t || k)}</button>`).join("")}</div><p class="small muted" style="margin:4px 0 0">Antippen zeigt den Block wieder.</p>` : `<p class="small muted" style="margin:4px 0 0">Keine.</p>`}</div>
-    <div class="cgrp"><b class="small">Team-Funktionen</b><p class="small muted" style="margin:2px 0 6px">${teamOn() ? "An: Mein Team, Squad, Coach-Ansicht und «Fürs nächste Training» sind sichtbar." : "Aus. Mein Team, Squad, Coach-Ansicht und «Fürs nächste Training» sind ausgeblendet. Deine Team-Daten bleiben gespeichert."}</p><button type="button" class="btn ghost small" data-cteam>${teamOn() ? "Ausschalten" : "Wieder einschalten"}</button></div>
+    <div class="cgrp"><b class="small">Team-Funktionen</b><p class="small muted" style="margin:2px 0 6px">${teamOn() ? "An: Mein Team, Squad, Coach-Ansicht und «Fürs nächste Training» sind sichtbar." : "Aus. Mein Team, Squad, Coach-Ansicht und «Fürs nächste Training» sind ausgeblendet. Deine Team-Daten bleiben gespeichert."}</p><button type="button" class="btn ghost small" data-cteam>${teamOn() ? "Ausschalten" : "Wieder einschalten"}</button>${Array.isArray(state.crewArchive) && state.crewArchive.length ? `<p class="small muted" style="margin:8px 0 6px">Archiviert: dein altes Team vom ${esc(fmtDate(state.crewArchive[state.crewArchive.length - 1].at))}. Holst du es zurück, wird das jetzige Team stattdessen archiviert.</p><button type="button" class="btn ghost small" data-cteamold>Altes Team zurückholen</button>` : ""}</div>
     ${nHid || blocks.length ? `<button type="button" class="btn ghost small" data-creset style="margin-top:10px">Alles wieder zeigen</button>` : ""}`;
   return foldHtml("custom", "App anpassen", body, { icon: "edit", nohide: true, sub: nHid || blocks.length ? `${plural(nHid, "Seite", "Seiten")} und ${plural(blocks.length, "Block", "Blöcke")} ausgeblendet` : "Seiten und Blöcke ausblenden, die du nicht brauchst" });
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest ? e.target.closest("[data-fhide],[data-ctab],[data-cpreset],[data-cblock],[data-creset],[data-cteam]") : null; if (!t) return;
+  const t = e.target.closest ? e.target.closest("[data-fhide],[data-ctab],[data-cpreset],[data-cblock],[data-creset],[data-cteam],[data-cteamold]") : null; if (!t) return;
   const st = hideSet();
   if (t.dataset.fhide) { if (!blockHideable(t.dataset.fhide)) return; e.preventDefault(); st.hideBlocks[t.dataset.fhide] = t.dataset.ft || t.dataset.fhide; save(); render(); toast("Block ausgeblendet. Zurückholen: Alles › App anpassen"); return; }
   if (t.dataset.ctab) { const k = t.dataset.ctab; if (TAB_ALWAYS.includes(k)) return; if (st.hideTabs[k]) delete st.hideTabs[k]; else st.hideTabs[k] = true; }
   else if (t.dataset.cpreset) { const p = TAB_PRESETS[t.dataset.cpreset]; if (!p) return; st.hideTabs = {}; p.hide.forEach(k => { st.hideTabs[k] = true; }); }
   else if (t.dataset.cblock) delete st.hideBlocks[t.dataset.cblock];
   else if (t.dataset.creset !== undefined) { st.hideTabs = {}; st.hideBlocks = {}; }
+  else if (t.dataset.cteamold !== undefined) { if (teamArchiveRestore()) toast("Altes Team ist zurück"); }
   else if (t.dataset.cteam !== undefined) { st.teamOn = !teamOn(); teamTabsApply(); if (st.teamOn && typeof teamAutoStart === "function") teamAutoStart(); toast(st.teamOn ? "Team-Funktionen sind wieder an" : "Team-Funktionen sind aus"); }
   UIFOLD.custom = true; save(); renderNav(currentTab()); render();
 });

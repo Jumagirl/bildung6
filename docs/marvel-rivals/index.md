@@ -20,7 +20,7 @@ Die App hat seit Version 94 **fünf Bereiche**, jeder mit einer eigenen Farbe: *
 
 **Heute als Liste:** Oben steht nur «Jetzt dran», darunter eine Liste von Zeilen (Wochenziel, 1 · Vorbereiten, 2 · Spielen, Dein nächstes Match, Heute gespielt, 3 · Auswerten, Gut zu wissen, Wenn du noch Lust hast). Jede Zeile zeigt in einer Zeile den Stand. Ein Tipp klappt sie auf. Der farbige Rand sagt, was gilt: pink jetzt dran, gelb offen, grün erledigt. Beim Öffnen der App ist alles zu.
 
-> **Team-Funktionen sind aus (seit 29.12.2026).** Mein Team, Coach-Ansicht, Saisonplan, «Wer spielt gerade mit?», Rollen-Board, «Fürs nächste Training», Squad und der Abgleich der Team-Stände sind ausgeblendet. Die Freundesversion gibt es nicht mehr. Der Code und die eigenen Team-Daten bleiben gespeichert: Unter **Alles › App anpassen › Team-Funktionen** holt «Wieder einschalten» alles zurück. «Team & Counter» und «Team-Ups» bei den Helden bleiben, sie gehören zum Spiel. Die Beschreibungen der Team-Seiten unten gelten nur, wenn die Team-Funktionen an sind.
+> **Team-Funktionen (Stand 30.12.2026):** Vom 29. bis 30.12.2026 waren sie aus. Jetzt sind sie wieder an, für ein künftiges Team. Das alte Team (Kürzel, Stände, Pläne, Mitspieler-Namen im Squad) wurde einmal archiviert, damit ein neues Team leer startet. Unter **Alles › App anpassen › Team-Funktionen** schaltest du das Team aus oder holst das alte Team zurück (dann wird das jetzige archiviert). Eine neue Freundesversion ist vorbereitet.
 
 | Bereich | Unterseiten |
 |---|---|
