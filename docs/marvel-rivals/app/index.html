@@ -546,6 +546,26 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .swapsteps { margin: 0 0 8px; padding-left: 20px; }
 .tstep-off { display: none !important; }
 .pagehelp:empty { display: none; }
+/* Einweisung: Teil hervorheben, Rest abdunkeln */
+.cm { position: fixed; inset: 0; z-index: 2000; pointer-events: auto; }
+.cm-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(4,4,8,.74), 0 0 0 2px #fff, 0 0 22px 4px rgba(255,255,255,.35); transition: left .25s, top .25s, width .25s, height .25s; pointer-events: none; }
+.cm-tip { position: fixed; background: var(--surface, #18181b); color: var(--text, #f4f4f5); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 18px 50px rgba(0,0,0,.5); display: grid; gap: 6px; max-height: 70vh; overflow: auto; }
+.cm-tip h3 { margin: 0; font-size: 1.05rem; text-wrap: balance; } .cm-tip p { margin: 0; line-height: 1.45; }
+.cm-n { color: var(--muted); letter-spacing: .04em; text-transform: uppercase; font-size: .7rem; }
+.cm-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; } .cm-sp { flex: 1; }
+.cm-tip .cm-off { display: flex; flex-direction: row; gap: 8px; align-items: center; justify-content: flex-start; margin-top: 2px; text-align: left; }
+.cm-off input { width: auto; min-height: 0; margin: 0; flex: none; }
+:root.cm-on { overscroll-behavior: none; }
+.cm-hole::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #fff; animation: cmPulse 1.6s ease-out infinite; }
+.cm-arrow { position: fixed; width: 34px; height: 34px; color: #fff; filter: drop-shadow(0 0 6px rgba(255,255,255,.6)); pointer-events: none; transition: left .25s, top .25s; animation: cmBob 1.1s ease-in-out infinite; }
+.cm-arrow.up svg { transform: rotate(180deg); }
+.cm-tip { animation: cmIn .28s ease-out; }
+@keyframes cmPulse { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06); } }
+@keyframes cmBob { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 4px; } }
+@keyframes cmIn { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.cm.still .cm-hole::after, .cm.still .cm-arrow, .cm.still .cm-tip { animation: none; } .cm.still .cm-hole, .cm.still .cm-arrow { transition: none; }
+@media (prefers-reduced-motion: reduce) { .cm-hole, .cm-arrow { transition: none; } .cm-hole::after, .cm-arrow, .cm-tip { animation: none; } }
+:root[data-theme="light"] .cm-hole { box-shadow: 0 0 0 9999px rgba(20,20,28,.6), 0 0 0 2px #fff, 0 0 18px 3px rgba(255,255,255,.5); }
 .pagehelp { margin-bottom: 12px; }
 .mbadge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .02em; vertical-align: middle; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); }
 .mbadge.R { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-strong); }
@@ -6461,6 +6481,7 @@ function showTab(name) {
   appSeen("tab:" + name);
   render();
   renderPageHelp(name);
+  coachMaybe(name);
   // Wunsch der Nutzerin: beim Wechsel zwischen den Seiten eine kleine Animation (aus, wenn Effekte aus sind oder das Gerät weniger Bewegung will)
   const sec = $("#tab-" + name);
   let fx = false; try { fx = fxOn(); } catch (e) {}
@@ -8027,6 +8048,7 @@ function customHtml() {
     ${tabHidden("quiz") || tabHidden("review") ? `<p class="small note-lite" style="margin:8px 0 0">Tipp: ${tabHidden("quiz") ? "Im Quiz holst du Wissen aus dem Kopf. Abrufen hat in der Lernforschung den grössten Nutzen (für Spiele nicht eigens untersucht)." : "Im Review siehst du deine Fehler im Replay; das ist der Kern des Trainingsplans."} Lass die Seite lieber an.</p>` : ""}
     <div class="cgrp"><b class="small">Ausgeblendete Blöcke</b>${blocks.length ? `<div class="chips">${blocks.map(([k, t]) => `<button type="button" class="chip" data-cblock="${esc(k)}" title="Wieder zeigen">${icon("plus")}${esc(t || k)}</button>`).join("")}</div><p class="small muted" style="margin:4px 0 0">Antippen zeigt den Block wieder.</p>` : `<p class="small muted" style="margin:4px 0 0">Keine.</p>`}</div>
     <div class="cgrp"><b class="small">Team-Funktionen</b><p class="small muted" style="margin:2px 0 6px">${teamOn() ? "An: Mein Team, Squad, Coach-Ansicht und «Fürs nächste Training» sind sichtbar." : "Aus. Mein Team, Squad, Coach-Ansicht und «Fürs nächste Training» sind ausgeblendet. Deine Team-Daten bleiben gespeichert."}</p><button type="button" class="btn ghost small" data-cteam>${teamOn() ? "Ausschalten" : "Wieder einschalten"}</button>${Array.isArray(state.crewArchive) && state.crewArchive.length ? `<p class="small muted" style="margin:8px 0 6px">Archiviert: dein altes Team vom ${esc(fmtDate(state.crewArchive[state.crewArchive.length - 1].at))}. Holst du es zurück, wird das jetzige Team stattdessen archiviert.</p><button type="button" class="btn ghost small" data-cteamold>Altes Team zurückholen</button>` : ""}</div>
+    <div class="cgrp"><b class="small">Einweisungen</b><p class="small muted" style="margin:2px 0 6px">Beim ersten Besuch einer Seite leuchtet ein Teil nach dem anderen auf, mit kurzer Erklärung. ${state.settings.coachOff ? "Gerade ausgeschaltet." : `Schon gesehen: ${Object.keys(coachSeen()).filter(k => COACH_TOURS[k]).length} von ${Object.keys(COACH_TOURS).length} Seiten.`}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" data-cmreset>Alle Einweisungen wieder zeigen</button><button type="button" class="btn ghost small" data-cmstart="app">Rundgang durch die App</button></div></div>
     ${nHid || blocks.length ? `<button type="button" class="btn ghost small" data-creset style="margin-top:10px">Alles wieder zeigen</button>` : ""}`;
   return foldHtml("custom", "App anpassen", body, { icon: "edit", nohide: true, sub: nHid || blocks.length ? `${plural(nHid, "Seite", "Seiten")} und ${plural(blocks.length, "Block", "Blöcke")} ausgeblendet` : "Seiten und Blöcke ausblenden, die du nicht brauchst" });
 }
@@ -19876,16 +19898,270 @@ const PAGE_HELP = {
 const helpOpen = {};   // pro Seite: Hilfe offen (nur für diesen Besuch der App)
 function renderPageHelp(name) {
   const sec = document.getElementById("tab-" + name), h = PAGE_HELP[name], btn = $("#helpBtn");
-  if (btn) { btn.hidden = !h; btn.setAttribute("aria-expanded", String(!!helpOpen[name])); btn.classList.toggle("new", !!h && appSeenN("tab:" + name) <= 1 && !helpOpen[name]); }
+  if (btn) { btn.hidden = !h && !COACH_TOURS[name]; btn.setAttribute("aria-expanded", String(!!helpOpen[name])); btn.classList.toggle("new", !!h && appSeenN("tab:" + name) <= 1 && !helpOpen[name]); }
   if (!sec) return;
   let box = sec.querySelector(":scope > .pagehelp");
   if (!h || !helpOpen[name]) { if (box) box.remove(); return; }
   if (!box) { box = document.createElement("div"); box.className = "pagehelp"; sec.prepend(box); }
-  box.innerHTML = `<div class="card helpcard"><div class="card-head"><h2>${icon("help")}So geht diese Seite</h2><button type="button" class="iconbtn" data-helpclose aria-label="Hilfe schliessen">${icon("x")}</button></div><ul class="wl">${h[1].map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`;
+  box.innerHTML = `<div class="card helpcard"><div class="card-head"><h2>${icon("help")}So geht diese Seite</h2><button type="button" class="iconbtn" data-helpclose aria-label="Hilfe schliessen">${icon("x")}</button></div><ul class="wl">${h[1].map(t => `<li>${esc(t)}</li>`).join("")}</ul>${COACH_TOURS[name] ? `<button type="button" class="btn ghost small" data-cmstart="page" style="margin-top:6px">${icon("play")}Einweisung für diese Seite</button>` : ""}</div>`;
 }
 document.addEventListener("click", e => {
+  if (e.target.closest("#helpBtn") && !PAGE_HELP[currentTab()]) { coachStart(currentTab(), {}); return; }
   if (e.target.closest("#helpBtn") || e.target.closest("[data-helpclose]")) { const n = currentTab(); helpOpen[n] = !helpOpen[n]; renderPageHelp(n); if (helpOpen[n]) window.scrollTo({ top: 0, behavior: "smooth" }); }
 });
+
+// ---------- Einweisung: pro Seite beim ersten Besuch (Wunsch der Nutzerin 30.12.2026) ----------
+// Ein Teil der Seite leuchtet, der Rest ist abgedunkelt, daneben steht eine kurze Erklärung. Fehlt ein Teil (anderes Layout,
+// noch keine Daten, ausgeblendet), wird der Schritt übersprungen. Nur Erklärungen zur App, keine Spielfakten.
+// Ziel: s = CSS-Auswahl (das erste sichtbare Element zählt) oder [Auswahl, Text] (erstes sichtbares Element mit diesem Text).
+const COACH_APP = [
+  { s: "#bottomNav, #areaNav", t: "Fünf Bereiche", x: "Die App hat fünf Bereiche: Heute, Lernen, Matches, Helden und Alles. Tipp einen an, dann siehst du seine Seiten." },
+  { s: "#subNav", t: "Seiten im Bereich", x: "Hier stehen die Seiten des Bereichs. Seltener gebrauchte Seiten liegen unter «Mehr»." },
+  { s: ".mobile-tools .msearch, #searchBtn", t: "Suche", x: "Such eine Seite, einen Helden, eine Lektion oder einen Begriff. Am PC geht das auch mit der Taste / ." },
+  { s: "#helpBtn", t: "So geht's", x: "Auf vielen Seiten erklärt dieser Knopf kurz, wie die Seite funktioniert. Dort startest du auch diese Einweisung noch einmal." },
+  { s: ".qnfabs", t: "Gespielt und Notiz", x: "Diese zwei Knöpfe gibt es auf jeder Seite. «Gespielt» zählt ein Match ohne Notiz. «Notiz» hält in der Ladezeit kurz fest, was im Match passiert ist. Die App ordnet die Notiz später dem Match zu." }
+];
+const COACH_TOURS = {
+  today: [
+    { s: ".easyx .dshead", t: "Deine Woche", x: "Oben steht deine Woche auf einen Blick. Grüne Zahlen sind gut, rote schwach, weisse neutral." },
+    { s: "#todayBody .nowcard", t: "Was jetzt dran ist", x: "Oben steht gross ein Schritt mit einem Knopf: das, was gerade dran ist." },
+    { s: ["#todayBody .tdfold", "Wochenziel"], t: "Wochenziel", x: "Dein Ziel für diese Woche. Noch keins? Ein Tipp setzt eins." },
+    { s: ".easyx .easylast", t: "Deine letzten Matches", x: "Deine letzten Matches auf einen Blick. Ein Tipp führt zum Match-Verlauf." },
+    { s: ".easyx .easyheroes", t: "Deine Helden", x: "Deine meistgespielten Helden mit ihrer Siegquote. Mit wenigen Matches ist das noch Zufall." },
+    { s: ["#todayBody .tdfold", "Vorbereiten"], t: "Dein Tag als Liste", x: "Jede Zeile zeigt nur den Stand. Ein Tipp klappt sie auf. Die Farbe links: pink ist jetzt dran, gelb noch offen, grün erledigt, grau nur zur Info." },
+    { s: ["#todayBody .tdfold", "Heute gespielt"], t: "Heute gespielt", x: "Deine Matches von heute mit Siegen und Niederlagen." },
+    { s: ["#todayBody .tdfold", "Mehr für heute"], t: "Mehr für heute", x: "Deine Form, die Challenge der Woche und dein Rang-Weg, eingeklappt." },
+    { s: ".easyx .easyfoot", t: "Ganzer Tagesablauf", x: "Hier wechselst du zum ganzen Tagesablauf mit Vorbereiten, Spielen und allem für heute." },
+    { s: ".easyx .glowpick", t: "Farbe und Aussehen", x: "Hier wählst du die Farbe der Startseite, zum Beispiel die Farbe deines Helden, und das Aussehen." }
+  ],
+  goals: [
+    { s: "#weekHub", t: "Diese Woche auf einen Blick", x: "Dein Wochenziel und wie weit du damit bist." },
+    { s: "#goalNewFold", t: "Neues Ziel", x: "Schreib ein Ziel in eigenen Worten. Die App erkennt das Thema und schlägt passende Übungen vor." },
+    { s: "#goalList", t: "Deine Ziele", x: "Hier stehen deine Ziele. Frühere Ziele sind eingeklappt." }
+  ],
+  crew: [
+    { s: "#crewBody .crewtop .seg", t: "Team oder Coach", x: "«Team» zeigt euren gemeinsamen Stand. «Coach» zeigt eine Karte pro Person, den Coaching-Plan und den Saisonplan." },
+    { s: ["#crewBody .card", "Dein Stand fürs Team"], t: "Dein Stand fürs Team", x: "Trag dein Kürzel und deine Hauptrolle ein. «Code erstellen und kopieren» macht einen Code mit deinen Zahlen, ohne Namen und ohne Notizen. Den schickst du in euren Gruppenchat." },
+    { s: "#crewBody .crewwp", t: "Wunschhelden", x: "Hier trägst du Helden ein, die du im Team spielen würdest, auch aus anderen Rollen. Die Helden-Vorschläge nehmen dann nur diese." },
+    { s: ["#crewBody .card", "Codes vom Team einfügen"], t: "Codes vom Team", x: "Hier fügst du die Codes der anderen ein. Ein neuer Code derselben Person ersetzt den alten." },
+    { s: "#crewBody .sesscard", t: "Wer spielt gerade mit?", x: "Tipp an, wer heute dabei ist. Du bekommst Rollen, Helden und ein Mini-Ziel. Nach dem Training tippst du «Training gemacht» und bewertest kurz, was geklappt hat." },
+    { s: ["#crewBody .card", "Rollen und Heldenpool"], t: "Rollen und Heldenpool", x: "Wer welche Rolle spielt und welche Helden jede Person spielt. Darunter stehen Lücken im Team." },
+    { s: ["#crewBody .fold", "Helden-Vorschläge"], t: "Helden-Vorschläge", x: "Drei Helden pro Person: die Wunschhelden, sonst die besten aus den Matches. Am Ende entscheidet ihr." }
+  ],
+  squad: [
+    { s: "#squadBody .sqsetup", t: "Deine Teammates", x: "Trag deine Teammates ein, genau wie im Spiel geschrieben. Die App erkennt sie dann in deinen abgeglichenen Matches." },
+    { s: ["#squadBody .card", "Winrate mit Teammates"], t: "Mit und ohne Team", x: "Hier vergleichst du Matches mit und ohne Teammates. Mit wenigen Matches schwanken die Zahlen stark." }
+  ],
+  plan: [
+    { s: "#planBody .hero-banner", t: "Dein Trainingsplan", x: "Der Plan hat 112 Trainingstage in 16 Wochen und 5 Phasen. Hier startest du ihn mit einem Datum." },
+    { s: "#planBody .fold", t: "Phasen und Tage", x: "Jede Phase klappt auf und zeigt ihre Tage. Tipp einen Tag an, dann siehst du Vorbereitung, Spielblöcke und Abschluss." },
+    { s: ["#planBody .fold", "Dein Pool"], t: "Pool und Hauptrolle", x: "Hier wählst du deine Hauptrolle und die Helden, mit denen du übst." },
+    { s: ["#planBody .fold", "Wochenpaket für Claude"], t: "Wochenpaket für Claude", x: "Deine Woche als Text, den du Claude geben kannst, damit Claude den Plan anpasst." }
+  ],
+  lessons: [
+    { s: "#lessonToday", t: "Die Lektion von heute", x: "Oben steht die nächste Lektion mit Dauer. Darunter siehst du, wie viele Lektionen geschafft sind und was zum Wiederholen fällig ist." },
+    { s: "#lessonCourse .card", t: "Der Kurs", x: "Alle Lektionen nach Themen und Stufen. Die markierte ist heute dran. Gelerntes kommt später wieder, mit wachsendem Abstand, damit es hängen bleibt." }
+  ],
+  bootcamp: [
+    { s: "#bootBody .hero-banner", t: "Helden-Bootcamp", x: "Ein Kurs pro Held in vier Stufen. Jede Stufe endet mit einem Test, der die nächste öffnet." },
+    { s: ["#bootBody .card", "Rollen-Bootcamp"], t: "Rollen-Bootcamp", x: "Ein Kurs pro Rolle mit sieben Stationen. Hast du eine Rolle noch nie gespielt, beginnst du am besten hier." },
+    { s: "#bootSearch", t: "Helden finden", x: "Such einen Helden oder filtere nach Rolle oder deinem Pool." },
+    { s: "#bootList", t: "Die Kurse", x: "Tipp einen Helden an, um seinen Kurs zu starten. Unter «Im Match üben» steht danach eine kleine Aufgabe nach der anderen." }
+  ],
+  quiz: [
+    { s: "#quizModes", t: "Drei Arten", x: "Counter-Training, Wissens-Check sowie Helden und Karten. Wähl eine Art." },
+    { s: "#quizBox", t: "Fragen", x: "Schätz vor jeder Antwort, wie sicher du bist. So merkst du, wo du dich überschätzt. Falsche Fragen kommen morgen wieder, richtige nach 1, 2, 4, 8 … Tagen." },
+    { s: "#ruleCard", t: "Counter-Faustregeln", x: "Die Faustregeln hinter den Counter-Fragen, zum Nachlesen." }
+  ],
+  training: [
+    { s: "#aimCard", t: "Deine Übung", x: "Oben steht deine Übung für heute und deine Serie." },
+    { s: "#routine", t: "Tägliche Routine", x: "Deine Schritte vor dem Spielen. Haken setzen, eigene Schritte hinzufügen." },
+    { s: ["#tab-training .card", "Fokus der Woche"], t: "Fokus der Woche", x: "Das Thema, auf das du diese Woche beim Üben achtest." },
+    { s: "#tab-training .card.mt", t: "Aufwärm-Timer", x: "Ein Timer für dein Aufwärmen." }
+  ],
+  weak: [
+    { s: ["#weakBody .card", "Schwächen-Training"], t: "Schwächen-Training", x: "Die App sucht pro Held auffällige Zahlen in deinen letzten Matches. Oben stellst du ein, wie viele Matches sie anschaut." },
+    { s: "#weakBody .wkcard", t: "Eine Schwäche", x: "Pro Held: was auffällt, der Vergleich mit früher und warum es zählt. Das sind Hinweise aus kleinen Stichproben, keine Urteile." },
+    { s: ["#weakBody .wkcard button", "Mission annehmen"], t: "Mission", x: "Eine Mission läuft über die nächsten 3 Matches mit diesem Helden. Die App prüft sie allein aus deinen Zahlen." }
+  ],
+  watch: [
+    { s: "#watchHero", t: "Held oder Rolle", x: "Wähl, wem du zuschauen willst." },
+    { s: "#watchBody .card", t: "Eine Aufgabe", x: "Erst im Kopf überlegen, dann zehn bis fünfzehn Minuten gezielt zuschauen, dann kurz antworten, ob du es gesehen hast. Aufschreiben musst du nichts." },
+    { s: "#watchVids", t: "Guide-Videos", x: "Videos zum gewählten Helden. Titel und Kanal sind geprüft, der Inhalt nicht." },
+    { s: ["#watchBody .card", "Streamer"], t: "Streamer", x: "Vorschläge aus Liquipedia und Kanalbeschreibungen. Schau zuerst kurz rein, ob der Stil zu dir passt." }
+  ],
+  lexicon: [
+    { s: "#lexTabs", t: "Lexikon", x: "Begriffe und Wissen zum Nachschlagen, nach Themen sortiert." },
+    { s: "#lexSearch", t: "Suchen", x: "Such einen Begriff." },
+    { s: "#lexEnemyWrap", t: "Ults kontern", x: "Wähl einen Gegner-Helden und sieh, wie man seine Ult kontert." }
+  ],
+  profile: [
+    { s: ["#profileBody .card", "Dein Profil"], t: "Dein Profil", x: "Deine wichtigsten Zahlen im gewählten Zeitraum. Hier wählst du auch Zeitraum und Modus." },
+    { s: "#profileBody .pfimp", t: "Einfluss", x: "Eine Schätzung, wie stark du deine Matches geprägt hast. Keine Messung." },
+    { s: ["#profileBody .card", "Letzte Matches"], t: "Letzte Matches", x: "Deine letzten Matches mit Ergebnis." },
+    { s: ["#profileBody .card", "Meistgespielte Helden"], t: "Meistgespielte Helden", x: "Deine Helden mit Siegquote und deine Rollenverteilung." }
+  ],
+  log: [
+    { s: "#logTabs", t: "Drei Bereiche", x: "«Offen»: Matches und Notizen, bei denen noch etwas fehlt. «Eintragen»: ein Match selbst eintragen. «Verlauf»: alle Matches." },
+    { s: "#heroPickWrap", t: "Pflichtfelder", x: "Beim Eintragen sind nur Held, Ergebnis und K/D/A Pflicht. Alles andere kannst du später nachtragen." },
+    { s: ["#tab-log .card", "Teams"], t: "Teams", x: "Freiwillig: Wer im Team und im Gegnerteam war. Daraus rechnet die App, gegen wen du oft verlierst." },
+    { s: ["#tab-log .card", "Reflexion"], t: "Reflexion", x: "Todesursachen, Fehler und Stärken. Je mehr du einträgst, desto genauer wird die Auswertung." }
+  ],
+  review: [
+    { s: "#reviewBody .hero-banner", t: "Review", x: "Hier wertest du Matches aus. Zuerst kommen Matches mit Notiz, dann solche, die zu deinen Schwächen passen." },
+    { s: ["#reviewBody .card", "So gehst du vor"], t: "Drei kleine Schritte", x: "Jedem Tod eine Ursache geben, eine Stärke wählen, einen eigenen Vorsatz schreiben. Dann schliesst du das Match ab." },
+    { s: "#reviewBody .rvextra", t: "Mehr, wenn du Lust hast", x: "Weitere Matches, die du auswerten kannst. Freiwillig." }
+  ],
+  video: [
+    { s: "#videoBody .vidflowcard", t: "Ablauf", x: "Drei Schritte: aufnehmen, am PC den Ordner wählen, anschauen. Die Haken zeigen, wo du stehst." },
+    { s: ["#videoBody .fold", "Video von diesem Gerät"], t: "Video wählen", x: "Hier wählst du ein Video oder einen ganzen Ordner auf diesem Gerät." }
+  ],
+  analysis: [
+    { s: "#tab-analysis .card", t: "Filter", x: "Oben wählst du Zeitraum, Modus und Rolle. Sie gelten für alles darunter." },
+    { s: "#aKpis", t: "Deine Zahlen", x: "Deine Zahlen im gewählten Ausschnitt. Grün ist gut, rot schwach, weiss neutral." },
+    { s: "#aInsights", t: "Was die Daten sagen", x: "Die auffälligsten Muster in deinen Matches, in einem Satz." },
+    { s: "#tab-analysis .card.cfold", t: "Mehr Auswertungen", x: "Jede Karte klappt auf: Todesursachen, Gegner-Helden, Maps, Tageszeit und mehr. Mit wenigen Matches sind die Zahlen noch unsicher." }
+  ],
+  progress: [
+    { s: "#progressBody .card", t: "Einteilung", x: "Wähl Tag, Woche oder Phase, dazu Rolle und Modus." },
+    { s: ["#progressBody .card", "Auf einen Blick"], t: "Auf einen Blick", x: "Deine ersten Matches gegen deine letzten. Grüne Pfeile heissen besser, rote schlechter. Unter fünf Matches gibt es kein Urteil." },
+    { s: ["#progressBody .card", "A gegen B"], t: "A gegen B", x: "Leg zwei Abschnitte nebeneinander, zum Beispiel zwei Wochen." },
+    { s: ["#progressBody .card", "Verlauf über die Zeit"], t: "Verlauf", x: "Jede Kennzahl als Linie über die Zeit." }
+  ],
+  dashboard: [
+    { s: "#dashBody .dfilters", t: "Filter", x: "Zeitraum, Rolle, Held und Modus. Sie gelten für alle Karten darunter." },
+    { s: "#dashBody .dhead", t: "Deine Winrate", x: "Die grosse Zahl ist deine Siegquote im Ausschnitt. Die Pfeile vergleichen mit dem gleich langen Zeitraum davor." },
+    { s: "#dTrendCard", t: "Leistungsverlauf", x: "Fahr mit dem Finger über das Diagramm, dann siehst du die genauen Werte. «Tabelle» zeigt dieselben Zahlen als Liste." },
+    { s: "#insightsCard", t: "Coach-Hinweise", x: "Das Wichtigste aus allen deinen Matches. Grün ist gut, rot ein Hinweis zum Üben." },
+    { s: "#dHeroCard", t: "Deine Helden", x: "Tipp einen Helden an, dann zeigt das Dashboard nur Matches mit diesem Helden." },
+    { s: "#tab-dashboard .dashmore", t: "Mehr Zahlen", x: "Rollen, Kalender, Karten, Gegner und mehr, eingeklappt." }
+  ],
+  top: [
+    { s: "#topBody .hero-banner", t: "Dein Rang-Weg", x: "Hier wählst du deinen Rang. «Automatisch» nimmt ihn aus deinem neusten importierten Match." },
+    { s: ["#topBody .card", "Deine Rollen"], t: "Rolle wählen", x: "Wähl die Rolle, deren Leiter du sehen willst." },
+    { s: ["#topBody .card", "Stufe für Stufe"], t: "Stufe für Stufe", x: "Die Leiter von Bronze bis Eternity. Pro Stufe gibt es drei Häkchen: Tode, Hauptwert der Rolle und MVP/SVP, verglichen mit der Mitte der Spieler dieser Stufe." },
+    { s: ["#topBody .card", "Endziel"], t: "Endziel", x: "Dein Stand gegenüber den Besten. Die Zahlen sind Richtwerte aus echten Matches, keine Garantie für einen Aufstieg." }
+  ],
+  heroes: [
+    { s: "#heroSearch", t: "Helden suchen", x: "Such einen Helden nach Namen." },
+    { s: "#roleFilter", t: "Nach Rolle", x: "Zeig nur Vanguard, Duelist oder Strategist." },
+    { s: "#heroCards", t: "Die Helden", x: "Jede Zeile zeigt Rolle, Win und Pick. Tipp einen Helden an, dann siehst du Stärken, Schwächen, Tipps, Ult und Team-Ups." },
+    { s: "#hcPool", t: "Deine Hero-Karten", x: "Karten zu den Helden in deinem Pool." }
+  ],
+  team: [
+    { s: "#teamPath", t: "Vier Schritte", x: "Eintragen, Lage lesen, Wechsel prüfen, Nachschlagen. Es ist immer nur ein Schritt offen. «Alles zeigen» blendet alles ein." },
+    { s: "#curMatchCard", t: "Aktuelles Match", x: "Hier erscheint das Match aus dem Eintragen oder dein zuletzt gespieltes Match mit seinen Teams." },
+    { s: "#teamSlots", t: "Dein Team", x: "Hier trägst du die Helden deines Teams ein." },
+    { s: "#teamEnemySlots", t: "Gegnerteam", x: "Trag ein, was die Gegner spielen. Du bekommst sofort Vorschläge für einen Wechsel, mit Begründung, keine Garantie." }
+  ],
+  meta: [
+    { s: "#metaBody .hero-banner", t: "Meta & Patch", x: "Was sich mit dem Patch geändert hat und was gerade stark ist. Stand und Quelle stehen immer dabei." },
+    { s: ["#metaBody .fold", "Helden-Rangliste"], t: "Helden-Rangliste", x: "Win, Pick und Ban pro Held, mit Stand und Quelle." },
+    { s: ["#metaBody .fold", "Deine Helden"], t: "Deine Helden", x: "Was sich bei deinen Helden geändert hat." },
+    { s: ["#metaBody .fold", "Balance-Änderungen"], t: "Balance-Änderungen", x: "Buffs, Nerfs und Anpassungen pro Held." }
+  ],
+  teamups: [
+    { s: "#tuSearch", t: "Team-Ups suchen", x: "Such einen Helden und sieh seine Team-Ups." },
+    { s: ["#tuBody .fold", "So funktionieren Team-Ups"], t: "So funktionieren sie", x: "Hier steht, wie Team-Ups aufgebaut sind, zum Nachlesen." }
+  ],
+  hub: [
+    { s: "#hubQ", t: "Alle Seiten", x: "Hier steht jede Seite mit einem Satz. Das Suchfeld filtert die Seiten." },
+    { s: "#hubBody .today-card", t: "App-Übungen", x: "Kleine Übungen, mit denen du die App kennenlernst. Erledigtes erkennt die App selbst." },
+    { s: ["#hubBody .fold", "App anpassen"], t: "App anpassen", x: "Blende Seiten und Blöcke aus, die du nicht brauchst. Hier holst du auch alle Einweisungen zurück." }
+  ],
+  data: [
+    { s: "#platCard", t: "Deine Plattform", x: "PC oder Konsole. Danach richten sich einige Hinweise der App." },
+    { s: ["#tab-data .card", "Speicherort"], t: "Speicherort", x: "Wo deine Daten liegen." },
+    { s: ["#tab-data .card", "Rivals Data"], t: "Abgleich", x: "Trag deinen Spielernamen ein, dann holt die App deine Matches von Rivals Data. Rivals Data hinkt um einige Stunden hinterher." },
+    { s: ["#tab-data .card", "Backup"], t: "Backup", x: "Speichere ab und zu eine Kopie deiner Daten." }
+  ],
+  ai: [
+    { s: "#aiFocus", t: "Fokus wählen", x: "Wähl, worum es gehen soll." },
+    { s: "#aiCopy", t: "Prompt kopieren", x: "Kopier den Text und gib ihn deinem KI-Coach, zum Beispiel Claude." }
+  ]
+};
+const coachUi = { on: false, tab: "", steps: [], i: 0, el: null };
+const coachVis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== "hidden"; };
+function coachFind(s) {
+  if (Array.isArray(s)) { const [sel, txt] = s; return [...document.querySelectorAll(sel)].find(el => coachVis(el) && el.textContent.includes(txt)) || null; }
+  try { return [...document.querySelectorAll(s)].find(coachVis) || null; } catch (e) { return null; }
+}
+const coachSeen = () => { state.app = state.app || {}; state.app.coach = state.app.coach || {}; return state.app.coach; };
+function coachStart(tab, opt) {
+  if (coachUi.on) coachEnd(false);
+  const app = !coachSeen()._app || (opt && opt.app);
+  const steps = (app ? COACH_APP.map(x => Object.assign({ app: 1 }, x)) : []).concat(COACH_TOURS[tab] || []).filter(x => coachFind(x.s));
+  if (!steps.length) return false;
+  Object.assign(coachUi, { on: true, tab, steps, i: 0, app });
+  let w = document.getElementById("coachMark");
+  if (!w) { w = document.createElement("div"); w.id = "coachMark"; w.className = "cm"; document.body.appendChild(w); }
+  w.hidden = false; document.documentElement.classList.add("cm-on"); let mv = true; try { mv = fxOn(); } catch (e) {} w.classList.toggle("still", !mv);
+  coachShow(); return true;
+}
+function coachShow() {
+  const w = document.getElementById("coachMark"); if (!w || !coachUi.on) return;
+  const st = coachUi.steps[coachUi.i], el = coachFind(st.s);
+  if (!el) { if (coachUi.i < coachUi.steps.length - 1) { coachUi.i++; return coachShow(); } return coachEnd(true); }
+  coachUi.el = el; const n = coachUi.steps.length, last = coachUi.i === n - 1;
+  if (!w.querySelector(".cm-hole")) w.innerHTML = `<div class="cm-hole"></div><div class="cm-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 3v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+  const old = w.querySelector(".cm-tip"); if (old) old.remove();
+  w.insertAdjacentHTML("beforeend", `<div class="cm-tip" role="dialog" aria-modal="true" aria-labelledby="cmT" aria-describedby="cmX">
+    <small class="cm-n">${st.app ? "Die App" : esc((TITLES[coachUi.tab] || [""])[0])} · ${coachUi.i + 1} von ${n}</small><h3 id="cmT">${esc(st.t)}</h3><p id="cmX">${esc(st.x)}</p>
+    <div class="cm-row"><button type="button" class="linkbtn" data-cm="skip">${last ? "Schliessen" : "Überspringen"}</button><span class="cm-sp"></span>${coachUi.i ? `<button type="button" class="btn ghost small" data-cm="prev">Zurück</button>` : ""}<button type="button" class="btn small" data-cm="next">${last ? "Fertig" : "Weiter"}</button></div>
+    ${coachUi.i === 0 ? `<label class="small muted cm-off"><input type="checkbox" data-cm="off"> Keine Einweisungen mehr zeigen</label>` : ""}</div>`);
+  const fixed = getComputedStyle(el).position === "fixed" || !!el.closest(".qnfabs, .sidebar, #subNav, #bottomNav");
+  if (!fixed) { const r = el.getBoundingClientRect(), tall = r.height > innerHeight * .45; if (r.top < 70 || r.bottom > innerHeight - 230) { el.scrollIntoView({ block: tall ? "start" : "center", behavior: "auto" }); if (tall) window.scrollBy(0, -76); } }
+  coachPlace(); const nb = w.querySelector('[data-cm="next"]'); if (nb) nb.focus({ preventScroll: true });
+}
+function coachPlace() {
+  const w = document.getElementById("coachMark"); if (!w || !coachUi.on || !coachUi.el) return;
+  const hole = w.querySelector(".cm-hole"), tip = w.querySelector(".cm-tip"); if (!hole || !tip) return;
+  const r = coachUi.el.getBoundingClientRect(), pad = 6, top = Math.max(4, r.top - pad), bot = Math.min(innerHeight - 4, r.bottom + pad);
+  Object.assign(hole.style, { left: Math.max(4, r.left - pad) + "px", top: top + "px", width: Math.min(innerWidth - 8, r.width + pad * 2) + "px", height: Math.max(20, bot - top) + "px" });
+  const tw = Math.min(360, innerWidth - 24); tip.style.width = tw + "px"; const th = tip.offsetHeight || 180;
+  let y, hb = bot;
+  const G = 40;                                                    // Platz für den Pfeil
+  if (bot + G + th <= innerHeight - 8) y = bot + G;                // unter dem Teil
+  else if (top - th - G >= 8) y = top - th - G;                    // über dem Teil
+  else { y = innerHeight - th - 8; hb = Math.max(top + 40, y - 10); } // grosser Teil: Box unten, Rahmen endet darüber
+  hole.style.height = Math.max(20, hb - top) + "px";
+  const x = Math.min(innerWidth - tw - 12, Math.max(12, r.left + r.width / 2 - tw / 2));
+  Object.assign(tip.style, { left: x + "px", top: y + "px" });
+  // Pfeil zwischen Box und Teil: zeigt nach oben, wenn die Box darunter steht, sonst nach unten
+  const ar = w.querySelector(".cm-arrow");
+  if (ar) { const up = y > top, cx = Math.min(x + tw - 30, Math.max(x + 30, r.left + r.width / 2)), gapTop = up ? hb : y + th, gap = up ? y - hb : top - (y + th);
+    ar.classList.toggle("up", up); ar.hidden = gap < 6 && !(up && hb < bot);
+    Object.assign(ar.style, { left: (cx - 17) + "px", top: (up && hb < bot ? y - 40 : gapTop + gap / 2 - 17) + "px" }); }
+}
+function coachEnd(done) {
+  const w = document.getElementById("coachMark"); if (w) { w.hidden = true; w.innerHTML = ""; }
+  document.documentElement.classList.remove("cm-on");
+  if (coachUi.on && done !== null) { const c = coachSeen(); c[coachUi.tab] = 1; if (coachUi.app) c._app = 1; save(); }
+  coachUi.on = false; coachUi.el = null;
+}
+// Beim ersten Besuch einer Seite von selbst. Nicht in automatisierten Tests (navigator.webdriver), damit die Schicht dort keine Klicks abfängt.
+function coachMaybe(tab) {
+  clearTimeout(coachMaybe.t);
+  if (coachUi.on || (state.settings && state.settings.coachOff) || navigator.webdriver || !COACH_TOURS[tab] || coachSeen()[tab]) return;
+  coachMaybe.t = setTimeout(() => { if (currentTab() !== tab || coachUi.on || document.querySelector('#searchDlg:not([hidden]), .qnsheet.open')) return; coachStart(tab); }, 900);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-cm]");
+  if (b && b.closest("#coachMark")) { const a = b.dataset.cm;
+    if (a === "next") { if (coachUi.i < coachUi.steps.length - 1) { coachUi.i++; coachShow(); } else coachEnd(true); }
+    else if (a === "prev") { if (coachUi.i > 0) { coachUi.i--; coachShow(); } }
+    else if (a === "skip") coachEnd(true);
+    else if (a === "off") { state.settings.coachOff = b.checked; save(); }
+    return; }
+  if (e.target.closest && e.target.closest("#coachMark")) { e.stopPropagation(); return; }
+  const s = e.target.closest && e.target.closest("[data-cmstart]");
+  if (s) { state.settings.coachOff = false; coachStart(currentTab(), { app: s.dataset.cmstart === "app" }) || toast("Für diese Seite gibt es keine Einweisung."); }
+  const r = e.target.closest && e.target.closest("[data-cmreset]");
+  if (r) { state.app = state.app || {}; state.app.coach = {}; state.settings.coachOff = false; save(); toast("Einweisungen kommen wieder, auf jeder Seite beim nächsten Besuch."); }
+}, true);
+document.addEventListener("keydown", e => { if (!coachUi.on) return; if (e.key === "Escape") { e.preventDefault(); coachEnd(true); } else if (e.key === "ArrowRight") { e.preventDefault(); document.querySelector('#coachMark [data-cm="next"]').click(); } else if (e.key === "ArrowLeft" && coachUi.i) { e.preventDefault(); coachUi.i--; coachShow(); } });
+window.addEventListener("resize", () => { if (coachUi.on) coachPlace(); });
+window.addEventListener("scroll", () => { if (coachUi.on) coachPlace(); }, { passive: true });
 
 // App-Übungen: immer nur die nächsten ein bis zwei, Erledigtes erkennt die App selbst
 const seenFlag = k => appSeenN(k) > 0;
