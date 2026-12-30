@@ -481,6 +481,7 @@ html, body { overscroll-behavior-y: contain; }
 .av.Duelist { --c: var(--duelist); }
 .av.Strategist { --c: var(--strategist); }
 .hero { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.hero.Vanguard, .crewh.Vanguard, .pod.Vanguard { --c: var(--vanguard); } .hero.Duelist, .crewh.Duelist, .pod.Duelist { --c: var(--duelist); } .hero.Strategist, .crewh.Strategist, .pod.Strategist { --c: var(--strategist); }
 .hero b { font-weight: 600; white-space: nowrap; }
 .role {
   --c: var(--muted);
@@ -2958,17 +2959,17 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 :root[data-theme="light"] .easyx[data-glow="ds"] .prepcard.ex { --g1: #fff; --g2: #9a9a9a; --gtxt: #111; --text: #f4f4f5; --muted: #a1a1aa; --text-2: #b4b4bb; color: #f4f4f5; }
 :root[data-theme="light"] .easyx[data-glow="ds"] .wkt b { text-shadow: 0 0 8px #fff; color: #fff; }
 
-/* «Dein Design» auf Profil, Matches und Helden (Wunsch der Nutzerin: erst ein paar Seiten). Nur im dunklen Modus. */
+/* «Dein Design» auf allen Seiten ausser Heute (erst Profil, Matches, Helden; seit 30.12.2026 alle, Wunsch der Nutzerin). Nur im dunklen Modus. */
 :root[data-ds] { --dgl: color-mix(in srgb, var(--dstint, #9a9a9a) 80%, #fff 20%); }
 :root[data-ds="violet"], :root[data-ds="mix"] { --dgl: #9b6bff; } :root[data-ds="gold"] { --dgl: #f2c14e; } :root[data-ds="mono"] { --dgl: #9a9a9a; }
-:root[data-ds]:not([data-theme="light"]) body:has(:is(#tab-profile, #tab-log, #tab-heroes):not([hidden])) { background: radial-gradient(80% 60% at 50% 40%, #2a2040, #020203 75%) fixed, #020203 !important; }
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) { font-family: "Plus Jakarta Sans", "Lexend", system-ui, sans-serif;
+:root[data-ds]:not([data-theme="light"]) body:has(:is(section[id^="tab-"]:not(#tab-today)):not([hidden])) { background: radial-gradient(80% 60% at 50% 40%, #2a2040, #020203 75%) fixed, #020203 !important; }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) { font-family: "Plus Jakarta Sans", "Lexend", system-ui, sans-serif;
   --dsh: "Staatliches", "Barlow Condensed", "Arial Narrow", system-ui, sans-serif; }
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) .card { border-radius: 16px; border: 1px solid color-mix(in srgb, var(--dgl) 32%, transparent);
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card { border-radius: 16px; border: 1px solid color-mix(in srgb, var(--dgl) 32%, transparent);
   background: radial-gradient(70% 55% at 92% 100%, color-mix(in srgb, var(--dgl) 20%, transparent), transparent 70%), radial-gradient(50% 45% at 10% 100%, color-mix(in srgb, var(--dgl) 10%, transparent), transparent 70%), #08080a;
   box-shadow: inset 0 0 22px color-mix(in srgb, var(--dgl) 26%, transparent); }
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) :is(.card-head h2, .pfhead h2, .hch h2, .card > h2, .card > h3) { font-family: var(--dsh); font-weight: 400; letter-spacing: .04em; font-size: 1.4rem; line-height: 1.05; }
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) .card-head h2 svg { color: var(--dgl); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--dgl) 60%, transparent)); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) :is(.card-head h2, .pfhead h2, .hch h2, .card > h2, .card > h3) { font-family: var(--dsh); font-weight: 400; letter-spacing: .04em; font-size: 1.4rem; line-height: 1.05; }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card-head h2 svg { color: var(--dgl); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--dgl) 60%, transparent)); }
 :root[data-ds]:not([data-theme="light"]) #tab-profile :is(.pfwr b, .pfstats b, .pfkda b, .pfwl b) { font-family: var(--dsh); font-weight: 400; letter-spacing: .02em; }
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfwr b { font-size: 3.6rem; text-shadow: 0 0 14px color-mix(in srgb, currentColor 55%, transparent); }
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfstats b { font-size: 1.9rem; text-shadow: 0 0 10px color-mix(in srgb, var(--dgl) 60%, transparent); }
@@ -2979,20 +2980,20 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfwr b { font-size: 3.2rem; }
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfstats b { font-size: 1.7rem; }
 /* Figur im Profil und in der Heldenkarte: leuchtender Rand und Lichtschein dahinter */
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart > .cardart.big { z-index: 1; filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--dgl) 90%, #fff)) drop-shadow(0 0 14px color-mix(in srgb, var(--dgl) 70%, transparent)); }
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { content: ""; position: absolute; z-index: 0; right: -15%; top: -25%; width: 75%; height: 300px; pointer-events: none;
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card.hasart > .cardart.big { z-index: 1; filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--dgl) 90%, #fff)) drop-shadow(0 0 14px color-mix(in srgb, var(--dgl) 70%, transparent)); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card.hasart::before { content: ""; position: absolute; z-index: 0; right: -15%; top: -25%; width: 75%; height: 300px; pointer-events: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--dgl) 60%, #fff 10%) 0%, color-mix(in srgb, var(--dgl) 28%, transparent) 40%, transparent 72%);
   -webkit-mask-image: radial-gradient(closest-side at 55% 45%, #000 20%, transparent 95%); mask-image: radial-gradient(closest-side at 55% 45%, #000 20%, transparent 95%); opacity: .85; }
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart > :not(.cardart) { position: relative; z-index: 2; }
-@media (prefers-reduced-motion: no-preference) { :root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { animation: breathe 5s ease-in-out infinite; } }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card.hasart > :not(.cardart) { position: relative; z-index: 2; }
+@media (prefers-reduced-motion: no-preference) { :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card.hasart::before { animation: breathe 5s ease-in-out infinite; } }
 /* Letzte Matches im Profil: Streifen links statt Farbfläche */
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfm { position: relative; overflow: hidden; border-radius: 14px; background: rgba(0,0,0,.5); border: 1px solid color-mix(in srgb, var(--dgl) 22%, transparent); }
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfm::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #3ecf7a; }
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfm.L::before { background: #f05454; }
 /* Knöpfe: Umriss mit Leuchten, Auswahl-Chips weiss umrandet */
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) .btn:not(.ghost) { background: rgba(0,0,0,.35); color: #fff; border: 2px solid #fff; border-radius: 12px; clip-path: none;
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .btn:not(.ghost) { background: rgba(0,0,0,.35); color: #fff; border: 2px solid #fff; border-radius: 12px; clip-path: none;
   box-shadow: 0 0 12px rgba(255,255,255,.35), inset 0 0 8px rgba(255,255,255,.2); }
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-log, #tab-heroes) .chip.on { border-color: #fff; box-shadow: 0 0 10px color-mix(in srgb, var(--dgl) 45%, transparent); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .chip.on { border-color: #fff; box-shadow: 0 0 10px color-mix(in srgb, var(--dgl) 45%, transparent); }
 :root[data-ds]:not([data-theme="light"]) #tab-log .lvtabs button.on { box-shadow: 0 0 12px color-mix(in srgb, var(--dgl) 40%, transparent); }
 
 /* «Dein Design» im Tagesablauf auf «Heute» (Wunsch der Nutzerin: Tagesablauf bleibt Startseite, aber im Design) */
@@ -3073,7 +3074,7 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 .easyx .easyhead.x .fx::after { left: 74%; top: 38%; right: auto; width: 640px; height: 640px; translate: -50% -50%; opacity: .5; background: color-mix(in srgb, var(--g1) 75%, #fff);
   -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
 .easyx .easym .fxg { background: radial-gradient(60% 45% at 50% 35%, color-mix(in srgb, var(--g1) 60%, #fff 15%) 0%, color-mix(in srgb, var(--g1) 25%, transparent) 45%, transparent 75%); overflow: hidden; }
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { right: auto; left: calc(100% - 96px); top: 66px; width: 330px; height: 330px; translate: -50% -50%; opacity: .24; background: var(--dgl);
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card.hasart::before { right: auto; left: calc(100% - 96px); top: 66px; width: 330px; height: 330px; translate: -50% -50%; opacity: .24; background: var(--dgl);
   -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
 .easyx[data-glow="ds"] .dshead h2 .hw { display: inline-block; padding-bottom: .14em; margin-bottom: -.14em; }
 /* Heldenkachel: Quote und Anzahl in einer Zeile, damit der Name unter dem Gesicht sitzt */
@@ -3094,8 +3095,21 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *)::before { display: block; left: var(--ax); top: var(--ay); right: auto; width: 520px; height: 520px; translate: -50% -50%; opacity: .5; background: color-mix(in srgb, var(--dgl) 72%, #fff); animation: none;
   -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
 /* Profil und Helden: nur weicher Lichtschein hinter der Figur, keine Strahlen (Wunsch der Nutzerin 30.12.: «die Streifen bei Jeffs Kopf») */
-:root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { -webkit-mask-image: none; mask-image: none; animation: none;
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card.hasart::before { -webkit-mask-image: none; mask-image: none; animation: none;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--dgl) 42%, transparent), color-mix(in srgb, var(--dgl) 14%, transparent) 55%, transparent 100%); opacity: .9; }
+/* Wunsch der Nutzerin 30.12.2026: alles im Stil von «Heute». Zahlen grün gut, rot schlecht, weiss neutral; Helden als farbige Kapseln; Bilder mit Glow */
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) { --good: #4ade80; --good-text: #4ade80; --bad: #ff6b6b; }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) :is(.dh-fig, .kpi .v, .dtv, .pfwr b, .pfnum, .hrv) { text-shadow: 0 0 10px color-mix(in srgb, currentColor 45%, transparent), 0 2px 3px rgba(0,0,0,.7); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) :is(.dh-fig, .kpi .v, .dtv).pos { color: #4ade80; }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) :is(.dh-fig, .kpi .v, .dtv).neg { color: #ff6b6b; }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .pfwr b.neu { color: #fff; }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .hero:not(:is(h2, h3, p, .nug-q) .hero) { gap: 6px; padding: 2px 10px 2px 2px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c, #888) 55%, transparent); background: color-mix(in srgb, var(--c, #888) 14%, transparent); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .crewh { border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c, #888) 55%, transparent); background: color-mix(in srgb, var(--c, #888) 14%, transparent); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .av.pic { box-shadow: 0 0 8px color-mix(in srgb, var(--c) 60%, transparent); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .av.pic.lg { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 70%, transparent), 0 0 3px color-mix(in srgb, var(--c) 90%, #fff); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card.hasart > .cardart.big, :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .pod .cardart.big { filter: contrast(1.08) saturate(1.1) drop-shadow(0 0 1px color-mix(in srgb, var(--dgl) 60%, #fff)) drop-shadow(0 0 12px color-mix(in srgb, var(--dgl) 85%, transparent)) drop-shadow(-8px 10px 10px rgba(0,0,0,.7)); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .pod { border: 1px solid color-mix(in srgb, var(--c, var(--dgl)) 45%, transparent); background: radial-gradient(70% 60% at 60% 30%, color-mix(in srgb, var(--c, var(--dgl)) 40%, transparent), transparent 75%), #08080a; box-shadow: inset 0 0 18px color-mix(in srgb, var(--c, var(--dgl)) 30%, transparent); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .pod .cardart.big { opacity: 1; }
 </style>
 </head>
 <body>
@@ -6157,7 +6171,7 @@ function av(name, size) {
   const role = heroRole(name), src = heroImgOf(name);
   return `<span class="av ${role} ${size || ""}${src ? " pic" : ""}" title="${esc(name)} · ${esc(role)}" aria-hidden="true">${src ? `<img src="${src}" alt="" decoding="async">` : esc(initials(name))}</span>`;
 }
-function heroChip(name) { return `<span class="hero">${av(name, "sm")}<b>${esc(name)}</b></span>`; }
+function heroChip(name) { return `<span class="hero ${heroRole(name) || ""}">${av(name, "sm")}<b>${esc(name)}</b></span>`; }
 function roleChip(role, label) { const ic = typeof roleIcon === "function" ? roleIcon(role) : ""; return `<span class="role ${role}${ic ? " ico" : ""}">${ic}${esc(label || role)}</span>`; }
 function wrBadge(s) {
   const cls = s.n >= 2 ? (s.wr >= 0.55 ? "good" : s.wr < 0.45 ? "bad" : "") : "";
@@ -7158,7 +7172,7 @@ function metaStatHtml() {
   const dlt = x => { const o = V && V.win[x.held]; if (!isFinite(o)) return `<span class="mtd">–</span>`; const d = x.win - o; return Math.abs(d) < 0.05 ? `<span class="mtd">0</span>` : `<span class="mtd ${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"}${mf1(Math.abs(d))}</span>`; };
   const row = (x, i) => `<button type="button" class="mtr${pool.includes(x.held) ? " mine" : ""}" data-m="guide" data-v="${esc(x.held)}"><span class="mtn">${i + 1}</span>${av(x.held, "sm")}<span class="mth">${esc(x.held)}${pool.includes(x.held) ? "<small>dein Pool</small>" : ""}</span><span class="mtv w${x.win >= 50 ? " good" : ""}">${mf1(x.win)}<i>%</i></span>${dlt(x)}<span class="mtv">${mf1(x.pick)}<i>%</i></span><span class="mtv">${mf1(x.ban)}<i>%</i></span></button>`;
   const lab = { win: "Win", pick: "Pick", ban: "Ban" }[metaUi.sort] || "Win";
-  const podium = rows.length >= 3 ? `<div class="podium">${rows.slice(0, 3).map((x, i) => `<button type="button" class="pod p${i + 1}" data-m="guide" data-v="${esc(x.held)}">${cardArt(x.held)}<span class="podn">${i + 1}</span><span class="podt"><b>${esc(x.held)}</b><small>${esc(ROLE_DE[x.rolle] || x.rolle)}</small></span><span class="podv"><b>${numDe(x[metaUi.sort || "win"].toFixed(1))} %</b><small>${lab}</small></span></button>`).join("")}</div>` : "";
+  const podium = rows.length >= 3 ? `<div class="podium">${rows.slice(0, 3).map((x, i) => `<button type="button" class="pod p${i + 1} ${heroRole(x.held) || ""}" data-m="guide" data-v="${esc(x.held)}">${cardArt(x.held)}<span class="podn">${i + 1}</span><span class="podt"><b>${esc(x.held)}</b><small>${esc(ROLE_DE[x.rolle] || x.rolle)}</small></span><span class="podv"><b>${numDe(x[metaUi.sort || "win"].toFixed(1))} %</b><small>${lab}</small></span></button>`).join("")}</div>` : "";
   return `<div class="chips" style="margin-bottom:6px">${chip("statRole", "", "Alle")}${ROLES.map(r => chip("statRole", r, ROLE_DE[r])).join("")}</div>
     ${podium}<div class="mtab"><div class="mthead"><span>${plural(rows.length, "Held", "Helden")}</span>${[["win", "Win"], ["", "±"], ["pick", "Pick"], ["ban", "Ban"]].map(([k, l]) => k ? `<button type="button" class="${metaUi.sort === k ? "on" : ""}" data-m="sort" data-v="${k}">${metaUi.sort === k ? "▾ " : ""}${l}</button>` : `<span title="Veränderung der Winrate seit ${V ? esc(V.zeitraum) : "–"}">${l}</span>`).join("")}</div>
     ${shown.map(row).join("")}</div>
@@ -7565,7 +7579,7 @@ function renderProfile() {
   const avgPl = imp.length ? imp.reduce((s, x) => s + x.rankT, 0) / imp.length : NaN;
   const chip = (k, v, l) => `<button type="button" class="chip ${pfUi[k] === v ? "on" : ""}" data-pf="${k}" data-v="${esc(v)}">${esc(l)}</button>`;
   const head = `<div class="card hasart">${cardArt(main)}<div class="pfhead">${main ? av(main, "lg") : ""}<div><h2>Dein Profil</h2><div class="pfsub">${rk ? `${esc(rkName(rk.lv))} · ` : ""}${plat ? esc(plat) + " · " : ""}${plural(n, "Match", "Matches")}${pfUi.span === "season" ? ` seit Season ${esc(META.season)}` : ""}</div></div></div>
-    <div class="pfwr"><b class="${wr < 0.5 ? "neg" : ""}">${n ? Math.round(wr * 100) + " %" : "–"}</b><span>Winrate · ${w} S ${n - w} N</span></div>
+    <div class="pfwr"><b class="${n >= 3 ? numTone(Math.round(wr * 100)) : "neu"}">${n ? Math.round(wr * 100) + " %" : "–"}</b><span>Winrate · ${w} S ${n - w} N</span></div>
     <div class="pfstats"><div><b>${isFinite(kda) ? numDe(kda.toFixed(2)) : "–"}</b><small>KDA</small></div><div><b>${isFinite(avgPl) ? numDe(avgPl.toFixed(1)) : "–"}</b><small>Ø Platz im Team</small></div><div><b>${list.filter(m => m.mvp).length}</b><small>MVP</small></div><div><b>${list.filter(m => m.svp).length}</b><small>SVP</small></div></div>
     <div class="pffilt">${Object.entries(PF_SPANS).map(([k, l]) => chip("span", k, l)).join("")}</div><div class="pffilt" style="margin-top:6px">${Object.entries(PF_MODES).map(([k, l]) => chip("mode", k, l)).join("")}</div></div>`;
   // Einfluss
@@ -8302,7 +8316,7 @@ function dashHeadHtml(D) {
   const first = D.cur[0], range = dashUi.per === "1" ? "heute" : dashUi.per === "0" ? `seit ${fmtDate(first.date)}` : `letzte ${dashUi.per} Tage`;
   return `<div class="card dhead"><div class="dh-main">
       <div class="dtl">Winrate · ${esc(range)}${dashUi.hero ? ` · ${esc(dashUi.hero)}` : dashUi.role ? ` · ${esc(ROLE_SHORT[dashUi.role])}` : ""}</div>
-      <div class="dh-fig">${pct(s.wr)}</div>
+      <div class="dh-fig ${wrTone(s)}">${pct(s.wr)}</div>
       <div class="dh-rec"><span><b>${s.w}</b> ${s.w === 1 ? "Sieg" : "Siege"}</span><span><b>${s.n - s.w}</b> ${s.n - s.w === 1 ? "Niederlage" : "Niederlagen"}</span>${isFinite(s.dur) ? `<span>Ø ${numDe(s.dur.toFixed(1))} Min</span>` : ""}</div>
       <div class="dh-d">${sp ? dashDelta(s.wr, sp.wr, 1, v => Math.round(v * 100) + " Pkt.", vs) : `<span class="muted small">${dashUi.per === "0" ? "Alle Matches im Ausschnitt" : `Kein Vergleich: ${esc(DASH_PREV_IN[dashUi.per])} zu wenig Matches`}</span>`}</div>
       <div class="dh-form">${formStripHtml(D.cur, 14)}<div class="hstreak ${lr === "W" ? "w" : "l"}"><b>${streak}</b><span>${lr === "W" ? (streak === 1 ? "Sieg" : "Siege") : (streak === 1 ? "Niederlage" : "Niederlagen")} in Folge</span></div></div>
@@ -8787,6 +8801,7 @@ const crewKey = k => String(k || "").normalize("NFC").replace(/[^\p{L}\p{N} ._-]
 const TEAM_WP_MAX = 12;
 // Zahlenfarbe auf «Heute» (Wunsch der Nutzerin): grün = gut, rot = schlecht, weiss = neutral. Siegquote: Faustregel der App, ab 53 % grün, bis 47 % rot.
 const numTone = wr => wr == null ? "" : wr >= 53 ? "pos" : wr <= 47 ? "neg" : "neu";
+const wrTone = s => s && s.n >= 3 && isFinite(s.wr) ? numTone(Math.round(s.wr * 100)) : "";   // ab 3 Matches, sonst weiss
 const teamHeroes = () => [...new Set((state.settings.teamHeroes || []).filter(h => typeof h === "string" && PROF[h]))].slice(0, TEAM_WP_MAX);
 function crewMine() {
   const c = crewState(), since = addDays(today(), -90), all = heroOnly(state.matches), ms = all.filter(m => (m.date || "") >= since);
@@ -9022,7 +9037,7 @@ function crewDashHtml(P) {
     const flag = !main.length ? ["bad", "Niemand mit dieser Hauptrolle"] : main.length === 1 ? ["todo", "Nur eine Person, kein Ersatz"] : ["good", `${main.length} mit Hauptrolle`];
     return `<div class="crewrblk"><div class="crewrh">${roleChip(r, ROLE_SHORT[r] || r)}<span class="crewflag ${flag[0]}"><i></i>${esc(flag[1])}</span></div>
       <p class="small" style="margin:6px 0 4px"><span class="muted">Hauptrolle:</span> ${main.length ? main.map(crewName).join(", ") : "–"} · <span class="muted">können Helden davon:</span> ${can.size ? [...can].map(esc).join(", ") : "–"}</p>
-      <div class="crewheroes">${hs.length ? hs.map(h => `<span class="crewh" title="${esc(h)}">${av(h, "sm")}<span>${esc(h)}</span><small>${pool[h].map(x => esc(x.p.k)).join(" · ")}</small></span>`).join("") : `<span class="small muted">Noch kein Held mit ${CREW_POOL_MIN} Matches.</span>`}</div></div>`;
+      <div class="crewheroes">${hs.length ? hs.map(h => `<span class="crewh ${heroRole(h) || ""}" title="${esc(h)}">${av(h, "sm")}<span>${esc(h)}</span><small>${pool[h].map(x => esc(x.p.k)).join(" · ")}</small></span>`).join("") : `<span class="small muted">Noch kein Held mit ${CREW_POOL_MIN} Matches.</span>`}</div>${(() => { const w = {}; P.forEach(p => (p.wp || []).filter(h => heroRole(h) === r).forEach(h => { (w[h] = w[h] || []).push(p.k); })); const k = Object.keys(w).sort((a, b) => w[b].length - w[a].length || a.localeCompare(b)); return k.length ? `<p class="small" style="margin:8px 0 4px"><span class="muted">Wunschhelden (würden sie im Team spielen):</span></p><div class="crewheroes">${k.map(h => `<span class="crewh ${r}" title="${esc(h)}">${av(h, "sm")}<span>${esc(h)}</span><small>${w[h].map(esc).join(" · ")}</small></span>`).join("")}</div>` : ""; })()}</div>`;
   }).join("");
   // Lücken: starke Helden laut NetEase-Liste, die niemand im Team spielt
   const st = META.statistik || {}, top = (st.helden || []).filter(x => x.win >= 50 && !pool[x.held]).sort((a, b) => b.win - a.win).slice(0, 6);
@@ -9966,7 +9981,7 @@ function squadHeadHtml(D) {
   const cnt = {}; D.squad.forEach(x => x.mates.forEach(t => { cnt[t.name] = (cnt[t.name] || 0) + 1; }));
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
   const diff = isFinite(s.wr) && isFinite(so.wr) && so.n >= 3 ? s.wr - so.wr : NaN;
-  return `<div class="card dhead sqhead"><div class="dh-main"><div class="dtl">Winrate mit Teammates${squadUi.mate ? ` · mit ${esc(squadUi.mate)}` : ""}</div><div class="dh-fig">${pct(s.wr)}</div>
+  return `<div class="card dhead sqhead"><div class="dh-main"><div class="dtl">Winrate mit Teammates${squadUi.mate ? ` · mit ${esc(squadUi.mate)}` : ""}</div><div class="dh-fig ${wrTone(s)}">${pct(s.wr)}</div>
       <div class="dh-rec"><span><b>${s.w}</b> ${s.w === 1 ? "Sieg" : "Siege"}</span><span><b>${s.n - s.w}</b> ${s.n - s.w === 1 ? "Niederlage" : "Niederlagen"}</span></div>
       <div class="dh-d">${isFinite(diff) ? dashDelta(s.wr, so.wr, 1, v => Math.round(v * 100) + " Pkt.", "deinen Matches ohne Teammates") : `<span class="muted small">Zum Vergleich fehlen Matches ohne Teammates.</span>`}</div></div>
     <div class="dh-tiles"><div class="dtile"><div class="dtl">Ohne Teammates</div><div class="dtv">${pct(so.wr)}</div><div class="dts muted">${plural(so.n, "Match", "Matches")}</div></div>
@@ -11731,12 +11746,12 @@ function renderAnalysis() {
   const ms = filtered(), s = summary(ms);
   const T = s.timedN > 0, noDur = "Dauer beim Loggen eintragen";
   $("#aKpis").innerHTML = [
-    ["Matches", s.n], ["Winrate", pct(s.wr)], ["Ø KDA", isFinite(s.kda) ? s.kda.toFixed(2) : "–"],
+    ["Matches", s.n], ["Winrate", pct(s.wr), "", wrTone(s)], ["Ø KDA", isFinite(s.kda) ? s.kda.toFixed(2) : "–"],
     [T ? "Schaden / 10 Min" : "Ø Schaden / Match", fmtNum(T ? s.dmg10 : s.dmg), T ? `${plural(s.timedN, "Match", "Matches")} mit Dauer` : noDur],
     [T ? "Heilung / 10 Min" : "Ø Heilung / Match", fmtNum(T ? s.heal10 : s.heal), T ? `Ø Dauer ${numDe(s.dur.toFixed(1))} Min` : noDur],
     ["Ult-Wirkung", s.ultN ? pct(s.ultPct) : "–", s.ultN ? `${numDe(s.ultHit)} von ${s.ultN} Ults` : "Ults beim Loggen eintragen"],
     ["Mit Gegnerinfos", ms.filter(m => m.enemies.length).length]
-  ].map(([l, v, sub]) => `<div class="kpi"><div class="l">${esc(l)}</div><div class="v">${esc(v)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`).join("");
+  ].map(([l, v, sub, cls]) => `<div class="kpi"><div class="l">${esc(l)}</div><div class="v ${cls || ""}">${esc(v)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`).join("");
 
   $("#deathCard").innerHTML = deathCardHtml(ms);
   $("#ultKillCard").innerHTML = ultKillCardHtml(ms);
