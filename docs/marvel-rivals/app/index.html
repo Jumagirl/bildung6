@@ -2057,6 +2057,14 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .sesscard .seg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 36px; }
 .sesscard .seg button.on { background: var(--surface-2, rgba(127,127,127,.15)); color: var(--text); font-weight: 600; }
 .sessout { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.sesslog { margin-top: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2, rgba(127,127,127,.08)); display: grid; gap: 8px; }
+.sesslog h3 { margin: 0; font-size: .95rem; }
+.sessrate { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; }
+.sessrate .seg button { padding: 4px 10px; min-height: 32px; font-size: .8rem; }
+.sessrate .seg button.on[data-v="ja"] { color: var(--good); } .sessrate .seg button.on[data-v="nein"] { color: var(--bad); }
+.sesspast { display: grid; gap: 6px; } .sesspast > div { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: .85rem; }
+.sessmk { font-weight: 700; } .sessmk.ja { color: var(--good); } .sessmk.teils { color: var(--warn); } .sessmk.nein { color: var(--bad); }
+@media (max-width: 420px) { .sessrate { grid-template-columns: minmax(0, 1fr); } }
 .sesslu { display: grid; gap: 6px; } .sesslr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .sesslr > b { min-width: 34px; }
 
 .crewrole { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 600; letter-spacing: .02em; vertical-align: middle; border: 1px solid var(--border); color: var(--text); }
@@ -9756,17 +9764,58 @@ function sessHistory(G) {
   maps.sort((a, b) => a[1].wr - b[1].wr);
   return { n: ms.length, wr: s.wr, worst: maps[0], best: maps.length > 1 ? maps[maps.length - 1] : null, last: ms.map(m => m.date).sort().pop() };
 }
+// Eingetragene Trainings und Abende (Wunsch der Nutzerin 30.12.2026: «danach passiert nichts»): sofort sichtbar, kurz bewerten,
+// Matches dieses Tages mit genau dieser Gruppe, und was nicht geklappt hat, kommt beim nächsten Training wieder.
+const SESS_RATE = [["ja", "geklappt"], ["teils", "teils"], ["nein", "nicht"]];
+const sessList = () => { const c = crewState(); return Array.isArray(c.sess) ? c.sess : []; };
+function sessItems(x) {
+  const it = [{ k: "ziel", n: `Mini-Ziel: ${x.topic.title}` }];
+  if (x.joint && x.drills) { it.push({ k: "team", n: `Alle zusammen: ${x.drills.team.name}` }); x.drills.pairs.forEach(pr => it.push({ k: pr.who.join("+"), n: pr.who.join(" + ") })); }
+  return it;
+}
+// Matches am Tag des Trainings, in denen alle verknüpften Teammates dabei waren (Verknüpfung unter «Mein Team», bei der Person)
+function sessMatches(e) {
+  const c = crewState(), others = (e.who || []).filter(k => k !== c.me), links = others.map(k => c.link && c.link[k]).filter(Boolean);
+  if (!others.length || !links.length) return { none: true };
+  const ms = state.matches.filter(m => m.date === e.d && links.every(l => matesIn(m).some(x => x.name === l)));
+  return { ms, s: summary(ms), part: links.length < others.length };
+}
+function sessMatchTxt(e) {
+  const r = sessMatches(e);
+  if (r.none) return `<span class="muted">Matches: Verknüpf die Kürzel unter «Mein Team» mit deinen Teammates, dann stehen sie hier.</span>`;
+  if (!r.ms.length) return `<span class="muted">Matches an diesem Tag mit dieser Gruppe: noch keine im Match-Log.</span>`;
+  return `<span>${r.ms.length} ${r.ms.length === 1 ? "Match" : "Matches"} zusammen: <b class="${wrTone(r.s)}">${r.s.w} S · ${r.ms.length - r.s.w} N</b>${r.ms.length >= 3 ? ` · ${Math.round(r.s.wr * 100)} %` : ""}${r.part ? ` <span class="muted">(nicht alle Kürzel verknüpft)</span>` : ""}</span>`;
+}
+const sessMarks = e => (e.items || []).filter(i => e.r && e.r[i.k]).map(i => `<span class="sessmk ${e.r[i.k]}" title="${esc(i.n)}: ${esc((SESS_RATE.find(x => x[0] === e.r[i.k]) || [])[1] || "")}">${e.r[i.k] === "ja" ? "✓" : e.r[i.k] === "teils" ? "~" : "✗"}</span>`).join("");
+function sessLogHtml() {
+  const L = sessList().filter(e => e.id), op = crewState().sessOpen, isNow = e => e.d === today() || e.id === op, now = L.filter(isNow), past = L.filter(e => !isNow(e)).slice(-5).reverse();
+  if (!L.length) return "";
+  const one = e => `<div class="sesslog"><h3>${icon("check")}${e.d === today() ? "Heute eingetragen" : esc(fmtDate(e.d))}: ${e.train ? "Team-Training" : "Abend"} mit ${e.who.map(esc).join(", ")}</h3>
+    <div class="sessrate">${(e.items || []).map(i => `<span class="small">${esc(i.n)}</span><div class="seg" role="group" aria-label="${esc(i.n)}">${SESS_RATE.map(([v, l]) => `<button type="button" data-sess="rate" data-id="${esc(e.id)}" data-k="${esc(i.k)}" data-v="${v}" class="${e.r && e.r[i.k] === v ? "on" : ""}" aria-pressed="${!!(e.r && e.r[i.k] === v)}">${l}</button>`).join("")}</div>`).join("")}</div>
+    <p class="small" style="margin:0">${sessMatchTxt(e)}</p>
+    <p class="small muted" style="margin:0">Kurz bewerten, am besten nach dem letzten Match. Das ist eure Selbsteinschätzung. Was nur teils oder nicht geklappt hat, schlägt die App beim nächsten Training wieder vor. <button type="button" class="linkbtn" data-sess="undo" data-id="${esc(e.id)}">Eintrag löschen</button></p></div>`;
+  return now.map(one).join("") + (past.length ? `<details class="small" style="margin-top:10px"><summary>Letzte Trainings und Abende (${past.length})</summary><div class="sesspast" style="margin-top:8px">${past.map(e => `<div><b>${esc(fmtDate(e.d))}</b><span>${e.train ? "Training" : "Abend"} · ${e.who.map(esc).join(", ")}</span><span class="muted">${esc((topicById(e.t) || {}).title || "")}</span>${sessMarks(e)}${(() => { const r = sessMatches(e); return r.none || !r.ms.length ? "" : `<span class="${wrTone(r.s)}">${r.s.w} S · ${r.ms.length - r.s.w} N</span>`; })()}<button type="button" class="linkbtn" data-sess="open" data-id="${esc(e.id)}">bewerten</button></div>`).join("")}</div></details>` : "");
+}
+// Was beim letzten Training (mit mindestens zwei aus dieser Gruppe) nur teils oder nicht geklappt hat
+function sessAgain(G) {
+  const ks = new Set(G.map(p => p.k));
+  const e = sessList().filter(x => x.train && x.id && x.d < today() && (x.who || []).filter(k => ks.has(k)).length >= 2).pop();
+  if (!e || !e.r) return null;
+  const bad = k => e.r[k] === "teils" || e.r[k] === "nein";
+  return { e, topic: bad("ziel") ? e.t : "", theme: bad("team") && e.th ? e.th : "", why: (e.items || []).filter(i => bad(i.k)).map(i => `${i.n} (${e.r[i.k] === "teils" ? "teils" : "nicht"})`) };
+}
 function sessSuggest(G, train) {
   const c = crewState(), s = seasonOf(c), ph = s ? seasonPhaseAt(s, today()) : null;
   const tc = {}; G.forEach(p => Object.keys(p.wk || {}).forEach(t => { tc[t] = (tc[t] || 0) + 1; }));
   const common = Object.entries(tc).sort((a, b) => b[1] - a[1])[0];
-  const topic = topicById(train && sessUi.joint && sessUi.theme) || topicById(common && (common[1] >= 2 || G.length === 1) ? common[0] : ph ? ph.topics[0] : "survive") || topicById("survive");
+  const again = train ? sessAgain(G) : null;
+  const topic = topicById(train && sessUi.joint && sessUi.theme) || topicById(again && again.topic) || topicById(common && (common[1] >= 2 || G.length === 1) ? common[0] : ph ? ph.topics[0] : "survive") || topicById("survive");
   const lu = sessLineup(G), pools = {}; G.forEach(p => sessPool(p).forEach(x => (pools[x.h] = pools[x.h] || []).push(p.k)));
   const ups = ((TU && TU.teamups) || []).map(t => { const hs = (t.helden || []).map(x => x.name); if (hs.length < 2 || !hs.every(h => pools[h])) return null; const who = new Set(hs.flatMap(h => pools[h])); return who.size >= 2 ? { t, hs } : null; }).filter(Boolean).slice(0, 3);
   const roles = { Vanguard: 0, Duelist: 0, Strategist: 0 }; lu.forEach(v => { if (roles[v.r] !== undefined) roles[v.r]++; });
   const tasks = train ? G.map(p => { const sg = coachSuggest(p, topic.id); const l = lessonById(sg.l); return { k: p.k, txt: sg.hero ? `Bootcamp ${sg.hero}` : l ? `Lektion «${l.title}»` : "" }; }).filter(x => x.txt) : [];
-  const joint = train && sessUi.joint, drills = joint ? sessDrills(G, lu, TEAM_DRILLS[topic.id] ? topic.id : (sessUi.theme || "comm")) : null;
-  return { topic, ph, lu, ups, roles, tasks: joint ? [] : tasks, joint, drills, hist: sessHistory(G) };
+  const joint = train && sessUi.joint, th = TEAM_DRILLS[topic.id] ? topic.id : (sessUi.theme || (again && again.theme) || "comm"), drills = joint ? sessDrills(G, lu, th) : null;
+  return { topic, ph, lu, ups, roles, tasks: joint ? [] : tasks, joint, drills, th, again: again && again.why.length ? again : null, hist: sessHistory(G) };
 }
 function sessText(G, x, train) {
   const L = [`${train ? "Team-Training" : "Heute zusammen"}: ${G.map(p => p.k).join(", ")}`];
@@ -9793,6 +9842,7 @@ function sessHtml(P) {
     const x = sessSuggest(G, train);
     const miss = Object.entries(x.roles).filter(([r, n]) => !n && G.length >= 3).map(([r]) => ROLE_SHORT[r]);
     out = `<div class="sessout">
+      ${x.again ? `<p class="small" style="margin:0 0 8px"><span class="crewflag todo"><i></i>Wieder dran</span> Beim Training ${esc(crewAgeTxt(x.again.e.d))} hat nicht alles geklappt: ${x.again.why.map(esc).join(", ")}.</p>` : ""}
       <p style="margin:0 0 8px"><span class="muted small">Mini-Ziel für heute</span><br><b>${esc(x.topic.title)}</b> <small class="muted">(${esc(x.topic.name)}${x.ph ? " · Phase " + esc(x.ph.name) : ""})</small></p>
       <div class="sesslu">${G.map(p => { const v = x.lu.get(p.k); return `<div class="sesslr"><b>${esc(p.k)}</b>${v && v.r ? roleChip(v.r, ROLE_SHORT[v.r]) : `<span class="small muted">frei</span>`}${v && v.hero ? `<span class="crewh">${av(v.hero.h, "sm")}<span>${esc(v.hero.h)}</span><small>${v.hero.n} M · ${Math.round(v.hero.wr * 100)} %</small></span>` : ""}${v && !v.main ? `<small class="muted">übernimmt</small>` : ""}</div>`; }).join("")}</div>
       ${miss.length ? `<p class="small" style="margin:6px 0 0"><span class="crewflag todo"><i></i>Ohne ${esc(miss.join(" und "))} im Pool</span> Ihr könnt trotzdem spielen, rechnet aber mit mehr Druck.</p>` : ""}
@@ -9809,7 +9859,7 @@ function sessHtml(P) {
       ${sessUi.out ? `<textarea class="crewcode" readonly rows="4" aria-label="Vorschlag">${esc(sessUi.out)}</textarea>` : ""}</div>`;
   } else out = `<p class="small muted" style="margin:8px 0 0">Wähl mindestens eine weitere Person. Wer noch nicht in der Liste ist, schickt dir zuerst den Team-Code.</p>`;
   const hint = dueT ? `Laut Saisonplan ist ${dueT.d === today() ? "heute" : "um diesen Tag"} Team-Training.` : lastT ? `Letztes Team-Training: ${crewAgeTxt(lastT)}.` : "";
-  return `<div class="card sesscard"><div class="card-head"><h2>${icon("play")}Wer spielt gerade mit?</h2></div>${chips}<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">${mode}${hint ? `<span class="small muted">${esc(hint)}</span>` : ""}</div>${out}</div>`;
+  return `<div class="card sesscard"><div class="card-head"><h2>${icon("play")}Wer spielt gerade mit?</h2></div>${sessLogHtml()}${chips}<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">${mode}${hint ? `<span class="small muted">${esc(hint)}</span>` : ""}</div>${out}</div>`;
 }
 document.addEventListener("click", async e => {
   const b = e.target.closest ? e.target.closest("[data-sess]") : null; if (!b) return;
@@ -9824,8 +9874,17 @@ document.addEventListener("click", async e => {
     const s = seasonOf(c), tr = s ? seasonTrainings(s) : [], train = sessUi.train == null ? !!tr.find(t => Math.abs(dayDiff(t.d, today())) <= 1) : sessUi.train;
     const x = sessSuggest(G, train);
     if (a === "copy") { sessUi.out = sessText(G, x, train); try { await navigator.clipboard.writeText(sessUi.out); toast("Vorschlag kopiert"); } catch (err) { toast("Kopieren nicht möglich, bitte im Feld markieren"); } }
-    else { c.sess = (Array.isArray(c.sess) ? c.sess : []).concat({ d: today(), who: G.map(p => p.k), train, t: x.topic.id, j: x.joint ? 1 : 0 }).slice(-200); save(); toast(train ? "Team-Training eingetragen" : "Abend eingetragen"); }
+    else {
+      const L = sessList().slice(), who = G.map(p => p.k), same = L.findIndex(e => e.d === today() && !!e.train === !!train && e.who && e.who.length === who.length && e.who.every(k => who.includes(k)));
+      const old = same >= 0 ? L[same] : null, e = { id: old && old.id ? old.id : Date.now().toString(36), d: today(), who, train, t: x.topic.id, j: x.joint ? 1 : 0, th: x.joint ? x.th : "", items: sessItems(x), r: old && old.r ? old.r : {} };
+      if (old) L[same] = e; else L.push(e);
+      c.sess = L.slice(-200); save(); toast(old ? "Eintrag aktualisiert" : train ? "Team-Training eingetragen: oben kurz bewerten" : "Abend eingetragen: oben kurz bewerten");
+      setTimeout(() => { const el = document.querySelector("#crewBody .sesslog"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+    }
   }
+  else if (a === "rate") { const e = sessList().find(x => x.id === b.dataset.id); if (e && SESS_RATE.some(r => r[0] === b.dataset.v)) { e.r = e.r || {}; if (e.r[b.dataset.k] === b.dataset.v) delete e.r[b.dataset.k]; else e.r[b.dataset.k] = b.dataset.v; save(); } }
+  else if (a === "undo") { c.sess = sessList().filter(x => x.id !== b.dataset.id); save(); toast("Eintrag gelöscht"); }
+  else if (a === "open") { const L = sessList(), i = L.findIndex(x => x.id === b.dataset.id); if (i >= 0) { const e = L[i]; c.sessOpen = e.id; } }
   renderCrew();
 });
 function renderCrew() {
