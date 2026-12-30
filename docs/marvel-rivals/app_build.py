@@ -132,7 +132,7 @@ def art():
 
 def pose():
     """Posen-Bilder («<Name> Prestige Artwork.png», offizielle Bilder aus dem Wiki) für Startseite und Kacheln, nur für die eigene Version.
-    Freigestellt, auf die Figur zugeschnitten, höchstens 480 × 600, WebP mit Transparenz."""
+    Freigestellt, auf die Figur zugeschnitten, höchstens 600 × 750 (schärfer am Handy, Wunsch der Nutzerin 30.12.2026), WebP mit Transparenz."""
     from PIL import Image
     names = hero_names()
     out, missing = {}, []
@@ -151,9 +151,9 @@ def pose():
             bb = im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
             if bb:
                 im = im.crop(bb)
-            im.thumbnail((480, 600), Image.LANCZOS)
+            im.thumbnail((600, 750), Image.LANCZOS)
             buf = io.BytesIO()
-            im.save(buf, "WEBP", quality=72, method=6)
+            im.save(buf, "WEBP", quality=82, method=6)
             out[name] = "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
             time.sleep(0.4)
     POSE.write_text(json.dumps(out), encoding="utf-8")
