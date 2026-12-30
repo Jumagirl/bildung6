@@ -8,6 +8,7 @@ Artifact-Datei ein. Ohne Bilder zeigt die App Initialen mit Rollenring.
   python3 app_build.py icons      # lädt die Heldenbilder nach hero_img.json (braucht Pillow)
   python3 app_build.py friends-split  # Freundesversion als mehrere Dateien (artifact/friends-split/)
   python3 app_build.py art        # lädt die grossen Heldenbilder (Oberkörper) nach hero_art.json (braucht Pillow)
+  python3 app_build.py own "Jubilee" bild.png  # eigenes, freigestelltes Bild für einen Helden (geht vor Wiki-Bildern, braucht Pillow)
   python3 app_build.py artifact   # schreibt artifact/rivals-coach.html (mit Bildern und deinen privaten Werten)
   python3 app_build.py friends    # schreibt artifact/rivals-coach-friends.html (ohne Bilder, ohne private Werte)
   python3 app_build.py file       # schreibt artifact/rivals-coach-fuer-freunde.html: eigenständige Datei zum Weitergeben
@@ -34,6 +35,7 @@ APP = HERE / "app" / "index.html"
 IMG = HERE / "hero_img.json"
 ART = HERE / "hero_art.json"
 POSE = HERE / "hero_pose.json"
+OWN = HERE / "hero_own.json"   # eigene Bilder der Nutzerin: {"Held": {"pose": …, "img": …}}; kommt nie ins Repo
 PRIVATE = HERE / "private.json"
 OUT = HERE / "artifact" / "rivals-coach.html"
 OUT_FRIENDS = HERE / "artifact" / "rivals-coach-friends.html"
@@ -158,6 +160,31 @@ def pose():
     print(f"{len(out)} Posen-Bilder gespeichert ({POSE.stat().st_size // 1024} KB), ohne Bild: {', '.join(missing) or '–'}")
 
 
+def own(name, path, face=None):
+    """Eigenes Bild der Nutzerin für einen Helden. Freigestelltes PNG, wird auf die Figur zugeschnitten.
+    face = "x0,y0,x1,y1" im Originalbild für das kleine Heldenbild; sonst das obere Quadrat der Figur."""
+    from PIL import Image
+    im = Image.open(path).convert("RGBA")
+    im.putalpha(im.getchannel("A").point(lambda v: 0 if v < 14 else v))
+    bb = im.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox()
+    if face:
+        ico = im.crop(tuple(int(v) for v in face.split(",")))
+    else:
+        m = (bb[2] - bb[0]) // 2
+        cx = (bb[0] + bb[2]) // 2
+        ico = im.crop((cx - m // 2, bb[1], cx - m // 2 + m, bb[1] + m))
+    fig = im.crop((max(0, bb[0] - 6), max(0, bb[1] - 8), min(im.size[0], bb[2] + 6), bb[3]))
+
+    def uri(i):
+        buf = io.BytesIO()
+        i.save(buf, "WEBP", quality=90, method=6)
+        return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
+    data = json.loads(OWN.read_text(encoding="utf-8")) if OWN.exists() else {}
+    data[name] = {"pose": uri(fig), "img": uri(ico.resize((80, 80), Image.LANCZOS))}
+    OWN.write_text(json.dumps(data), encoding="utf-8")
+    print(f"Eigenes Bild für {name} gespeichert: {fig.size}. Gesicht in HERO_FOCUS (app/index.html) prüfen.")
+
+
 def strip_wrapper(s):
     a = s.index("<title>")
     b = s.rindex("</script>") + len("</script>")
@@ -168,6 +195,8 @@ def artifact(friends=False, standalone=False):
     s = APP.read_text(encoding="utf-8")
     if IMG.exists():
         imgs = json.loads(IMG.read_text(encoding="utf-8"))
+        eigene = json.loads(OWN.read_text(encoding="utf-8")) if OWN.exists() and not friends else {}   # nur in der eigenen Version
+        imgs.update({n: v["img"] for n, v in eigene.items()})
         a, b = s.index("/* HERO-IMG:BEGIN */"), s.index("/* HERO-IMG:END */")
         s = s[:a] + "/* HERO-IMG:BEGIN */\nconst HERO_IMG = " + json.dumps(imgs, separators=(",", ":")) + ";\n" + s[b:]
         print(f"{len(imgs)} Heldenbilder eingesetzt")
@@ -177,6 +206,7 @@ def artifact(friends=False, standalone=False):
             s = s[:a] + "/* HERO-ART:BEGIN */\nconst HERO_ART = " + json.dumps(arts, separators=(",", ":")) + ";\n" + s[b:]
         if POSE.exists() and "/* HERO-POSE:BEGIN */" in s:
             poses = json.loads(POSE.read_text(encoding="utf-8"))
+            poses.update({n: v["pose"] for n, v in eigene.items()})
             a, b = s.index("/* HERO-POSE:BEGIN */"), s.index("/* HERO-POSE:END */")
             s = s[:a] + "/* HERO-POSE:BEGIN */\nconst HERO_POSE = " + json.dumps(poses, separators=(",", ":")) + ";\n" + s[b:]
             print(f"{len(arts)} grosse Heldenbilder eingesetzt")
@@ -261,6 +291,8 @@ if __name__ == "__main__":
         art()
     elif cmd == "pose":
         pose()
+    elif cmd == "own":
+        own(*sys.argv[2:5])
     elif cmd == "artifact":
         artifact()
     elif cmd == "friends":
