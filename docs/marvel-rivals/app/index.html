@@ -9019,9 +9019,23 @@ function crewAddHtml() {
 }
 // Helden, die eine Person sicher spielt: ab 3 Matches in den letzten 90 Tagen
 const CREW_POOL_MIN = 3;
+// Helden, die pro Person in «Rollen und Heldenpool» stehen (Wunsch der Nutzerin 30.12.2026): die selbst eingetragenen Wunschhelden,
+// sonst die drei besten. Bester = Siegquote, bei wenigen Matches Richtung 50 % gedämpft (wie 20 zusätzliche Matches mit 50 %, Schätzung).
+const CREW_BEST = 3;
+function crewShown(p) {
+  if (p.wp && p.wp.length) return { own: true, l: p.wp.slice() };
+  const sc = x => (x[2] + 10) / (x[1] + 20);
+  const l = (p.h || []).filter(x => x[1] >= CREW_POOL_MIN).sort((a, b) => sc(b) - sc(a) || b[1] - a[1]).slice(0, CREW_BEST).map(x => x[0]);
+  if (l.length) return { own: false, l };
+  // Noch kein Held ab 3 Matches: die meistgespielten zeigen, damit niemand fehlt
+  return { own: false, few: true, l: (p.h || []).slice().sort((a, b) => b[1] - a[1]).slice(0, CREW_BEST).map(x => x[0]) };
+}
 function crewDashHtml(P) {
   if (P.length < 2) return `<div class="card dempty">${empty("Sobald mindestens ein Code vom Team drin ist, steht hier das Team-Dashboard: Rollen, Heldenpool, Lücken, Team-Ups und der Lernstand von allen.", "team")}</div>`;
   const pool = {}; P.forEach(p => p.h.forEach(([h, n, w]) => { if (n >= CREW_POOL_MIN) (pool[h] = pool[h] || []).push({ p, n, w }); }));
+  // Eingetragene Wunschhelden zählen auch für Lücken und Team-Ups
+  P.forEach(p => (p.wp || []).forEach(h => { if (!(pool[h] || []).some(x => x.p === p)) (pool[h] = pool[h] || []).push({ p, n: 0, w: 0 }); }));
+  const shown = {}, wish = new Map(P.map(p => [p, crewShown(p)])); P.forEach(p => wish.get(p).l.forEach(h => (shown[h] = shown[h] || []).push({ p })));
   const ages = P.filter(p => !p.you).map(p => crewAge(p.d)).filter(a => a != null), oldest = ages.length ? Math.max(...ages) : null;
   const lnAvg = P.reduce((s, p) => s + p.ln.length, 0) / P.length, w7n = P.reduce((s, p) => s + p.w7[0], 0), w7w = P.reduce((s, p) => s + p.w7[1], 0);
   const kpi = kpiRow([
@@ -9032,22 +9046,22 @@ function crewDashHtml(P) {
   ]);
   // Rollen
   const roles = CREW_ROLES.map(r => {
-    const main = P.filter(p => p.r === r), hs = Object.keys(pool).filter(h => heroRole(h) === r).sort((a, b) => pool[b].length - pool[a].length || a.localeCompare(b));
-    const can = new Set(hs.flatMap(h => pool[h].map(x => x.p.k)));
+    const main = P.filter(p => p.r === r), hs = Object.keys(shown).filter(h => heroRole(h) === r).sort((a, b) => shown[b].length - shown[a].length || a.localeCompare(b));
+    const can = new Set(hs.flatMap(h => shown[h].map(x => x.p.k)));
     const flag = !main.length ? ["bad", "Niemand mit dieser Hauptrolle"] : main.length === 1 ? ["todo", "Nur eine Person, kein Ersatz"] : ["good", `${main.length} mit Hauptrolle`];
     return `<div class="crewrblk"><div class="crewrh">${roleChip(r, ROLE_SHORT[r] || r)}<span class="crewflag ${flag[0]}"><i></i>${esc(flag[1])}</span></div>
-      <p class="small" style="margin:6px 0 4px"><span class="muted">Hauptrolle:</span> ${main.length ? main.map(crewName).join(", ") : "–"} · <span class="muted">können Helden davon:</span> ${can.size ? [...can].map(esc).join(", ") : "–"}</p>
-      <div class="crewheroes">${hs.length ? hs.map(h => `<span class="crewh ${heroRole(h) || ""}" title="${esc(h)}">${av(h, "sm")}<span>${esc(h)}</span><small>${pool[h].map(x => esc(x.p.k)).join(" · ")}</small></span>`).join("") : `<span class="small muted">Noch kein Held mit ${CREW_POOL_MIN} Matches.</span>`}</div>${(() => { const w = {}; P.forEach(p => (p.wp || []).filter(h => heroRole(h) === r).forEach(h => { (w[h] = w[h] || []).push(p.k); })); const k = Object.keys(w).sort((a, b) => w[b].length - w[a].length || a.localeCompare(b)); return k.length ? `<p class="small" style="margin:8px 0 4px"><span class="muted">Wunschhelden (würden sie im Team spielen):</span></p><div class="crewheroes">${k.map(h => `<span class="crewh ${r}" title="${esc(h)}">${av(h, "sm")}<span>${esc(h)}</span><small>${w[h].map(esc).join(" · ")}</small></span>`).join("")}</div>` : ""; })()}</div>`;
+      <p class="small" style="margin:6px 0 4px"><span class="muted">Hauptrolle:</span> ${main.length ? main.map(crewName).join(", ") : "–"} · <span class="muted">spielen Helden davon:</span> ${can.size ? [...can].map(esc).join(", ") : "–"}</p>
+      <div class="crewheroes">${hs.length ? hs.map(h => `<span class="crewh ${heroRole(h) || ""}" title="${esc(h)}">${av(h, "sm")}<span>${esc(h)}</span><small>${shown[h].map(x => esc(x.p.k)).join(" · ")}</small></span>`).join("") : `<span class="small muted">Kein Held aus dieser Rolle.</span>`}</div></div>`;
   }).join("");
   // Lücken: starke Helden laut NetEase-Liste, die niemand im Team spielt
   const st = META.statistik || {}, top = (st.helden || []).filter(x => x.win >= 50 && !pool[x.held]).sort((a, b) => b.win - a.win).slice(0, 6);
   const gaps = top.length ? `<div class="crewgaps">${top.map(x => `<button type="button" class="crewh" data-pact="hq-hero" data-h="${esc(x.held)}">${av(x.held, "sm")}<span>${esc(x.held)}</span><small>${numDe(x.win.toFixed(1))} % Win · ${esc(ROLE_SHORT[x.rolle] || x.rolle)}</small></button>`).join("")}</div>
-    <p class="small muted" style="margin:6px 0 0">Win-Werte: ${esc(st.quelle || "")}. Gemeint: Helden mit mindestens 50 % Win, die bei euch niemand mit ${CREW_POOL_MIN} Matches spielt. Das ist ein Hinweis, kein Muss.</p>` : `<p class="small muted" style="margin:0">Jeder Held mit mindestens 50 % Win in der aktuellen Liste steht bei jemandem von euch im Pool.</p>`;
+    <p class="small muted" style="margin:6px 0 0">Win-Werte: ${esc(st.quelle || "")}. Gemeint: Helden mit mindestens 50 % Win, die bei euch niemand eingetragen hat oder mit ${CREW_POOL_MIN} Matches spielt. Das ist ein Hinweis, kein Muss.</p>` : `<p class="small muted" style="margin:0">Jeder Held mit mindestens 50 % Win in der aktuellen Liste steht bei jemandem von euch im Pool (eingetragen oder ab ${CREW_POOL_MIN} Matches in den letzten 90 Tagen).</p>`;
   // Team-Ups, die ihr mit euren Pools spielen könnt (zwei verschiedene Personen)
   const ups = ((TU && TU.teamups) || []).map(t => { const hs = (t.helden || []).map(x => x.name); if (hs.length < 2 || !hs.every(h => pool[h])) return null;
     const who = hs.map(h => pool[h].map(x => x.p.k)); const ppl = new Set(who.flat()); if (ppl.size < 2) return null;
     return { t, hs, who }; }).filter(Boolean).slice(0, 12);
-  const upsHtml = ups.length ? `<div class="crewups">${ups.map(u => `<div class="crewup"><b>${esc(u.t.name)}</b><span>${u.hs.map((h, i) => `${av(h, "sm")}${esc(h)} <small class="muted">(${u.who[i].map(esc).join(", ")})</small>`).join(" + ")}</span></div>`).join("")}</div><p class="small muted" style="margin:6px 0 0">Aus den Team-Up-Daten der App (Stand ${esc(TU.stand)}). Nur Team-Ups, bei denen alle Helden bei euch im Pool sind und mindestens zwei Personen beteiligt sein können.</p>`
+  const upsHtml = ups.length ? `<div class="crewups">${ups.map(u => `<div class="crewup"><b>${esc(u.t.name)}</b><span>${u.hs.map((h, i) => `${av(h, "sm")}${esc(h)} <small class="muted">(${u.who[i].map(esc).join(", ")})</small>`).join(" + ")}</span></div>`).join("")}</div><p class="small muted" style="margin:6px 0 0">Aus den Team-Up-Daten der App (Stand ${esc(TU.stand)}). Nur Team-Ups, bei denen alle Helden bei euch im Pool sind und mindestens zwei Personen beteiligt sein können. Pool: eingetragene Helden und alle ab ${CREW_POOL_MIN} Matches in den letzten 90 Tagen.</p>`
     : `<p class="small muted" style="margin:0">Mit euren Pools passt noch kein Team-Up für zwei Personen. Mehr Codes oder mehr Matches helfen.</p>`;
   // Lernstand pro Person
   const learn = `<div class="crewlearn">${P.map(p => { const qr = p.q[0] ? p.q[1] / p.q[0] : NaN;
@@ -9069,7 +9083,7 @@ function crewDashHtml(P) {
   // Lektionen, die noch niemand gemacht hat (in der Reihenfolge des Plans, die ersten 5)
   const none = LESSONS.filter(l => !P.some(p => p.ln.includes(l.id))).slice(0, 5);
   return kpi
-    + `<div class="card"><div class="card-head"><h2>${icon("team")}Rollen und Heldenpool</h2></div><p class="small muted" style="margin:0 0 8px">Pool heisst: mindestens ${CREW_POOL_MIN} Matches mit dem Helden in den letzten 90 Tagen.</p>${roles}</div>`
+    + `<div class="card"><div class="card-head"><h2>${icon("team")}Rollen und Heldenpool</h2></div><p class="small muted" style="margin:0 0 8px">Pro Person: ${P.map(p => { const w = wish.get(p); return `<b>${p.you && !crewKey(crewState().me) ? "Du" : esc(p.k)}</b> ${w.own ? "selbst eingetragen" : w.few ? (w.l.length ? `meistgespielt, noch kein Held mit ${CREW_POOL_MIN} Matches` : "noch keine Matches und nichts eingetragen") : w.l.length ? (w.l.length === 1 ? "bester Held" : `beste ${w.l.length} Helden`) : "noch keine Helden"}`; }).join(" · ")}.${P.some(p => !wish.get(p).own && !wish.get(p).few) ? ` Beste heisst: höchste Siegquote der letzten 90 Tage, ab ${CREW_POOL_MIN} Matches. Bei wenigen Matches zählt sie weniger stark (Schätzung).` : ""}</p>${P.some(p => p.you && !(p.wp || []).length) ? `<p class="small" style="margin:0 0 8px"><button type="button" class="linkbtn" data-crew="wpgo">Eigene Helden eintragen</button></p>` : ""}${roles}</div>`
     + `<div class="card"><div class="card-head"><h2>${icon("book")}Lernstand</h2></div>${learn}</div>`
     + `<div class="card"><div class="card-head"><h2>${icon("target")}Teamthema</h2></div>${theme}${none.length ? `<p class="small" style="margin:10px 0 0"><span class="muted">Noch von niemandem gemacht:</span> ${none.map(l => `<button type="button" class="linkbtn" data-lesson="${l.id}">${esc(l.title)}</button>`).join(" · ")}</p>` : ""}</div>`
     + foldHtml("crew-gaps", "Lücken im Pool", gaps, { icon: "alert", sub: top.length ? top.slice(0, 3).map(x => x.held).join(", ") : "keine" })
@@ -9849,6 +9863,7 @@ document.addEventListener("change", e => {
 document.addEventListener("click", async e => {
   const b = e.target.closest ? e.target.closest("[data-crew]") : null; if (!b) return;
   const a = b.dataset.crew, c = crewState();
+  if (a === "wpgo") { const w = document.querySelector("#crewBody .crewwp"); if (w) w.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   if (a === "make") {
     if (!crewKey(c.me)) { toast("Trag zuerst dein Kürzel ein"); return; }
     const code = await crewEncode(crewMine(), "RC1"); crewUi.code = code; c.sent = Object.assign(crewMsSig(), { d: today() }); save();
