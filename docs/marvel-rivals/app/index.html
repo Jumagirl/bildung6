@@ -8871,6 +8871,9 @@ async function teamAutoIn(items) {
     try { const r = await crewDecode(x.code); const k = r && !r.plan && !r.team && r.data ? crewKey(r.data.k) : ""; if (k) ks[x.src] = k; } catch (e) {} }
   if (ks.coach) list = list.filter(x => !(typeof x.src === "string" && x.src !== "coach" && ks[x.src] === ks.coach));
   const now = new Set(Object.values(ks)); let drop = 0;
+  // Freundesversion: Die Team-Sammlung ist vollständig. Wer dort nicht mehr steht (z. B. altes Kürzel), fällt aus der Liste.
+  const full = coachLocked() && list.length && list.every(x => typeof x.src === "string" && (typeof x.code !== "string" || !x.code || ks[x.src]));
+  if (full) Object.keys(c.members).forEach(k => { if (!now.has(k) && !c.members[k].man) { delete c.members[k]; delete c.link[k]; drop++; } });
   Object.entries(ks).forEach(([sr, k]) => { const o = c.src[sr]; if (o && o !== k && !now.has(o) && c.members[o] && !c.members[o].man) { delete c.members[o]; delete c.link[o]; drop++; } c.src[sr] = k; });
   if (drop) { saveCore(); if (typeof currentTabSafe === "function" && currentTabSafe() === "crew") renderCrew(); }
   const text = list.map(x => [typeof x.code === "string" ? x.code : "", typeof x.plan === "string" ? x.plan : ""].join(" ")).join(" ").slice(0, 2000000);
