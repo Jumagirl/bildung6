@@ -7789,6 +7789,8 @@ function frameApply(root) {
 }
 // Wunsch der Nutzerin 30.12.2026: Figuren passen in den Rahmen, die Lichtstrahlen sitzen genau hinter dem Kopf.
 // Grösse aus dem Kopf (HERO_FOCUS), aber begrenzt auf die Kachel; oben bleibt der Kopf ganz sichtbar, rechts keine Lücke.
+// Eigene Grösse pro Held (Anteil der Kachelhöhe), wo der Kopf fast die ganze Figur ist. Wunsch der Nutzerin: Jeff kleiner, weg vom Rand.
+const HERO_FIT = { "Jeff the Land Shark": 1 };
 const dsFitMode = () => ["face", "half", "full"].includes((state.settings || {}).dsFit) ? state.settings.dsFit : "half";
 function dsFit(im) {
   const box = im.closest(".dstile, .dshead"); if (!box) return;
@@ -7798,7 +7800,7 @@ function dsFit(im) {
     const hh = parseFloat(cs.getPropertyValue("--hh")) || (big ? 76 : 48), ax = (big ? .76 : .77) * W, ay = big ? T * .36 : T * .38;
     let H, top;
     if (mode === "full") { H = T * .97; top = T - H; }
-    else { H = Math.min(T * 1.6, Math.max(T * 1.15, .85 * hh / f[2])); top = Math.max(big ? 8 : 6, Math.min(ay - f[1] * H, T - H)); }   // zwischen nah (Gesicht) und Oberkörper, Kopf oben nie abgeschnitten
+    else { const own = HERO_FIT[String(box.dataset.tint || "").replace(/ \(.*\)$/, "")]; H = own ? T * own : Math.min(T * 1.6, Math.max(T * 1.15, .85 * hh / f[2])); top = Math.max(big ? 8 : 6, Math.min(ay - f[1] * H, T - H)); }   // zwischen nah (Gesicht) und Oberkörper, Kopf oben nie abgeschnitten
     let left = ax - f[0] * H * ar; if (left + H * ar < W) left = W - H * ar;
     im.style.left = Math.round(left) + "px"; im.style.top = Math.round(top) + "px"; im.style.height = Math.round(H) + "px"; im.style.transform = "none";
     box.style.setProperty("--ax", Math.round(left + f[0] * H * ar) + "px"); box.style.setProperty("--ay", Math.round(top + (f[1] + f[2] * .45) * H) + "px"); };   // Mitte der Strahlen hinter Kinn und Hals, also von der Figur verdeckt
