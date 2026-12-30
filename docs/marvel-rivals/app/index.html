@@ -7791,16 +7791,17 @@ function frameApply(root) {
 // Grösse aus dem Kopf (HERO_FOCUS), aber begrenzt auf die Kachel; oben bleibt der Kopf ganz sichtbar, rechts keine Lücke.
 // Eigene Grösse pro Held (Anteil der Kachelhöhe), wo der Kopf fast die ganze Figur ist. Wunsch der Nutzerin: Jeff kleiner, weg vom Rand.
 const HERO_FIT = { "Jeff the Land Shark": 1 };
+// Eigene Lage (Anteil der Breite) pro Held. Gambit fand die Nutzerin am alten Platz gut.
+const HERO_X = { "Gambit": .77 };
 const dsFitMode = () => ["face", "half", "full"].includes((state.settings || {}).dsFit) ? state.settings.dsFit : "half";
 function dsFit(im) {
   const box = im.closest(".dstile, .dshead"); if (!box) return;
   const go = () => { const T = box.clientHeight, W = box.clientWidth, mode = dsFitMode(); if (!T || !W || !im.naturalWidth) return;
     if (mode === "face") { im.style.removeProperty("left"); im.style.removeProperty("top"); im.style.removeProperty("height"); im.style.removeProperty("transform"); box.style.removeProperty("--ax"); box.style.removeProperty("--ay"); return; }
     const ar = im.naturalWidth / im.naturalHeight, f = heroFocus(box.dataset.tint || ""), cs = getComputedStyle(box), big = box.classList.contains("dshead");
-    const hh = parseFloat(cs.getPropertyValue("--hh")) || (big ? 76 : 48), ax = (big ? .75 : .72) * W,   // etwas weg vom rechten Rand (Wunsch der Nutzerin)
-      ay = big ? T * .36 : T * .38;
+    const hh = parseFloat(cs.getPropertyValue("--hh")) || (big ? 76 : 48), ay = big ? T * .36 : T * .38;
     let H, top;
-    const own = HERO_FIT[String(box.dataset.tint || "").replace(/ \(.*\)$/, "")];
+    const hn = String(box.dataset.tint || "").replace(/ \(.*\)$/, ""), own = HERO_FIT[hn], ax = (HERO_X[hn] || (big ? .75 : .72)) * W;
     if (mode === "full") { H = T * .97; top = T - H; }
     else { H = own ? T * own : Math.min(T * 1.6, Math.max(T * 1.15, .85 * hh / f[2])); top = Math.max(big ? 8 : 6, Math.min(ay - f[1] * H, T - H)); }   // zwischen nah (Gesicht) und Oberkörper, Kopf oben nie abgeschnitten
     let left = ax - f[0] * H * ar; if (!own && left + H * ar < W) left = W - H * ar;   // ganze Figur (Jeff): Lücke rechts erlaubt
