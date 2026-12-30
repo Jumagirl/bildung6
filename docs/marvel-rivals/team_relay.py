@@ -14,6 +14,7 @@ also Kürzel und Zahlen. Die App prüft beim Einlesen jeden Code noch einmal.
       Private App «team-out» -> Freundesversion «team/coach».
       Schreibt nichts (Exit 3), wenn team-out fehlt oder leer ist.
 """
+import hashlib
 import json
 import re
 import sys
@@ -69,6 +70,8 @@ def main():
                 continue
             x = clean(o["data"])
             if x:
+                # Quelle als kurzer Prüfwert der Dokument-Id (keine Id im Klartext): so erkennt die App ein geändertes Kürzel
+                x["src"] = "s" + hashlib.sha1(str(o["id"]).encode()).hexdigest()[:10]
                 items.append(x)
         items = items[:40]
         with open(dst, "w", encoding="utf8") as f:

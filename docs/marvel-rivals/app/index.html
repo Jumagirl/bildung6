@@ -7791,7 +7791,7 @@ function tintApply(root) {
 function nextTrainingHtml() {
   if (!teamOn()) return "";
   if (prepNow()) return "";   // steht schon in «Fürs nächste Training»
-  const c = crewState(), pl = c.cplan || c.plan, se = seasonOf(c) || (c.plan && c.plan.season) || null;
+  const c = crewState(), pl = (!coachLocked() && c.cplan) || c.plan, se = seasonOf(c) || (c.plan && c.plan.season) || null;
   const tr = se ? seasonTrainings(se).find(t => t.d >= today()) : null;
   const ss = pl && Array.isArray(pl.s) ? pl.s.map(x => ({ d: addDays(pl.w, x.day), k: COACH_SESS.find(y => y.id === x.k), txt: x.txt })).filter(x => x.d >= today()).sort((a, b) => a.d < b.d ? -1 : 1)[0] : null;
   const nx = ss && (!tr || ss.d <= tr.d) ? { d: ss.d, t: ss.k ? ss.k.name : "Termin", s: ss.txt || "" } : tr ? { d: tr.d, t: "Team-Training", s: `Phase «${tr.ph.name}»` } : null;
@@ -8737,9 +8737,9 @@ const crewUi = { code: "", share: "", pick: null, plan: "" };
 function crewState() {
   // Fehlende Felder ergänzen, ohne ein neues Objekt zu bauen: sonst gehen Änderungen an einer älteren Referenz verloren
   if (!state.crew || typeof state.crew !== "object") state.crew = {};
-  const D = { me: "", members: {}, coach: false, lview: false, clog: {}, check: {}, lead: "", name: "", notes: {}, hist: {}, cplan: null, plan: null, season: null, sess: [], link: {}, sent: null, pq: {}, board: null, ciAt: "" };
+  const D = { me: "", members: {}, coach: false, lview: false, clog: {}, check: {}, lead: "", name: "", notes: {}, hist: {}, cplan: null, plan: null, season: null, sess: [], link: {}, sent: null, pq: {}, board: null, ciAt: "", src: {} };
   Object.keys(D).forEach(k => { if (!(k in state.crew)) state.crew[k] = D[k]; });
-  ["members", "notes", "hist", "link", "clog", "check", "pq"].forEach(k => { if (!state.crew[k] || typeof state.crew[k] !== "object") state.crew[k] = {}; });
+  ["members", "notes", "hist", "link", "clog", "check", "pq", "src"].forEach(k => { if (!state.crew[k] || typeof state.crew[k] !== "object") state.crew[k] = {}; });
   return state.crew;
 }
 const crewKey = k => String(k || "").normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 12);
@@ -8835,6 +8835,9 @@ async function crewImport(text, quiet) {
 // Inhalt ist derselbe Team-Code wie beim Kopieren (nur Kürzel und Zahlen); beim Einlesen läuft er durch dieselbe Prüfung (crewClean, coachPlanClean).
 const TeamAuto = { last: "", lastIn: "", timer: null, busy: false, at: 0, n: 0, err: "" };
 const teamAutoShared = () => IN_VIEWER && !SYNC_AUTO && !SYNC_HELPER;
+// Coach ist nur die Nutzerin in ihrer eigenen App. In der Freundesversion gibt es keinen Coach-Schalter und keinen eigenen Coach-Plan
+// (Wunsch der Nutzerin 30.12.2026: Eine Freundin hatte sich versehentlich als Coach eingetragen).
+const coachLocked = () => teamAutoShared();
 const teamAutoOn = () => !!(Cloud.ready && Cloud.db && Cloud.uid);
 function teamAutoKick() {
   if (!teamOn()) return;
@@ -8847,7 +8850,7 @@ async function teamAutoOut() {
   TeamAuto.busy = true;
   try {
     const code = await crewEncode(crewMine(), "RC1");
-    const plan = c.cplan ? await crewEncode(coachPlanOut(), "RCP1") : "";
+    const plan = c.cplan && !coachLocked() ? await crewEncode(coachPlanOut(), "RCP1") : "";
     const sig = code + "|" + plan;
     if (sig !== TeamAuto.last) {
       const doc = { code, plan, at: Date.now() };
@@ -8860,7 +8863,16 @@ async function teamAutoOut() {
   TeamAuto.busy = false;
 }
 async function teamAutoIn(items) {
-  const list = (Array.isArray(items) ? items : []).filter(x => x && typeof x === "object").slice(0, 40);
+  let list = (Array.isArray(items) ? items : []).filter(x => x && typeof x === "object").slice(0, 40);
+  // Kürzel je Quelle (src = Dokument einer Person). Wer sein Kürzel ändert, verschwindet mit dem alten Kürzel aus der Liste,
+  // und ein Eintrag mit demselben Kürzel wie der Coach zählt nicht doppelt (Wunsch der Nutzerin 30.12.2026: eine Freundin stand zweimal drin).
+  const c = crewState(), ks = {};
+  for (const x of list) { if (typeof x.src !== "string" || typeof x.code !== "string") continue;
+    try { const r = await crewDecode(x.code); const k = r && !r.plan && !r.team && r.data ? crewKey(r.data.k) : ""; if (k) ks[x.src] = k; } catch (e) {} }
+  if (ks.coach) list = list.filter(x => !(typeof x.src === "string" && x.src !== "coach" && ks[x.src] === ks.coach));
+  const now = new Set(Object.values(ks)); let drop = 0;
+  Object.entries(ks).forEach(([sr, k]) => { const o = c.src[sr]; if (o && o !== k && !now.has(o) && c.members[o] && !c.members[o].man) { delete c.members[o]; delete c.link[o]; drop++; } c.src[sr] = k; });
+  if (drop) { saveCore(); if (typeof currentTabSafe === "function" && currentTabSafe() === "crew") renderCrew(); }
   const text = list.map(x => [typeof x.code === "string" ? x.code : "", typeof x.plan === "string" ? x.plan : ""].join(" ")).join(" ").slice(0, 2000000);
   const sig = text; if (!text.trim() || sig === TeamAuto.lastIn) return;
   TeamAuto.lastIn = sig;
@@ -8875,7 +8887,7 @@ function teamAutoStart() {
   if (!teamAutoShared() && Cloud.base) Cloud.base.doc("coach-inbox").onSnapshot(snap => { if (snap.exists) coachInboxTake(snap.data()); }, () => {});
   if (!Cloud.db || !Cloud.uid) return;
   try {
-    if (teamAutoShared()) Cloud.db.collection("team").onSnapshot(q => teamAutoIn(q.docs.filter(d => d.id !== Cloud.uid).map(d => d.data())), () => {});
+    if (teamAutoShared()) Cloud.db.collection("team").onSnapshot(q => teamAutoIn(q.docs.filter(d => d.id !== Cloud.uid).map(d => Object.assign({}, d.data(), { src: d.id }))), () => {});
     else Cloud.base.doc("team-inbox").onSnapshot(snap => { if (snap.exists) { const d = snap.data(); teamAutoIn(d && d.items); } }, () => {});
   } catch (e) {}
   teamAutoKick();
@@ -8888,7 +8900,7 @@ function crewAll() {
   return [me].concat(Object.values(c.members).sort((a, b) => a.k.localeCompare(b.k)));
 }
 // Team-Rolle (Coach, Teamleader): Coach ist, wer den Plan macht (eigene App: Plan angelegt; sonst laut Plan-Code oder Team-Code), Teamleader laut Plan
-function crewCoachKey() { const c = crewState(); if (c.cplan || c.coach) return crewKey(c.me); if (c.plan && c.plan.by) return crewKey(c.plan.by); const m = Object.values(c.members || {}).find(x => x.ro === "coach"); return m ? m.k : ""; }
+function crewCoachKey() { const c = crewState(); if (!coachLocked() && (c.cplan || c.coach)) return crewKey(c.me); if (c.plan && c.plan.by) return crewKey(c.plan.by); return ""; }   // Wunsch der Nutzerin 30.12.2026: Coach ist nur sie, eine Angabe «Coach» in fremden Team-Codes zählt nicht
 function crewLeadKey() { const c = crewState(); if (c.lead) return crewKey(c.lead); const m = Object.values(c.members || {}).find(x => x.ro === "lead"); return m ? m.k : ""; }
 function crewRoleOf(k) { k = crewKey(k); if (!k) return ""; return k === crewCoachKey() ? "Coach" : k === crewLeadKey() ? "Teamleader" : ""; }
 // Wunsch der Nutzerin: Der Teamleader bekommt ein goldenes Krönchen hinter dem Namen.
@@ -9261,7 +9273,7 @@ function prepClean(o) {
 // Welche Vorbereitung gilt? Die selbst geplante (Coach), sonst die aus dem Plan vom Coach. Nach dem Trainingstag verschwindet sie.
 function prepNow() {
   if (!teamOn()) return null;
-  const c = crewState(), own = c.cplan && prepClean(c.cplan.p), got = c.plan && prepClean(c.plan.p), p = own || got;
+  const c = crewState(), own = !coachLocked() && c.cplan && prepClean(c.cplan.p), got = c.plan && prepClean(c.plan.p), p = own || got;
   if (!p || p.d < today()) return null;
   return { p, l: lessonById(p.l), by: own ? "" : (c.plan.by || ""), own: !!own };
 }
@@ -9394,7 +9406,7 @@ document.addEventListener("click", async e => {
     const pp = c.cplan && prepClean(c.cplan.p); if (!pp) return; const se = seasonOf(c), t = prepChatText(pp, se ? seasonPhaseAt(se, pp.d) : null); crewUi.prepText = t;
     try { await navigator.clipboard.writeText(t); toast("Kopiert. Jetzt im Gruppenchat einfügen."); } catch (err) { toast("Kopieren nicht möglich, bitte im Feld markieren"); }
     renderCrew();
-  } else if (a === "guide") { c.coach = true; UIFOLD["crew-prep"] = true; save(); showTab("crew"); window.scrollTo({ top: 0 }); }
+  } else if (a === "guide") { if (coachLocked()) return; c.coach = true; UIFOLD["crew-prep"] = true; save(); showTab("crew"); window.scrollTo({ top: 0 }); }
   else if (a === "qstart") { prepQuizStart(b.dataset.l); rr(); }
   else if (a === "qa" && prepQ && prepQ.pick === null) { const { q } = prepQItem(); prepQ.pick = +b.dataset.n; if (prepQ.pick === q.a) prepQ.s++; rr(); }
   else if (a === "qnext" && prepQ) {
@@ -9730,9 +9742,9 @@ document.addEventListener("click", async e => {
 function renderCrew() {
   const el = $("#crewBody"); if (!el) return;
   const P = crewAll(), c = crewState();
-  const isLead = crewRoleOf(c.me) === "Teamleader", view = c.coach ? "coach" : isLead && c.lview ? "lead" : "team";
+  const isLead = crewRoleOf(c.me) === "Teamleader", view = c.coach && !coachLocked() ? "coach" : isLead && c.lview ? "lead" : "team";
   const segB = (v, label) => `<button type="button" data-crew="view" data-v="${v}" aria-pressed="${view === v}" class="${view === v ? "on" : ""}">${label}</button>`;
-  const head = `<div class="crewtop">${c.name ? `<h2 class="crewteam">${esc(c.name)}</h2>` : ""}<div class="seg" role="group" aria-label="Ansicht">${segB("team", "Team")}${isLead ? segB("lead", "Teamleader") : ""}${segB("coach", icon("team") + "Coach")}</div></div>`;
+  const head = `<div class="crewtop">${c.name ? `<h2 class="crewteam">${esc(c.name)}</h2>` : ""}<div class="seg" role="group" aria-label="Ansicht">${segB("team", "Team")}${isLead ? segB("lead", "Teamleader") : ""}${coachLocked() ? "" : segB("coach", icon("team") + "Coach")}</div></div>`;
   el.innerHTML = head + crewHintsHtml(P) + (view === "coach" ? "" : prepCardHtml()) + crewPlanCardHtml(false) + (P.length >= 2 ? sessHtml(P) : "") + (view === "coach" ? seasonHtml(P) + prepGuideHtml(P) + boardHtml() + coachHtml(P) + foldHtml("crew-dash", "Team-Dashboard", crewDashHtml(P), { icon: "dashboard", sub: "Rollen, Pool, Lernstand, Teamthema" }) : view === "lead" ? leaderHtml(P) : crewDashHtml(P)) + (P.length ? heroPicksHtml(P) : "") + crewSetupHtml() + crewAddHtml() + crewShareHtml();
 }
 document.addEventListener("input", e => {
@@ -9789,7 +9801,7 @@ document.addEventListener("click", async e => {
   } else if (a === "ccheck") {
     const n = +b.dataset.n; if (n) c.check[b.dataset.k] = addDays(today(), n); else delete c.check[b.dataset.k]; save(); renderCrew();
   } else if (a === "view") {
-    const v = b.dataset.v; c.coach = v === "coach" || v === "1"; c.lview = v === "lead"; save(); renderCrew();
+    const v = b.dataset.v; c.coach = !coachLocked() && (v === "coach" || v === "1"); c.lview = v === "lead"; save(); renderCrew();
   } else if (a === "lead") {
     c.lead = crewKey(c.lead) === b.dataset.k ? "" : crewKey(b.dataset.k); crewUi.plan = ""; save(); renderCrew();
   } else if (a === "sadd" || a === "sdef") {
