@@ -3024,7 +3024,7 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 @media (prefers-reduced-motion: no-preference) { :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) .nowact .btn:first-child { animation: dspulse 2s ease-in-out infinite; } }
 :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) .lesson-stats > div { background: rgba(0,0,0,.45); border-color: color-mix(in srgb, var(--dgl) 30%, transparent); }
 /* ---------- Überarbeitung 30.12.2026 (Wunsch der Nutzerin): Lichtstrahlen statt gleichmässiger Streifen, Figuren nach Gesicht ausgerichtet ---------- */
-:root { --beams: conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 1.5deg, rgba(0,0,0,0.41) 5.4deg, rgba(0,0,0,0.9) 8deg, rgba(0,0,0,0.41) 10.6deg, transparent 14.5deg, transparent 34.5deg, rgba(0,0,0,0.20) 36.6deg, rgba(0,0,0,0.45) 38deg, rgba(0,0,0,0.20) 39.4deg, transparent 41.5deg, transparent 48deg, rgba(0,0,0,0.34) 54deg, rgba(0,0,0,0.75) 58deg, rgba(0,0,0,0.34) 62deg, transparent 68deg, transparent 92.5deg, rgba(0,0,0,0.23) 95.2deg, rgba(0,0,0,0.5) 97deg, rgba(0,0,0,0.23) 98.8deg, transparent 101.5deg, transparent 113.5deg, rgba(0,0,0,0.43) 118deg, rgba(0,0,0,0.95) 121deg, rgba(0,0,0,0.43) 124deg, transparent 128.5deg, transparent 155deg, rgba(0,0,0,0.18) 156.8deg, rgba(0,0,0,0.4) 158deg, rgba(0,0,0,0.18) 159.2deg, transparent 161deg, transparent 165deg, rgba(0,0,0,0.32) 171.6deg, rgba(0,0,0,0.7) 176deg, rgba(0,0,0,0.32) 180.4deg, transparent 187deg, transparent 213deg, rgba(0,0,0,0.23) 215.4deg, rgba(0,0,0,0.5) 217deg, rgba(0,0,0,0.23) 218.6deg, transparent 221deg, transparent 231deg, rgba(0,0,0,0.41) 235.2deg, rgba(0,0,0,0.9) 238deg, rgba(0,0,0,0.41) 240.8deg, transparent 245deg, transparent 262deg, rgba(0,0,0,0.27) 267.4deg, rgba(0,0,0,0.6) 271deg, rgba(0,0,0,0.27) 274.6deg, transparent 280deg, transparent 299.5deg, rgba(0,0,0,0.20) 301.6deg, rgba(0,0,0,0.45) 303deg, rgba(0,0,0,0.20) 304.4deg, transparent 306.5deg, transparent 316.5deg, rgba(0,0,0,0.36) 321.6deg, rgba(0,0,0,0.8) 325deg, rgba(0,0,0,0.36) 328.4deg, transparent 333.5deg, transparent 360deg); --beamfade: radial-gradient(closest-side, transparent 9%, #000 24%, rgba(0,0,0,.55) 55%, transparent 100%); }
+:root { --beams: conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 1.5deg, rgba(0,0,0,0.41) 5.4deg, rgba(0,0,0,0.9) 8deg, rgba(0,0,0,0.41) 10.6deg, transparent 14.5deg, transparent 34.5deg, rgba(0,0,0,0.20) 36.6deg, rgba(0,0,0,0.45) 38deg, rgba(0,0,0,0.20) 39.4deg, transparent 41.5deg, transparent 48deg, rgba(0,0,0,0.34) 54deg, rgba(0,0,0,0.75) 58deg, rgba(0,0,0,0.34) 62deg, transparent 68deg, transparent 92.5deg, rgba(0,0,0,0.23) 95.2deg, rgba(0,0,0,0.5) 97deg, rgba(0,0,0,0.23) 98.8deg, transparent 101.5deg, transparent 113.5deg, rgba(0,0,0,0.43) 118deg, rgba(0,0,0,0.95) 121deg, rgba(0,0,0,0.43) 124deg, transparent 128.5deg, transparent 155deg, rgba(0,0,0,0.18) 156.8deg, rgba(0,0,0,0.4) 158deg, rgba(0,0,0,0.18) 159.2deg, transparent 161deg, transparent 165deg, rgba(0,0,0,0.32) 171.6deg, rgba(0,0,0,0.7) 176deg, rgba(0,0,0,0.32) 180.4deg, transparent 187deg, transparent 213deg, rgba(0,0,0,0.23) 215.4deg, rgba(0,0,0,0.5) 217deg, rgba(0,0,0,0.23) 218.6deg, transparent 221deg, transparent 231deg, rgba(0,0,0,0.41) 235.2deg, rgba(0,0,0,0.9) 238deg, rgba(0,0,0,0.41) 240.8deg, transparent 245deg, transparent 262deg, rgba(0,0,0,0.27) 267.4deg, rgba(0,0,0,0.6) 271deg, rgba(0,0,0,0.27) 274.6deg, transparent 280deg, transparent 299.5deg, rgba(0,0,0,0.20) 301.6deg, rgba(0,0,0,0.45) 303deg, rgba(0,0,0,0.20) 304.4deg, transparent 306.5deg, transparent 316.5deg, rgba(0,0,0,0.36) 321.6deg, rgba(0,0,0,0.8) 325deg, rgba(0,0,0,0.36) 328.4deg, transparent 333.5deg, transparent 360deg); --beamfade: radial-gradient(closest-side, transparent 22%, #000 42%, rgba(0,0,0,.55) 66%, transparent 100%);   /* Mitte der Strahlen unsichtbar (Wunsch der Nutzerin 30.12.2026) */ }
 .easyx[data-glow="ds"] .dshead { --ax: 76%; --ay: 80px; --hh: 76px; --rs: 620px; min-height: 236px; }
 .easyx[data-glow="ds"] .dstile { --ax: 77%; --ay: 44px; --hh: 48px; --rs: 330px; height: 132px; }
 .easyx[data-glow="ds"] :is(.dsfig, .dsimg:not(.sm):not(.av)) { left: var(--ax); top: var(--ay); right: auto; bottom: auto; height: calc(var(--hh) / var(--hf, .22)); width: auto;
@@ -3035,7 +3035,7 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 .easyx[data-glow="ds"] :is(.dshead, .dstile) { background: #07070b; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 22px color-mix(in srgb, var(--gl) 26%, transparent), 0 8px 24px -14px var(--gl); border-color: color-mix(in srgb, var(--gl) 38%, transparent); }
 .easyx[data-glow="ds"] :is(.dshead, .dstile) > .dsstage { position: absolute; inset: 0; z-index: 0; background: radial-gradient(62% 95% at var(--ax) var(--ay), color-mix(in srgb, var(--gl) 46%, transparent), transparent 100%),
   radial-gradient(95% 70% at 100% 108%, color-mix(in srgb, var(--gl2) 95%, transparent), transparent 100%), linear-gradient(100deg, #07070b 30%, color-mix(in srgb, var(--gl) 16%, #07070b)); }
-.easyx[data-glow="ds"] .dsrays::before, .easyx[data-glow="ds"] .dstile .dsrays::before { left: var(--ax); top: var(--ay); right: auto; width: calc(var(--rs) * .5); height: calc(var(--rs) * .5); translate: -50% -50%; filter: none; opacity: .85;
+.easyx[data-glow="ds"] .dsrays::before, .easyx[data-glow="ds"] .dstile .dsrays::before { left: var(--ax); top: var(--ay); right: auto; width: calc(var(--rs) * .5); height: calc(var(--rs) * .5); translate: -50% -50%; filter: none; opacity: .45;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--gl) 55%, #fff) 0%, color-mix(in srgb, var(--gl) 60%, transparent) 34%, transparent 100%); }
 .easyx[data-glow="ds"] .dsrays::after, .easyx[data-glow="ds"] .dstile .dsrays::after { left: var(--ax); top: var(--ay); right: auto; width: var(--rs); height: var(--rs); translate: -50% -50%; transform-origin: 50% 50%; opacity: .62; background: color-mix(in srgb, var(--gl) 72%, #fff);
   -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
@@ -3054,6 +3054,9 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 @media (min-width: 700px) { .easyx[data-glow="ds"] .dshead { --ay: 96px; --hh: 84px; --rs: 860px; } .easyx[data-glow="ds"] .dstile { --ay: 56px; --hh: 58px; --rs: 460px; height: 150px; } }
 @media (prefers-reduced-motion: no-preference) { .easyx[data-glow="ds"] .dshead .dsrays::after { animation: beamspin 110s linear infinite; } }
 @keyframes beamspin { to { rotate: 360deg; } }
+/* Wunsch der Nutzerin 30.12.2026: Figuren mit Glow hervorheben, viel Kontrast, Schatten */
+.easyx[data-glow="ds"] :is(.dsfig, .dsimg:not(.sm):not(.av)) { filter: contrast(1.1) saturate(1.12) drop-shadow(0 0 1px color-mix(in srgb, var(--gl) 55%, #fff)) drop-shadow(0 0 10px color-mix(in srgb, var(--gl) 85%, transparent)) drop-shadow(0 0 22px color-mix(in srgb, var(--gl) 45%, transparent)) drop-shadow(-9px 12px 12px rgba(0,0,0,.75)); }
+.easyx[data-glow="ds"] .dstile .dsstage { box-shadow: inset 0 -30px 40px -20px rgba(0,0,0,.85), inset 24px 0 40px -24px rgba(0,0,0,.8); }
 /* Dieselben Strahlen in Gold/Violett sowie auf Profil und Helden */
 .easyx .easyhead.x .fx::after { left: 74%; top: 38%; right: auto; width: 640px; height: 640px; translate: -50% -50%; opacity: .5; background: color-mix(in srgb, var(--g1) 75%, #fff);
   -webkit-mask-image: var(--beams), var(--beamfade); -webkit-mask-composite: source-in; mask-image: var(--beams), var(--beamfade); mask-composite: intersect; }
@@ -7784,8 +7787,27 @@ function frameApply(root) {
     const px = tw / 2 - v.cx * bw, py = th * top - v.t * bh;
     el.style.backgroundSize = `${Math.round(bw)}px auto`; el.style.backgroundPosition = `${Math.round(Math.min(0, Math.max(tw - bw, px)))}px ${Math.round(Math.min(th * top, py))}px`; }));
 }
+// Wunsch der Nutzerin 30.12.2026: Figuren passen in den Rahmen, die Lichtstrahlen sitzen genau hinter dem Kopf.
+// Grösse aus dem Kopf (HERO_FOCUS), aber begrenzt auf die Kachel; oben bleibt der Kopf ganz sichtbar, rechts keine Lücke.
+const dsFitMode = () => ["face", "half", "full"].includes((state.settings || {}).dsFit) ? state.settings.dsFit : "half";
+function dsFit(im) {
+  const box = im.closest(".dstile, .dshead"); if (!box) return;
+  const go = () => { const T = box.clientHeight, W = box.clientWidth, mode = dsFitMode(); if (!T || !W || !im.naturalWidth) return;
+    if (mode === "face") { im.style.removeProperty("left"); im.style.removeProperty("top"); im.style.removeProperty("height"); im.style.removeProperty("transform"); box.style.removeProperty("--ax"); box.style.removeProperty("--ay"); return; }
+    const ar = im.naturalWidth / im.naturalHeight, f = heroFocus(box.dataset.tint || ""), cs = getComputedStyle(box), big = box.classList.contains("dshead");
+    const hh = parseFloat(cs.getPropertyValue("--hh")) || (big ? 76 : 48), ax = (big ? .76 : .77) * W, ay = big ? T * .36 : T * .38;
+    let H, top;
+    if (mode === "full") { H = T * .97; top = T - H; }
+    else { H = Math.min(T * 1.6, Math.max(T * 1.15, .85 * hh / f[2])); top = Math.max(big ? 8 : 6, Math.min(ay - f[1] * H, T - H)); }   // zwischen nah (Gesicht) und Oberkörper, Kopf oben nie abgeschnitten
+    let left = ax - f[0] * H * ar; if (left + H * ar < W) left = W - H * ar;
+    im.style.left = Math.round(left) + "px"; im.style.top = Math.round(top) + "px"; im.style.height = Math.round(H) + "px"; im.style.transform = "none";
+    box.style.setProperty("--ax", Math.round(left + f[0] * H * ar) + "px"); box.style.setProperty("--ay", Math.round(top + f[1] * H) + "px"); };
+  if (im.complete) go(); else im.addEventListener("load", go, { once: true });
+}
+function dsFitAll(root) { (root || document).querySelectorAll('.easyx[data-glow="ds"] :is(img.dsfig, img.dsimg:not(.sm):not(.av))').forEach(dsFit); }
+window.addEventListener("resize", () => { clearTimeout(dsFitAll.t); dsFitAll.t = setTimeout(() => dsFitAll(), 150); });
 function tintApply(root) {
-  frameApply(root);
+  frameApply(root); dsFitAll(root);
   (root || document).querySelectorAll("[data-tint]").forEach(el => (el.closest('.easyx[data-glow="ds"]') ? heroHue : heroTint)(el.dataset.tint, v => { if (v) el.style.setProperty("--tint", `rgb(${v.join(",")})`); const t2 = HUE2[el.dataset.tint]; if (t2) el.style.setProperty("--tint2", t2); }));
 }
 function nextTrainingHtml() {
