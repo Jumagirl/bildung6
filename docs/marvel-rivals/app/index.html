@@ -444,6 +444,7 @@ textarea { min-height: 76px; resize: vertical; }
 .kda { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+button, input, select, textarea { font-family: inherit; }
 .chip {
   border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
   border-radius: 999px; padding: 5px 12px; font-size: .8rem; cursor: pointer; user-select: none; transition: all .15s;
@@ -2938,7 +2939,7 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 .easyx[data-glow="ds"] .dsrays::before { content: ""; position: absolute; right: -12%; top: -35%; width: 80%; height: 150%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--gl) 75%, #fff 15%) 0%, color-mix(in srgb, var(--gl) 35%, transparent) 38%, transparent 72%); filter: blur(4px); opacity: .8; }
 .easyx[data-glow="ds"] .dsrays::after { content: ""; position: absolute; right: -30%; top: -60%; width: 125%; height: 220%;
-  background: repeating-conic-gradient(from 200deg at 68% 42%, color-mix(in srgb, var(--gl) 38%, transparent) 0 3deg, transparent 3deg 11deg);
+  background: radial-gradient(closest-side at 68% 42%, color-mix(in srgb, var(--gl) 30%, transparent), transparent 70%);   /* ohne Streifen (Wunsch der Nutzerin) */
   -webkit-mask-image: radial-gradient(closest-side at 68% 42%, #000 10%, transparent 85%); mask-image: radial-gradient(closest-side at 68% 42%, #000 10%, transparent 85%); opacity: .5; }
 .easyx[data-glow="ds"] .dstile .dsrays::before { right: -18%; top: -40%; width: 85%; height: 170%; opacity: .6; }
 .easyx[data-glow="ds"] .dstile .dsrays::after { opacity: .35; }
@@ -2973,10 +2974,15 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfstats b { font-size: 1.9rem; text-shadow: 0 0 10px color-mix(in srgb, var(--dgl) 60%, transparent); }
 :root[data-ds]:not([data-theme="light"]) #tab-profile .pfstats > div { background: rgba(0,0,0,.45); border: 1px solid color-mix(in srgb, var(--dgl) 22%, transparent); border-radius: 12px; }
 :root[data-ds]:not([data-theme="light"]) #tab-heroes .hrv { font-family: var(--dsh); font-weight: 400; font-size: 1.1rem; }
+/* Zahlen in einer Schrift mit klarer 1 (Wunsch der Nutzerin: Zahlen waren schwer lesbar) */
+:root[data-ds]:not([data-theme="light"]) #tab-profile :is(.pfwr b, .pfstats b, .pfkda b, .pfwl b), :root[data-ds]:not([data-theme="light"]) #tab-heroes .hrv { font-family: "Barlow", "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700 !important; letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }
+:root[data-ds]:not([data-theme="light"]) #tab-profile .pfwr b { font-size: 3.2rem; }
+:root[data-ds]:not([data-theme="light"]) #tab-profile .pfstats b { font-size: 1.7rem; }
+:root[data-ds]:not([data-theme="light"]) #tab-profile .card.hasart > .cardart.big { height: 180px; width: 48%; opacity: .85; }
 /* Figur im Profil und in der Heldenkarte: leuchtender Rand und Lichtschein dahinter */
 :root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart > .cardart.big { z-index: 1; filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--dgl) 90%, #fff)) drop-shadow(0 0 14px color-mix(in srgb, var(--dgl) 70%, transparent)); }
 :root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { content: ""; position: absolute; z-index: 0; right: -15%; top: -25%; width: 75%; height: 300px; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--dgl) 60%, #fff 10%) 0%, color-mix(in srgb, var(--dgl) 28%, transparent) 40%, transparent 72%), repeating-conic-gradient(from 200deg at 55% 45%, color-mix(in srgb, var(--dgl) 22%, transparent) 0 3deg, transparent 3deg 11deg);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--dgl) 60%, #fff 10%) 0%, color-mix(in srgb, var(--dgl) 28%, transparent) 40%, transparent 72%);
   -webkit-mask-image: radial-gradient(closest-side at 55% 45%, #000 20%, transparent 95%); mask-image: radial-gradient(closest-side at 55% 45%, #000 20%, transparent 95%); opacity: .85; }
 :root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart > :not(.cardart) { position: relative; z-index: 2; }
 @media (prefers-reduced-motion: no-preference) { :root[data-ds]:not([data-theme="light"]) :is(#tab-profile, #tab-heroes) .card.hasart::before { animation: breathe 5s ease-in-out infinite; } }
@@ -3007,7 +3013,7 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard:not(.easyx *) { overflow: hidden; background: radial-gradient(60% 60% at 85% 100%, color-mix(in srgb, var(--dgl) 55%, transparent), transparent 70%), radial-gradient(60% 60% at 25% 100%, color-mix(in srgb, var(--dgl) 22%, transparent), transparent 70%), #060606;
   border-color: color-mix(in srgb, var(--dgl) 45%, transparent); box-shadow: inset 0 0 26px color-mix(in srgb, var(--dgl) 50%, transparent); }
 :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *)::before { content: ""; position: absolute; z-index: 0; right: -15%; top: 0; width: 80%; height: 100%; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--dgl) 60%, #fff 10%) 0%, color-mix(in srgb, var(--dgl) 28%, transparent) 40%, transparent 72%), repeating-conic-gradient(from 200deg at 55% 50%, color-mix(in srgb, var(--dgl) 24%, transparent) 0 3deg, transparent 3deg 11deg);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--dgl) 60%, #fff 10%) 0%, color-mix(in srgb, var(--dgl) 28%, transparent) 40%, transparent 72%);
   -webkit-mask-image: radial-gradient(closest-side at 55% 50%, #000 20%, transparent 95%); mask-image: radial-gradient(closest-side at 55% 50%, #000 20%, transparent 95%); opacity: .85; }
 @media (prefers-reduced-motion: no-preference) { :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *)::before { animation: breathe 5s ease-in-out infinite; } }
 :root[data-ds]:not([data-theme="light"]) #todayBody .nowcard.hasart:not(.easyx *) > .cardart.big { z-index: 1; filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--dgl) 90%, #fff)) drop-shadow(0 0 14px color-mix(in srgb, var(--dgl) 70%, transparent)); }
