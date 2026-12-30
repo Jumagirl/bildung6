@@ -1735,8 +1735,9 @@ td.num, th.num { font-variant-numeric: tabular-nums; }
   --surface: #19191b; --surface-2: #222225; --surface-3: #2d2d31;
   --text: #f4f4f5; --text-2: #c6c6cb; --muted: #8e8e95;
   --border: rgba(255, 255, 255, 0.075); --grid: #262629;
-  --accent: #e9c25c; --accent-2: #e9c25c; --accent-strong: #f3d784; --accent-text: #141414; --accent-soft: rgba(233, 194, 92, 0.11); --glow: transparent;
-  --gold: #e9c25c; --gold-soft: rgba(233, 194, 92, 0.13);
+  /* Akzente weiss statt Gold (Wunsch der Nutzerin 30.12.2026: «Akzente bitte immer weiss»). Das Krönchen und das Logo bleiben golden. */
+  --accent: #ffffff; --accent-2: #ffffff; --accent-strong: #ffffff; --accent-text: #141414; --accent-soft: rgba(255, 255, 255, 0.10); --glow: transparent;
+  --gold: #ffffff; --gold-soft: rgba(255, 255, 255, 0.12);
   --vanguard: #5aa2ff; --duelist: #ff7d4f; --strategist: #39d68a;
   --cv-van: #4290f0; --cv-due: #ea6a36; --cv-str: #1cae74;
   --good: #3cd46e; --good-text: #56e083; --bad: #f05454; --warn: #f2b33d;
@@ -1749,8 +1750,8 @@ td.num, th.num { font-variant-numeric: tabular-nums; }
   --bg: #f4f4f5; --surface: #ffffff; --surface-2: #f1f1f3; --surface-3: #e4e4e8;
   --text: #141416; --text-2: #45454c; --muted: #6c6c74;
   --border: rgba(0, 0, 0, 0.09); --grid: #ebebee;
-  --accent: #9a6a00; --accent-2: #9a6a00; --accent-strong: #7d5500; --accent-text: #ffffff; --accent-soft: rgba(154, 106, 0, 0.09);
-  --gold: #9a6a00; --gold-soft: rgba(154, 106, 0, 0.10);
+  --accent: #1d1d21; --accent-2: #1d1d21; --accent-strong: #000000; --accent-text: #ffffff; --accent-soft: rgba(0, 0, 0, 0.07);
+  --gold: #1d1d21; --gold-soft: rgba(0, 0, 0, 0.08);
   --vanguard: #2b74d6; --duelist: #d6582a; --strategist: #11986a;
   --cv-van: #2b74d6; --cv-due: #d6582a; --cv-str: #11986a;
   --good: #16924a; --good-text: #0f7a3c; --bad: #d43149; --warn: #a86b0a;
@@ -2060,7 +2061,8 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 
 .crewrole { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 600; letter-spacing: .02em; vertical-align: middle; border: 1px solid var(--border); color: var(--text); }
 .crewrole.co { border-color: var(--gold, var(--accent)); } .crewrole.ld { border-color: var(--gold, var(--accent)); }
-.crewrole .crown { width: 1.05em; height: 1.05em; margin: -2px 3px 0 -1px; vertical-align: middle; fill: var(--gold, var(--accent)); }
+.crewrole .crown { width: 1.05em; height: 1.05em; margin: -2px 3px 0 -1px; vertical-align: middle; fill: #e9c25c; }
+:root[data-theme="light"] .crewrole .crown { fill: #9a6a00; }
 .leadlist { display: grid; gap: 6px; } .leadrow { display: grid; grid-template-columns: minmax(0, 1.4fr) auto auto minmax(0, 1.2fr); gap: 6px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .leadrow:last-child { border-bottom: 0; } .leadrow > :last-child:empty { display: none; }
 @media (max-width: 560px) { .leadrow { grid-template-columns: minmax(0, 1fr) auto; } }
