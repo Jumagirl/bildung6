@@ -546,6 +546,74 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .swapsteps { margin: 0 0 8px; padding-left: 20px; }
 .tstep-off { display: none !important; }
 .pagehelp:empty { display: none; }
+/* Konter auf einen Blick */
+.kvsw { display: grid; gap: 8px; }
+.kvswr { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px 8px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; }
+.kvswe, .kvswt { display: flex; align-items: center; gap: 8px; min-width: 0; } .kvswt { justify-content: flex-end; text-align: right; }
+.kvswe .av.av { box-shadow: 0 0 0 2px var(--bad, #ff6b6b) !important; border-radius: 50% !important; width: 40px; height: 40px; flex: none; }
+.kvswt .av.av { box-shadow: 0 0 0 2px var(--good, #4ade80), 0 0 12px rgba(74,222,128,.4) !important; border-radius: 50% !important; width: 40px; height: 40px; flex: none; order: 2; }
+.kvswa svg, .kvarrow svg { width: 20px; height: 20px; color: var(--muted); transform: rotate(-90deg); }
+.kvswd { grid-column: 1 / -1; } .kvswd summary { cursor: pointer; color: var(--muted); }
+.kvswq { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 12px; border-radius: 14px; border: 1px solid var(--border); }
+.kvswq .av.av { width: 48px; height: 48px; border-radius: 50% !important; flex: none; } .kvswq .av.av:last-child { box-shadow: 0 0 0 2px var(--bad, #ff6b6b) !important; }
+.kvswq span { flex: 1; text-align: center; font-size: .9rem; }
+.kvtop .card-head { flex-wrap: wrap; gap: 8px; }
+.kvseg.kvseg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; margin-left: auto; background: none; }
+.kvseg.kvseg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 36px; box-shadow: none; }
+.kvseg.kvseg button.on { background: var(--accent, #fff); color: var(--accent-text, #141414); font-weight: 700; }
+.kvpick { display: grid; gap: 8px; margin-bottom: 4px; } .kvpick .chip .av { width: 22px; height: 22px; }
+.kvwheel.kvwheel { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1; margin: 6px auto 30px; overflow: visible; border: 0; background: none; box-shadow: none; padding: 0; }
+.kvlines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kvlines line { stroke-width: .55; }
+.kvwheel.anim .kvlines line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kvDraw .5s ease-out forwards; animation-delay: calc(var(--i) * 70ms); }
+.kvlines line.red { stroke: var(--bad, #ff6b6b); opacity: .75; } .kvlines line.green { stroke: var(--good, #4ade80); opacity: .75; }
+.kvc { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; text-align: center; width: 30%; }
+.kvwheel .kvc .av.av { width: clamp(60px, 18vw, 86px); height: clamp(60px, 18vw, 86px); border-radius: 50% !important; box-shadow: 0 0 0 3px var(--c), 0 0 26px color-mix(in srgb, var(--c) 70%, transparent) !important; }
+.kvc b { font-size: .85rem; line-height: 1.15; }
+.kvn { position: absolute; transform: translate(-50%, -30%); background: none; border: 0; padding: 0; color: inherit; display: grid; justify-items: center; width: 18%; cursor: pointer; }
+.kvwheel.anim .kvn { animation: kvPop .4s ease-out backwards; animation-delay: calc(120ms + var(--i) * 70ms); }
+.kvwheel .kvn .av.av { width: clamp(38px, 11vw, 54px); height: clamp(38px, 11vw, 54px); border-radius: 50% !important; box-shadow: 0 0 0 2px var(--bad, #ff6b6b), 0 0 12px rgba(255,107,107,.45) !important; transition: box-shadow .2s, transform .2s; }
+.kvwheel .kvn.green .av.av { box-shadow: 0 0 0 2px var(--good, #4ade80), 0 0 12px rgba(74,222,128,.4) !important; }
+.kvwheel .kvn.on .av.av { transform: scale(1.12); box-shadow: 0 0 0 3px #fff, 0 0 18px rgba(255,255,255,.6) !important; }
+.kvn:focus-visible { outline: none; } .kvn:focus-visible .av { box-shadow: 0 0 0 3px #fff; }
+.kvl { font-size: .64rem; line-height: 1.1; margin-top: 3px; text-align: center; width: 122%; justify-self: center; overflow-wrap: normal; hyphens: auto; color: var(--text-2, inherit); text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.kvwheel .kvq.kvq { display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; background: transparent; border: 2px dashed var(--bad, #ff6b6b); box-shadow: none !important; }
+.kvnone { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; }
+.kvleg { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 4px 0 6px; } .kvleg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.kvleg i.red { background: var(--bad, #ff6b6b); } .kvleg i.green { background: var(--good, #4ade80); }
+.kvhint { text-align: center; margin: 2px 0 0; }
+.kvwhy { border-left: 3px solid var(--border); background: var(--surface-2, rgba(127,127,127,.08)); border-radius: 10px; padding: 10px 12px; margin-top: 8px; animation: kvIn .25s ease-out; }
+.kvwhy p { margin: 4px 0; } .kvwhy.ok { border-left-color: var(--good, #4ade80); } .kvwhy.no { border-left-color: var(--bad, #ff6b6b); }
+.kvquiz { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.kvopts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.kvopt { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: inherit; text-align: left; font: inherit; font-size: .85rem; cursor: pointer; min-width: 0; }
+.kvopt span { min-width: 0; overflow-wrap: anywhere; } .kvopt .av { width: 28px; height: 28px; flex: none; }
+.kvopt.right { border-color: var(--good, #4ade80); box-shadow: 0 0 0 1px var(--good, #4ade80) inset; } .kvopt.wrong { border-color: var(--bad, #ff6b6b); box-shadow: 0 0 0 1px var(--bad, #ff6b6b) inset; }
+.kvtri { position: relative; width: 100%; max-width: 420px; aspect-ratio: 100 / 92; margin: 4px auto 0; color: #fff; }
+.kvtri svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kvarc { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
+.kvtri.anim .kvarc { stroke-dasharray: 1; stroke-dashoffset: 1; animation: kvDraw .7s ease-out forwards; animation-delay: calc(200ms + var(--i) * 250ms); }
+.kvtag { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; padding: 8px 10px; border-radius: 14px; background: var(--surface, #18181b); border: 1px solid var(--border); box-shadow: 0 0 18px rgba(255,255,255,.08); }
+.kvtri.anim .kvtag { animation: kvPop .4s ease-out backwards; }
+.kvtag b { font-size: .9rem; letter-spacing: .02em; color: var(--text, #fff); }
+.kvarl { position: absolute; transform: translate(-50%, -50%); color: var(--muted); max-width: 30%; text-align: center; line-height: 1.2; font-size: .72rem; }
+.kvav { display: inline-flex; vertical-align: middle; } .kvav .av.av { width: 22px; height: 22px; border-radius: 50% !important; margin-left: -5px; box-shadow: 0 0 0 2px var(--surface, #18181b); } .kvav .av:first-child { margin-left: 0; }
+.kvrulelist { display: grid; gap: 10px; margin-top: 10px; }
+.kvrule { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+.kvrule > p { grid-column: 1 / -1; margin: 0; } .kvside { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; } .kvrule .kvside:last-of-type { justify-content: flex-end; }
+.kvchip { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); font-size: .78rem; font-weight: 600; } .kvchip.t { border-color: var(--bad, #ff6b6b); }
+.kvarrow svg { width: 18px; height: 18px; }
+.kvults { display: grid; gap: 10px; }
+.kvult { border: 1px solid var(--border); border-left: 3px solid var(--c); border-radius: 12px; padding: 12px; animation: kvIn .3s ease-out; }
+.kvuh { display: flex; gap: 10px; align-items: center; } .kvuh > div { display: grid; } .kvuh .av.av { width: 44px; height: 44px; border-radius: 50% !important; box-shadow: 0 0 0 2px var(--c), 0 0 14px color-mix(in srgb, var(--c) 60%, transparent); }
+.kvuk { margin-top: 10px; display: grid; gap: 8px; } .kvukr { display: flex; gap: 8px; align-items: flex-start; } .kvukr > div { min-width: 0; } .kvukr .av { width: 28px; height: 28px; flex: none; }
+.kvprof { margin: 6px 0 10px; }
+@keyframes kvDraw { to { stroke-dashoffset: 0; } }
+@keyframes kvPop { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@keyframes kvIn { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .kvwheel .kvlines line, .kvtri .kvarc { animation: none !important; stroke-dashoffset: 0; } .kvn, .kvtag, .kvwhy, .kvult { animation: none !important; } }
+.still .kvlines line, .still .kvarc { animation: none !important; stroke-dashoffset: 0; } .still .kvn, .still .kvtag, .still .kvwhy, .still .kvult { animation: none !important; }
+:root[data-theme="light"] .kvtri { color: #1d1d21; }
 /* Einweisung: Teil hervorheben, Rest abdunkeln */
 .cm { position: fixed; inset: 0; z-index: 2000; pointer-events: auto; }
 .cm-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(4,4,8,.74), 0 0 0 2px #fff, 0 0 22px 4px rgba(255,255,255,.35); transition: left .25s, top .25s, width .25s, height .25s; pointer-events: none; }
@@ -3481,6 +3549,7 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 
 <!-- HEROES -->
 <section id="tab-teamups" hidden><div id="tuBody"></div></section>
+<section id="tab-konter" hidden><div id="kvBody"></div></section>
 <section id="tab-meta" hidden><div id="metaBody"></div></section>
 <section id="tab-bootcamp" hidden><div id="bootBody"></div></section>
 <section id="tab-watch" hidden><div id="watchBody"></div></section>
@@ -5474,6 +5543,7 @@ const TITLES = {
   team: ["Team & Counter", "Gegner eintragen, Wechsel prüfen"],
   quiz: ["Quiz", "Wissen abfragen und wiederholen"],
   lexicon: ["Lexikon", "Ults, Konter und Effekte erklärt"],
+  konter: ["Konter auf einen Blick", "Wer wen kontert, als Bild zum Einprägen"],
   heroes: ["Helden-Guide", "Alle Helden, ihre Counter und Tipps"],
   training: ["Training", "Aufwärmen, Aim und Routine"],
   goals: ["Woche", "Dein Wochenziel und alle Aufgaben"],
@@ -5497,7 +5567,7 @@ const TITLES = {
 // Die Seiten selbst (tab-…) bleiben unverändert.
 const AREAS = [
   { id: "today", label: "Heute", icon: "home", q: "Was ist jetzt dran?", info: "Was jetzt dran ist und dein Wochenziel", tabs: ["today", "goals", "crew"], home: true },
-  { id: "learn", label: "Lernen", icon: "book", q: "Was lerne und übe ich?", info: "Trainingsplan, Lektionen und Helden-Bootcamp; unter «Mehr»: Quiz, Training, Schwächen, Zuschauen und Lexikon", tabs: ["plan", "lessons", "bootcamp", "quiz", "training", "weak", "watch", "lexicon"], core: 3 },
+  { id: "learn", label: "Lernen", icon: "book", q: "Was lerne und übe ich?", info: "Trainingsplan, Lektionen und Helden-Bootcamp; unter «Mehr»: Quiz, Konter auf einen Blick, Training, Schwächen, Zuschauen und Lexikon", tabs: ["plan", "lessons", "bootcamp", "quiz", "konter", "training", "weak", "watch", "lexicon"], core: 3 },
   { id: "play", label: "Matches", icon: "play", q: "Wie spiele ich?", info: "Profil, Matches und Review; unter «Mehr»: Video-Review, Auswertung, Verlauf, Dashboard und Rang-Weg", tabs: ["profile", "log", "review", "video", "analysis", "progress", "dashboard", "squad", "top"], core: 3 },
   { id: "heroes", label: "Helden", icon: "heroes", q: "Wen spiele ich, gegen wen?", info: "Helden-Guide, Team & Counter und Meta; unter «Mehr»: Team-Ups", tabs: ["heroes", "team", "meta", "teamups"], core: 3 },
   { id: "all", label: "Alles", icon: "grid", q: "Was kann die App?", info: "Alle Seiten auf einen Blick, Daten & Sync und KI-Coach", tabs: ["hub", "data", "ai"] }
@@ -5542,7 +5612,7 @@ const firstTab = a => visTabs(a)[0] || a.tabs[0];
 const blockHideable = k => !!k && !/^(nug-|refl-)/.test(k) && k !== "pool";
 const blockHidden = k => blockHideable(k) && !!(state.settings.hideBlocks || {})[k];
 const plainText = h => String(h || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
-const NAV_LABEL = { profile: "Profil", video: "Video-Review", today: "Heute", plan: "Trainingsplan", lessons: "Lektionen", quiz: "Quiz", bootcamp: "Helden-Bootcamp", watch: "Zuschauen", review: "Review", top: "Rang-Weg", weak: "Schwächen", lexicon: "Lexikon", log: "Matches", analysis: "Auswertung", dashboard: "Dashboard", squad: "Squad", crew: "Mein Team", progress: "Verlauf", heroes: "Helden-Guide", team: "Team & Counter", meta: "Meta & Patch", teamups: "Team-Ups", maps: "Karten", goals: "Woche", training: "Training", ai: "KI-Coach", data: "Daten & Sync", hub: "Übersicht" };
+const NAV_LABEL = { profile: "Profil", video: "Video-Review", today: "Heute", plan: "Trainingsplan", lessons: "Lektionen", quiz: "Quiz", bootcamp: "Helden-Bootcamp", watch: "Zuschauen", review: "Review", top: "Rang-Weg", weak: "Schwächen", lexicon: "Lexikon", konter: "Konter-Bilder", log: "Matches", analysis: "Auswertung", dashboard: "Dashboard", squad: "Squad", crew: "Mein Team", progress: "Verlauf", heroes: "Helden-Guide", team: "Team & Counter", meta: "Meta & Patch", teamups: "Team-Ups", maps: "Karten", goals: "Woche", training: "Training", ai: "KI-Coach", data: "Daten & Sync", hub: "Übersicht" };
 const areaOf = tab => AREAS.find(a => a.tabs.includes(tab)) || AREAS[0];
 const areaLast = {};
 function renderNav(name) {
@@ -6773,6 +6843,7 @@ function heroProfileHtml(name) {
     <div class="swbox tip"><b class="swh">${icon("bulb")}Tipps</b>${tl(x.tipps)}</div>
     ${x.support_hinweis ? `<p class="small"><b>Als Support:</b> ${esc(x.support_hinweis)}</p>` : ""}
     ${x.synergie.length ? `<b class="small">Passt gut zu, und warum</b><ul>${x.synergie.map(s => `<li><b>${esc(s.held)}:</b> ${esc(s.warum)}</li>`).join("")}</ul>` : ""}
+    ${kvCounters(name).length || kvBeats(name).length ? `<div class="kvprof" data-h="${esc(name)}">${kvWheelHtml(name)}</div><button type="button" class="btn ghost small" data-kv="open" data-v="${esc(name)}" style="margin:0 0 10px">${icon("target")}Konter von ${esc(name)} üben</button>` : ""}
     ${x.counter.length ? `<b class="small">Wer ${esc(name)} kontert, laut Quellen</b>${counterSrcListHtml(name)}` : ""}
     ${(() => { const sa = strongAgainstSrc(name); return sa.length ? `<b class="small">Gegen wen ${esc(name)} laut Quellen stark ist</b><ul>${sa.slice(0, 8).map(c => `<li><b>${esc(c.target)}:</b> ${esc(c.warum)}${muNote(name, c.target)}</li>`).join("")}</ul>${sa.length > 8 ? `<p class="small muted" style="margin:0 0 6px">Und ${sa.length - 8} weitere.</p>` : ""}` : ""; })()}
     <details class="cp"><summary><span class="cp-name"><b>Profi-Tipps aus Videos</b> <span class="muted small">${proNotes().filter(n => n.hero === name).length}</span></span></summary><div class="cp-body" style="padding-left:14px">${proBodyHtml(name)}</div></details>
@@ -7980,6 +8051,7 @@ const HUB_DESC = {
   team: ["Gegner eintragen und einen Wechsel prüfen", "counter wechsel gegner"],
   meta: ["Was der Patch geändert hat und was gerade stark ist", "patch season tierliste"],
   teamups: ["Alle Team-Ups mit Partner und Verstärkung", "team-up partner"],
+  konter: ["Wer wen kontert, Spielstile und Ult-Konter als Bilder, zum Anschauen oder Üben", "counter konter rad ult spielstil bild"],
   data: ["Abgleich mit Rivals Data, Backup und Speicherort", "sync backup export import speichern"],
   ai: ["Deine Daten als fertiger Text für einen Chatbot", "ki chatbot prompt"],
   hub: ["Diese Seite: alles auf einen Blick", "übersicht"]
@@ -19893,6 +19965,7 @@ const PAGE_HELP = {
   review: ["Review", ["Reihenfolge: zuerst Matches mit Notiz, die noch nicht ausgewertet sind (am schnellsten), dann Matches, die zu deinen Schwächen passen, dann alle anderen. Die ersten davon sind deine Tagesmenge, unter «Wenn du Lust und Zeit hast» stehen die weiteren.", "Pro Match drei kleine Schritte: jedem Tod eine Ursache geben, eine Stärke wählen, einen eigenen Vorsatz schreiben. Erst dann kannst du das Match abschliessen.", "Im Trainingsplan gehört das Review zu einem Block. Der Block und der Tagesabschluss bleiben gesperrt, bis die Matches ausgewertet sind."]],
   video: ["Video-Review", ["Oben steht der Ablauf in drei Schritten: aufnehmen, am PC den Ordner wählen, anschauen. Die Haken zeigen, wo du stehst.", "«Videos in der Cloud»: Tipp auf «Highlights ansehen». Die App spielt nur die wichtigen Stellen. Das ganze Match lädst du am PC auf Knopfdruck hoch.", "Beim Anschauen markierst du mit einem Tipp: Tod (danach die Ursache), deine Ult (Wirkung), Gegner-Ult, Fights, gute Momente und Notizen. Ein Tipp auf eine Zeit springt fünf Sekunden davor.", "Unter «Funde» stehen die Vorschläge des PC-Programms. Du sagst «Stimmt» oder «Stimmt nicht».", "Fertig? «Auswertung abschliessen» übernimmt Todesursachen und Ults ins Match, wo dort noch nichts steht."]],
   weak: ["Schwächen", ["Die App sucht pro Held auffällige Zahlen in deinen letzten Matches (Standard 30, oben einstellbar: 12, 30, 60 oder alle) und zeigt passende Lektionen und Übungen.", "Eine Mission läuft über die nächsten 3 Matches mit dem Helden. Die App prüft sie allein aus deinen Zahlen.", "Das sind Hinweise aus kleinen Stichproben, keine Urteile."]],
+  konter: ["Konter auf einen Blick", ["Oben wählst du «Anschauen» (alles sichtbar) oder «Üben» (erst raten, dann aufdecken). Was du beim Üben nicht wusstest, kommt morgen wieder, Richtiges nach 2, 4, 8 … Tagen.", "«Wann wechsle ich?» nimmt die Strategists aus deinem Pool: Gegen diese Gegner wird es schwer, und zu diesem Helden rät der Wechsel-Berater. Unter «Warum?» stehen die Gründe aus den Quellen.", "Das Konter-Rad zeigt oben rot, wer einen Helden kontert, und unten grün, wen er kontert. Tipp auf ein Bild für den Grund.", "Der Spielstil-Kreis und die Ult-Konter darunter sind zum Einprägen. Spielstil-Regeln sind Faustregeln, keine Garantie."]],
   quiz: ["Quiz", ["Es gibt drei Arten: Counter-Training, Wissens-Check und Helden und Karten.", "Vor jeder Antwort schätzt du, wie sicher du bist. So merkst du, wo du dich überschätzt.", "Falsche Fragen kommen morgen wieder, richtige nach 1, 2, 4, 8 … Tagen."]]
 };
 const helpOpen = {};   // pro Seite: Hilfe offen (nur für diesen Besuch der App)
@@ -19909,6 +19982,195 @@ document.addEventListener("click", e => {
   if (e.target.closest("#helpBtn") && !PAGE_HELP[currentTab()]) { coachStart(currentTab(), {}); return; }
   if (e.target.closest("#helpBtn") || e.target.closest("[data-helpclose]")) { const n = currentTab(); helpOpen[n] = !helpOpen[n]; renderPageHelp(n); if (helpOpen[n]) window.scrollTo({ top: 0, behavior: "smooth" }); }
 });
+
+// ---------- Konter auf einen Blick: Lernbilder (Wunsch der Nutzerin 31.12.2026) ----------
+// Drei Bilder: Konter-Rad pro Held (aus PROF[..].counter, mit Quelle und Stand), Spielstil-Kreis (COUNTER_RULES, als Faustregel markiert)
+// und Ult-Konter (PROF[..].ult und .uk). Umschaltbar: «Anschauen» oder «Üben». Üben heisst erst raten, dann aufdecken; die Antworten
+// laufen über die Wiederholungs-Fächer (leitner, Kennung «KV|…»), Falsches kommt morgen wieder. Keine neuen Spielfakten.
+const KV_MAX = 6;
+const kvUi = { main: "", sq: null, hero: "", mode: "", q: null, done: {}, msg: null, rq: null, uq: null, uOpen: false, uf: "", un: 8, sel: null };
+const kvMode = () => kvUi.mode || (state.settings && state.settings.kvMode) || "see";
+const kvShuffle = a => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+const kvOk = n => !!heroByName(n);
+function kvCounters(h) { const seen = new Set(); return (((PROF[h] || {}).counter) || []).filter(c => kvOk(c.held) && c.held !== h && !seen.has(c.held) && seen.add(c.held)).slice(0, KV_MAX); }
+function kvBeats(h) { const seen = new Set(); return strongAgainstSrc(h).filter(c => kvOk(c.target) && c.target !== h && !seen.has(c.target) && seen.add(c.target)).slice(0, KV_MAX); }
+function kvWhy(att, tgt) {
+  const src = counterSrc(att, tgt);
+  if (src && !COUNTER_NOWHY.test(src.warum)) return { t: src.warum, from: `Heldenprofil von ${tgt}, Stand ${(PROF[tgt] || {}).stand || "unbekannt"}` };
+  const r = counterReasons(att, tgt)[0];
+  return r ? { t: r.why, from: "Faustregel der App (nicht aus der Quelle)" } : { t: "Die Quelle nennt keinen Grund.", from: `Heldenprofil von ${tgt}` };
+}
+const kvDefaultHero = () => kvUi.hero || poolHeroes().find(h => PROF[h]) || Object.keys(PROF).find(h => kvOk(h)) || "";
+// Rad: Held in der Mitte, oben rot (wer ihn kontert), unten grün (wen er kontert)
+function kvWheelHtml(h, opt) {
+  opt = opt || {};
+  const reds = kvCounters(h), greens = kvBeats(h), practice = !!opt.practice, R = 41;
+  const pos = (i, n, top) => { const a0 = top ? -165 : 15, a1 = top ? -15 : 165, a = n === 1 ? (top ? -90 : 90) : a0 + (a1 - a0) * i / (n - 1), r = a * Math.PI / 180; return [50 + R * Math.cos(r), 50 + R * Math.sin(r)]; };
+  const nodes = [], lines = [];
+  reds.forEach((c, i) => { const [x, y] = pos(i, reds.length, true), hide = practice && !(kvUi.done[h] || {})[c.held]; nodes.push({ x, y, n: c.held, cls: "red", hide, att: c.held, tgt: h, i }); lines.push([x, y, "red", i]); });
+  greens.forEach((c, i) => { const [x, y] = pos(i, greens.length, false); nodes.push({ x, y, n: c.target, cls: "green", hide: false, att: h, tgt: c.target, i: i + reds.length }); lines.push([x, y, "green", i + reds.length]); });
+  const sel = kvUi.sel && kvUi.sel.h === h ? kvUi.sel : null;
+  return `<div class="kvwheel${opt.anim === false ? "" : " anim"}" style="--c:${DASH_CV[heroRole(h)] || "#fff"}">
+    <svg class="kvlines" viewBox="0 0 100 100" aria-hidden="true">${lines.map(([x, y, c, i]) => `<line x1="50" y1="50" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="${c}" pathLength="1" style="--i:${i}"/>`).join("")}</svg>
+    <div class="kvc">${av(h, "lg")}<b>${esc(h)}</b></div>
+    ${nodes.map(o => `<button type="button" class="kvn ${o.cls}${o.hide ? " hid" : ""}${sel && sel.a === o.att && sel.t === o.tgt ? " on" : ""}" style="left:${o.x.toFixed(1)}%;top:${o.y.toFixed(1)}%;--i:${o.i}" ${o.hide ? `disabled aria-label="verdeckt"` : `data-kv="why" data-h="${esc(h)}" data-a="${esc(o.att)}" data-t="${esc(o.tgt)}" aria-label="${esc(o.n)}: ${o.cls === "red" ? `kontert ${esc(h)}` : `wird von ${esc(h)} gekontert`}"`}>${o.hide ? `<span class="av lg kvq">?</span>` : av(o.n, "lg")}<span class="kvl">${o.hide ? "…" : esc(o.n)}</span></button>`).join("")}
+    ${!reds.length && !greens.length ? `<p class="small muted kvnone">Für ${esc(h)} stehen in den Quellen keine Konter.</p>` : ""}
+  </div>
+  <div class="kvleg small"><span><i class="red"></i>kontert ${esc(h)}${reds.length ? ` (${reds.length})` : ""}</span><span><i class="green"></i>${esc(h)} kontert${greens.length ? ` (${greens.length})` : ""}</span></div>
+  ${sel && !practice ? (() => { const w = kvWhy(sel.a, sel.t); return `<div class="kvwhy"><b>${esc(sel.a)} kontert ${esc(sel.t)}</b><p>${esc(w.t)}</p><span class="small muted">${esc(w.from)}</span></div>`; })() : `<p class="small muted kvhint">${practice ? "Rot ist verdeckt. Unten rätst du, wer dahinter steckt." : "Tipp auf ein Bild, dann siehst du den Grund."}</p>`}`;
+}
+// Üben am Rad: pro verdecktem Konter eine Frage mit vier Antworten
+function kvWheelQ(h) {
+  const reds = kvCounters(h), d = kvUi.done[h] || (kvUi.done[h] = {}), open = reds.filter(c => !d[c.held]);
+  if (!open.length) return null;
+  const right = open[0].held, no = new Set(kvCounters(h).map(c => c.held).concat(((PROF[h] || {}).counter || []).map(c => c.held), [h]));
+  const pool = allHeroes().map(x => x.name).filter(n => PROF[n] && !no.has(n) && !counterReasons(n, h).length);
+  const same = kvShuffle(pool.filter(n => heroRole(n) === heroRole(right))), other = kvShuffle(pool.filter(n => heroRole(n) !== heroRole(right)));
+  const wrong = same.concat(other).slice(0, 3);
+  if (wrong.length < 3) return null;
+  return { h, right, opts: kvShuffle([right].concat(wrong)), picked: "" };
+}
+function kvPracticeWheelHtml(h) {
+  const reds = kvCounters(h); if (!reds.length) return "";
+  if (!kvUi.q || kvUi.q.h !== h) kvUi.q = kvWheelQ(h);
+  const q = kvUi.q, n = Object.keys(kvUi.done[h] || {}).length;
+  if (!q) return `<div class="kvquiz"><p><b>Alle ${reds.length} aufgedeckt.</b> Was falsch war, kommt morgen wieder, Richtiges nach 2, 4, 8 … Tagen.</p><button type="button" class="btn ghost small" data-kv="again">Nochmal</button></div>`;
+  return `<div class="kvquiz"><p class="small muted" style="margin:0">Frage ${n + 1} von ${reds.length}</p><p style="margin:2px 0 8px"><b>Wer kontert ${esc(h)} laut den Quellen?</b></p>
+    <div class="kvopts">${q.opts.map(o => `<button type="button" class="kvopt${q.picked ? (o === q.right ? " right" : o === q.picked ? " wrong" : "") : ""}" data-kv="pick" data-v="${esc(o)}" ${q.picked ? "disabled" : ""}>${av(o, "sm")}<span>${esc(o)}</span></button>`).join("")}</div>
+    ${q.picked ? `<div class="kvwhy ${q.picked === q.right ? "ok" : "no"}"><b>${q.picked === q.right ? "Richtig." : `Nicht ganz: ${esc(q.right)} kontert ${esc(h)}.`}</b><p>${esc(kvWhy(q.right, h).t)}</p><span class="small muted">${esc(kvWhy(q.right, h).from)}</span>${q.picked !== q.right ? `<p class="small muted" style="margin:6px 0 0">${esc(q.picked)} steht in den Quellen nicht als Konter von ${esc(h)}.</p>` : ""}</div><button type="button" class="btn small" data-kv="next" style="margin-top:8px">Weiter</button>` : ""}</div>`;
+}
+// Spielstil-Kreis: das Dreieck in der Mitte plus alle Faustregeln
+const KV_TRI = [["Dive", "Poke", "springt rein"], ["Poke", "AntiDive", "hält Abstand"], ["AntiDive", "Dive", "bestraft Reinspringen"]];
+const kvTagHeroes = (tag, n) => allHeroes().filter(h => heroTags(h.name).includes(tag)).slice(0, n || 4).map(h => h.name);
+const KV_TAG_DE = { AntiDive: "Anti-Dive", AntiFlyer: "Anti-Flyer", AntiTank: "Anti-Tank" };
+const kvTag = t => KV_TAG_DE[t] || t;
+function kvCircleHtml(practice) {
+  const P = { Dive: [50, 14], Poke: [86, 76], AntiDive: [14, 76] };
+  const tri = `<div class="kvtri${kvUi.triAnim ? " anim" : ""}"><svg viewBox="0 0 100 92" aria-hidden="true"><defs><marker id="kvar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+    ${KV_TRI.map(([a, b], i) => { const [x1, y1] = P[a], [x2, y2] = P[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, cx = 50 + (mx - 50) * 1.35, cy = 55 + (my - 55) * 1.35, k = .22;
+      return `<path d="M${x1 + (x2 - x1) * k} ${y1 + (y2 - y1) * k} Q${cx} ${cy} ${x2 - (x2 - x1) * k} ${y2 - (y2 - y1) * k}" class="kvarc" pathLength="1" style="--i:${i}" marker-end="url(#kvar)"/>`; }).join("")}</svg>
+    ${Object.entries(P).map(([t, [x, y]]) => `<div class="kvtag" style="left:${x}%;top:${y / .92}%"><b>${esc(kvTag(t))}</b><span class="kvav">${kvTagHeroes(t, 3).map(n => av(n, "sm")).join("")}</span></div>`).join("")}
+    ${KV_TRI.map(([a, b, l]) => { const [x1, y1] = P[a], [x2, y2] = P[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2; const f = [1.95, 1.55, 1.95][KV_TRI.findIndex(x => x[0] === a)]; return `<span class="kvarl small" style="left:${50 + (mx - 50) * f}%;top:${(55 + (my - 55) * f) / .92}%">${practice ? "?" : esc(l)}</span>`; }).join("")}
+  </div><p class="small muted" style="margin:4px 0 0;text-align:center">Pfeil heisst «schlägt»: Dive schlägt Poke, Poke schlägt Anti-Dive, Anti-Dive schlägt Dive.</p>`;
+  const rows = COUNTER_RULES.map(r => `<div class="kvrule"><div class="kvside">${r.by.map(b => `<span class="kvchip">${esc(kvTag(b))}</span>`).join("")}<span class="kvav">${kvTagHeroes(r.by[0], 3).map(n => av(n, "sm")).join("")}</span></div><span class="kvarrow" aria-label="schlägt">${icon("chevron")}</span><div class="kvside"><span class="kvchip t">${esc(kvTag(r.target))}</span><span class="kvav">${kvTagHeroes(r.target, 3).map(n => av(n, "sm")).join("")}</span></div>${practice ? "" : `<p class="small muted">${esc(r.why)}</p>`}</div>`).join("");
+  return tri + (practice ? kvRuleQuizHtml() : `<details class="fold kvrules" style="margin-top:12px"><summary><span><b>Alle ${COUNTER_RULES.length} Faustregeln</b> <span class="muted small">mit Beispiel-Helden</span></span></summary><div class="kvrulelist">${rows}</div></details>`) +
+    `<p class="small muted" style="margin:8px 0 0">Faustregeln nach Spielstil, keine Garantie. Rang, Karte und Team zählen mit. Die Beispiel-Helden stammen aus den Spielstil-Merkmalen der App.</p>`;
+}
+function kvRuleQ() {
+  const all = COUNTER_RULES.flatMap(r => r.by.map(b => ({ by: b, target: r.target })));
+  const box = kBox(), pick = kvShuffle(all).sort((a, b) => ((box["KV|R|" + a.by + "|" + a.target] || {}).due || "") .localeCompare((box["KV|R|" + b.by + "|" + b.target] || {}).due || ""))[0];
+  const beats = new Set(COUNTER_RULES.filter(r => r.by.includes(pick.by)).map(r => r.target));
+  const tags = [...new Set(COUNTER_RULES.flatMap(r => [r.target].concat(r.by)))].filter(t => !beats.has(t) && t !== pick.by);
+  return { by: pick.by, right: pick.target, opts: kvShuffle([pick.target].concat(kvShuffle(tags).slice(0, 3))), picked: "" };
+}
+function kvRuleQuizHtml() {
+  const q = kvUi.rq || (kvUi.rq = kvRuleQ()), r = COUNTER_RULES.find(x => x.target === q.right);
+  return `<div class="kvquiz"><p style="margin:0 0 8px"><b>Wen schlägt ${esc(kvTag(q.by))} laut Faustregel?</b> <span class="kvav">${kvTagHeroes(q.by, 3).map(n => av(n, "sm")).join("")}</span></p>
+    <div class="kvopts">${q.opts.map(o => `<button type="button" class="kvopt${q.picked ? (o === q.right ? " right" : o === q.picked ? " wrong" : "") : ""}" data-kv="rpick" data-v="${esc(o)}" ${q.picked ? "disabled" : ""}><span>${esc(kvTag(o))}</span></button>`).join("")}</div>
+    ${q.picked ? `<div class="kvwhy ${q.picked === q.right ? "ok" : "no"}"><b>${q.picked === q.right ? "Richtig." : `${esc(kvTag(q.by))} schlägt ${esc(kvTag(q.right))}.`}</b><p>${esc(r ? r.why : "")}</p>${q.picked !== q.right && !COUNTER_RULES.some(x => x.target === q.picked && x.by.includes(q.by)) ? `<span class="small muted">${esc(kvTag(q.by))} gegen ${esc(kvTag(q.picked))} ist keine Regel der App.</span>` : ""}</div><button type="button" class="btn small" data-kv="rnext" style="margin-top:8px">Nächste Regel</button>` : ""}</div>`;
+}
+// Ult-Konter
+const kvFirst = t => { const m = String(t || "").match(/^.*?[.!?](\s|$)/); return (m ? m[0] : String(t || "")).trim(); };
+function kvUltHeroes() {
+  const seen = {}; state.matches.slice(-150).forEach(m => (m.enemies || []).forEach(e => { if (PROF[e] && PROF[e].uk) seen[e] = (seen[e] || 0) + 1; }));
+  const often = Object.entries(seen).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  let list = Object.keys(PROF).filter(h => kvOk(h) && PROF[h].ult && (PROF[h].uk || []).length);
+  if (kvUi.uf) list = list.filter(h => heroRole(h) === kvUi.uf);
+  list.sort((a, b) => (often.indexOf(a) < 0 ? 999 : often.indexOf(a)) - (often.indexOf(b) < 0 ? 999 : often.indexOf(b)) || a.localeCompare(b));
+  return { list, often: new Set(often) };
+}
+function kvUltCard(h, show) {
+  const x = PROF[h], uk = (x.uk || []).filter(u => u && u.held);
+  return `<div class="kvult" style="--c:${DASH_CV[heroRole(h)] || "#fff"}"><div class="kvuh">${av(h, "md")}<div><b>${esc(x.ult.n)}</b><span class="small muted">${esc(h)}</span></div></div>
+    <p class="small" style="margin:6px 0 0">${esc(kvFirst(x.ult.d))}</p>
+    ${show ? `<div class="kvuk"><b class="small">So kontert man es</b>${uk.map(u => `<div class="kvukr">${av(u.held, "sm")}<div><b>${esc(u.held)}</b>${u.was ? ` <span class="muted small">${esc(u.was)}</span>` : ""}<p class="small" style="margin:2px 0 0">${esc(u.wie || "")}</p></div></div>`).join("")}<span class="small muted">Aus dem Heldenprofil, Stand ${esc(x.stand || "unbekannt")}</span></div>` : ""}</div>`;
+}
+function kvUltHtml(practice) {
+  const { list, often } = kvUltHeroes();
+  const filt = `<div class="chips" style="margin:0 0 10px">${[["", "Alle"], ["Vanguard", "Vanguard"], ["Duelist", "Duelist"], ["Strategist", "Strategist"]].map(([k, l]) => `<button type="button" class="chip${kvUi.uf === k ? " on" : ""}" data-kv="uf" data-v="${k}">${l}</button>`).join("")}</div>`;
+  if (!practice) return filt + (often.size ? `<p class="small muted" style="margin:0 0 8px">Zuerst die Ults der Gegner, die du in deinen Matches oft siehst.</p>` : "") + `<div class="kvults">${list.slice(0, kvUi.un).map(h => kvUltCard(h, true)).join("")}</div>${list.length > kvUi.un ? `<button type="button" class="btn ghost small" data-kv="umore" style="margin-top:10px">Mehr zeigen (${list.length - kvUi.un})</button>` : ""}`;
+  const box = kBox(), id = h => "KV|U|" + h;
+  if (!kvUi.uq || !list.includes(kvUi.uq)) { const due = list.filter(h => isDue(id(h))), fresh = list.filter(h => !box[id(h)]); kvUi.uq = due[0] || fresh[0] || list[0]; kvUi.uOpen = false; }
+  const h = kvUi.uq, nDue = list.filter(x => isDue(id(x))).length;
+  return filt + `<p class="small muted" style="margin:0 0 8px">${nDue ? `${nDue} fällig zum Wiederholen. ` : ""}Überleg zuerst, wie du die Ult konterst. Dann deck auf und sag ehrlich, ob du es wusstest.</p>${kvUltCard(h, kvUi.uOpen)}
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${kvUi.uOpen ? `<button type="button" class="btn small" data-kv="urate" data-v="3">Gewusst</button><button type="button" class="btn ghost small" data-kv="urate" data-v="2">Teils</button><button type="button" class="btn ghost small" data-kv="urate" data-v="1">Nicht gewusst</button>` : `<button type="button" class="btn small" data-kv="uopen">Aufdecken</button><button type="button" class="linkbtn" data-kv="uskip">Andere Ult</button>`}</div>`;
+}
+// Wann wechsle ich? Pro Main: gegen welche Gegner es schwer wird und zu wem aus dem Pool der Wechsel-Berater (swapRank) rät.
+// Gleiche Wertung wie auf «Team & Counter», nur für einen einzelnen Gegner. Nur Strategists (so weit reicht der Berater).
+const kvTxt = h => { try { return (new DOMParser().parseFromString(String(h || ""), "text/html").body.textContent || "").replace(/\s+/g, " ").trim(); } catch (e) { return String(h || "").replace(/<[^>]+>/g, ""); } };
+const kvMains = () => poolHeroes().filter(h => heroRole(h) === "Strategist" && PROF[h]);
+function kvSwitch(M, E) {
+  const rank = swapRank([M], [E]), me = rank.find(r => r.name === M) || { score: 0 }, pool = kvMains();
+  const inPool = rank.filter(r => r.name !== M && pool.includes(r.name) && r.score > me.score + 0.5);
+  const out = rank.filter(r => r.name !== M && !pool.includes(r.name) && r.score > me.score + 0.5);
+  const why = r => kvTxt((r.pro.find(x => !/Helden-Pool/.test(x)) || ""));
+  return { M, E, me, best: inPool[0] || null, also: out[0] || null, why, hard: kvWhy(E, M) };
+}
+function kvSwitchQ(M) {
+  const ens = kvCounters(M).map(c => c.held), box = kBox();
+  if (!ens.length) return null;
+  const E = ens.slice().sort((a, b) => ((box["KV|S|" + M + "|" + a] || {}).due || "").localeCompare((box["KV|S|" + M + "|" + b] || {}).due || ""))[0];
+  const x = kvSwitch(M, E), pool = kvMains().filter(h => h !== M);
+  const must = x.best ? [x.best.name] : [], rest = kvShuffle(pool.filter(h => !must.includes(h))).slice(0, 3 - must.length);
+  return { M, E, x, opts: [M].concat(kvShuffle(must.concat(rest))), picked: "" };
+}
+function kvSwitchHtml(practice) {
+  const mains = kvMains();
+  if (!mains.length) return `<p class="small muted">Wähl zuerst im Trainingsplan unter «Dein Pool und deine Hauptrolle» deine Strategists. Dann zeigt die App hier, wann du zu wem wechselst.</p>`;
+  const M = mains.includes(kvUi.main) ? kvUi.main : (kvUi.main = mains[0]);
+  const chips = `<div class="chips" style="margin-bottom:10px">${mains.map(h => `<button type="button" class="chip${h === M ? " on" : ""}" data-kv="main" data-v="${esc(h)}">${av(h, "sm")}${esc(h)}</button>`).join("")}</div>`;
+  const ens = kvCounters(M).map(c => c.held);
+  if (!ens.length) return chips + `<p class="small muted">Für ${esc(M)} nennen die Quellen keine Konter.</p>`;
+  if (!practice) return chips + `<p class="small muted" style="margin:0 0 8px">Diese Gegner machen es ${esc(M)} laut den Quellen schwer. Rechts steht, zu wem aus deinem Pool der Wechsel-Berater rät.</p><div class="kvsw">${ens.map(E => { const x = kvSwitch(M, E);
+    return `<div class="kvswr"><div class="kvswe">${av(E, "md")}<span class="small">Gegner hat<br><b>${esc(E)}</b></span></div><span class="kvswa" aria-hidden="true">${icon("chevron")}</span>
+      <div class="kvswt">${x.best ? `${av(x.best.name, "md")}<span class="small">Wechsle zu<br><b>${esc(x.best.name)}</b></span>` : `<span class="small muted">Aus deinem Pool hilft keiner klar besser.${x.also ? ` Sonst: <b>${esc(x.also.name)}</b>` : ""}</span>`}</div>
+      <details class="kvswd"><summary class="small">Warum?</summary><p class="small" style="margin:4px 0"><b>${esc(E)} gegen ${esc(M)}:</b> ${esc(x.hard.t)}</p>${x.best && x.why(x.best) ? `<p class="small" style="margin:4px 0"><b>${esc(x.best.name)}:</b> ${esc(x.why(x.best))}</p>` : ""}${x.also && x.best ? `<p class="small muted" style="margin:4px 0">Ausserhalb deines Pools wäre auch ${esc(x.also.name)} eine Option.</p>` : ""}</details></div>`; }).join("")}</div>
+    <p class="small muted" style="margin:8px 0 0">Gleiche Wertung wie im Support-Wechsel-Berater auf «Team & Counter»: Ult-Konter und Konter aus den Quellen zählen am meisten, Faustregeln weniger. Hier zählt nur ein Gegner. Fürs ganze Gegnerteam trägst du dort alle ein. Eine Denkhilfe, keine Garantie.</p>`;
+  if (!kvUi.sq || kvUi.sq.M !== M) kvUi.sq = kvSwitchQ(M);
+  const q = kvUi.sq, x = q.x, right = x.best ? x.best.name : M, good = o => o === right || (!x.best && o === M);
+  return chips + `<div class="kvquiz" style="border-top:0;padding-top:0;margin-top:0"><div class="kvswq">${av(M, "md")}<span>Du spielst <b>${esc(M)}</b>.<br>Der Gegner hat <b>${esc(q.E)}</b>.</span>${av(q.E, "md")}</div>
+    <p style="margin:10px 0 8px"><b>Was tust du?</b></p><div class="kvopts">${q.opts.map(o => `<button type="button" class="kvopt${q.picked ? (good(o) ? " right" : o === q.picked ? " wrong" : "") : ""}" data-kv="spick" data-v="${esc(o)}" ${q.picked ? "disabled" : ""}>${av(o, "sm")}<span>${o === M ? `Bei ${esc(M)} bleiben` : `Zu ${esc(o)}`}</span></button>`).join("")}</div>
+    ${q.picked ? `<div class="kvwhy ${good(q.picked) ? "ok" : "no"}"><b>${good(q.picked) ? "Passt." : x.best ? `Besser: zu ${esc(x.best.name)} wechseln.` : `Aus deinem Pool hilft keiner klar besser.`}</b><p><b>${esc(q.E)} gegen ${esc(M)}:</b> ${esc(x.hard.t)}</p>${x.best && x.why(x.best) ? `<p><b>${esc(x.best.name)}:</b> ${esc(x.why(x.best))}</p>` : ""}${!x.best && x.also ? `<p class="small muted">Ausserhalb deines Pools wäre ${esc(x.also.name)} eine Option.</p>` : ""}<span class="small muted">Wertung des Wechsel-Beraters, eine Denkhilfe.</span></div><button type="button" class="btn small" data-kv="snext" style="margin-top:8px">Nächste Situation</button>` : ""}</div>`;
+}
+function renderKonter() {
+  const el = $("#kvBody"); if (!el) return;
+  const h = kvUi.hero = kvDefaultHero(), practice = kvMode() === "practice", pool = poolHeroes().filter(x => PROF[x]);
+  const key = h + "|" + kvMode(), anim = kvUi.animKey !== key; kvUi.triAnim = kvUi.triKey !== kvMode(); kvUi.animKey = key; kvUi.triKey = kvMode();
+  let mv = true; try { mv = fxOn(); } catch (e) {} el.classList.toggle("still", !mv);
+  el.innerHTML = `<div class="card kvtop"><div class="card-head"><h2>${icon("target")}Konter auf einen Blick</h2>
+      <div class="seg kvseg" role="group" aria-label="Ansicht"><button type="button" data-kv="mode" data-v="see" aria-pressed="${!practice}" class="${practice ? "" : "on"}">Anschauen</button><button type="button" data-kv="mode" data-v="practice" aria-pressed="${practice}" class="${practice ? "on" : ""}">Üben</button></div></div>
+      <p class="small muted" style="margin:0">${practice ? "Üben: erst raten, dann aufdecken. Was du nicht wusstest, kommt morgen wieder. Abrufen hilft beim Behalten laut Lernforschung am meisten, für Spiele ist das nicht eigens untersucht." : "Zuerst deine Mains: wann du zu wem wechselst. Dazu drei Bilder: wer wen kontert, welcher Spielstil welchen schlägt, und wie man Ults kontert."} Alle Konter stammen aus den Heldenprofilen der App mit Quelle und Stand, die Spielstil-Regeln sind Faustregeln.</p></div>
+    <div class="card kvswcard"><div class="card-head"><h2>${icon("sync")}Wann wechsle ich?</h2><span class="badge">Deine Mains</span></div>${kvSwitchHtml(practice)}</div>
+    <div class="card"><div class="card-head"><h2>${icon("heroes")}Konter-Rad</h2></div>
+      <div class="kvpick">${pool.length ? `<div class="chips">${pool.map(p => `<button type="button" class="chip${p === h ? " on" : ""}" data-kv="hero" data-v="${esc(p)}">${av(p, "sm")}${esc(p)}</button>`).join("")}</div>` : ""}${heroSelectHtml(`data-kvhero aria-label="Held wählen"`, pool.includes(h) ? "" : h, "Anderer Held …")}</div>
+      ${h ? kvWheelHtml(h, { practice, anim }) + (practice ? kvPracticeWheelHtml(h) : "") : `<p class="muted small">Kein Held gewählt.</p>`}</div>
+    <div class="card"><div class="card-head"><h2>${icon("target")}Spielstil-Kreis</h2><span class="badge">Faustregel</span></div>${kvCircleHtml(practice)}</div>
+    <div class="card"><div class="card-head"><h2>${icon("zap")}Ult-Konter</h2></div>${kvUltHtml(practice)}</div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-kv]"); if (!b) return;
+  const a = b.dataset.kv, v = b.dataset.v;
+  if (a === "mode") { kvUi.mode = v; state.settings.kvMode = v; kvUi.sel = null; kvUi.q = null; save(); }
+  else if (a === "hero") { kvUi.hero = v; kvUi.sel = null; kvUi.q = null; }
+  else if (a === "why") { const s = { h: b.dataset.h, a: b.dataset.a, t: b.dataset.t }; kvUi.sel = kvUi.sel && kvUi.sel.a === s.a && kvUi.sel.t === s.t ? null : s; }
+  else if (a === "pick" && kvUi.q && !kvUi.q.picked) { const q = kvUi.q, ok = v === q.right; q.picked = v; leitner("KV|C|" + q.h + "|" + q.right, ok ? 3 : 1); actInc("know"); (kvUi.done[q.h] = kvUi.done[q.h] || {})[q.right] = 1; kvUi.sel = { h: q.h, a: q.right, t: q.h }; save(); }
+  else if (a === "next") { kvUi.q = null; kvUi.sel = null; }
+  else if (a === "again") { kvUi.done[kvUi.hero] = {}; kvUi.q = null; kvUi.sel = null; }
+  else if (a === "rpick" && kvUi.rq && !kvUi.rq.picked) { const q = kvUi.rq; q.picked = v; leitner("KV|R|" + q.by + "|" + q.right, v === q.right ? 3 : 1); actInc("know"); save(); }
+  else if (a === "rnext") kvUi.rq = null;
+  else if (a === "main") { kvUi.main = v; kvUi.sq = null; }
+  else if (a === "spick" && kvUi.sq && !kvUi.sq.picked) { const q = kvUi.sq, x = q.x, ok = v === (x.best ? x.best.name : q.M); q.picked = v; leitner("KV|S|" + q.M + "|" + q.E, ok ? 3 : 1); actInc("know"); save(); }
+  else if (a === "snext") kvUi.sq = null;
+  else if (a === "uf") { kvUi.uf = v; kvUi.uq = null; kvUi.un = 8; }
+  else if (a === "umore") kvUi.un += 12;
+  else if (a === "uopen") kvUi.uOpen = true;
+  else if (a === "uskip") { const { list } = kvUltHeroes(), i = list.indexOf(kvUi.uq); kvUi.uq = list[(i + 1) % list.length]; kvUi.uOpen = false; }
+  else if (a === "urate" && kvUi.uq) { leitner("KV|U|" + kvUi.uq, +v); actInc("know"); save(); const { list } = kvUltHeroes(), i = list.indexOf(kvUi.uq), due = list.filter(h => h !== kvUi.uq && isDue("KV|U|" + h)), fresh = list.filter(h => h !== kvUi.uq && !kBox()["KV|U|" + h]); kvUi.uq = due[0] || fresh[0] || list[(i + 1) % list.length]; kvUi.uOpen = false; }
+  else if (a === "open") { kvUi.hero = v; kvUi.mode = "practice"; kvUi.q = null; kvUi.sel = null; showTab("konter"); window.scrollTo({ top: 0 }); return; }
+  if (b.closest("#kvBody")) renderKonter();
+  else { const box = b.closest(".kvprof"); if (box && a === "why") box.innerHTML = kvWheelHtml(box.dataset.h, { anim: false }); }
+});
+document.addEventListener("change", e => { const s = e.target.closest && e.target.closest("select[data-kvhero]"); if (s && s.value) { kvUi.hero = s.value; kvUi.sel = null; kvUi.q = null; renderKonter(); } });
 
 // ---------- Einweisung: pro Seite beim ersten Besuch (Wunsch der Nutzerin 30.12.2026) ----------
 // Ein Teil der Seite leuchtet, der Rest ist abgedunkelt, daneben steht eine kurze Erklärung. Fehlt ein Teil (anderes Layout,
@@ -20074,6 +20336,14 @@ const COACH_TOURS = {
     { s: ["#tab-data .card", "Speicherort"], t: "Speicherort", x: "Wo deine Daten liegen." },
     { s: ["#tab-data .card", "Rivals Data"], t: "Abgleich", x: "Trag deinen Spielernamen ein, dann holt die App deine Matches von Rivals Data. Rivals Data hinkt um einige Stunden hinterher." },
     { s: ["#tab-data .card", "Backup"], t: "Backup", x: "Speichere ab und zu eine Kopie deiner Daten." }
+  ],
+  konter: [
+    { s: ".kvseg", t: "Anschauen oder Üben", x: "«Anschauen» zeigt alles. «Üben» verdeckt die Antworten: erst raten, dann aufdecken. Was du nicht wusstest, kommt morgen wieder." },
+    { s: "#kvBody .kvswcard", t: "Wann wechsle ich?", x: "Für deine Mains: Gegen diese Gegner wird es schwer, und zu diesem Helden aus deinem Pool rät der Wechsel-Berater. Im Modus «Üben» entscheidest du selbst und bekommst eine Rückmeldung." },
+    { s: "#kvBody .kvpick", t: "Held wählen", x: "Oben stehen die Helden aus deinem Pool. Über «Anderer Held» wählst du jeden anderen." },
+    { s: "#kvBody .kvwheel", t: "Konter-Rad", x: "Oben rot: wer den Helden kontert. Unten grün: wen er kontert. Tipp auf ein Bild, dann siehst du den Grund und die Quelle." },
+    { s: "#kvBody .kvtri", t: "Spielstil-Kreis", x: "Das Dreieck in der Mitte: Dive schlägt Poke, Poke schlägt Anti-Dive, Anti-Dive schlägt Dive. Darunter alle Faustregeln mit Beispiel-Helden." },
+    { s: "#kvBody .kvult", t: "Ult-Konter", x: "Was eine Ult macht und wie man sie kontert. Die Ults der Gegner, die du oft siehst, stehen zuerst." }
   ],
   ai: [
     { s: "#aiFocus", t: "Fokus wählen", x: "Wähl, worum es gehen soll." },
@@ -23952,7 +24222,7 @@ function render() {
   applyPoolToPlan();
   if (qnAssignAll()) saveCore();
   ({ today: renderToday, dashboard: renderDashboard, lessons: renderLessons, log: renderLog, analysis: renderAnalysis, team: renderTeam,
-     quiz: renderQuizTab, plan: renderPlan, lexicon: renderLexicon, heroes: renderHeroes,
+     quiz: renderQuizTab, plan: renderPlan, lexicon: renderLexicon, konter: renderKonter, heroes: renderHeroes,
      training: renderTraining, goals: renderGoals, ai: renderAI, data: renderData, meta: renderMeta, teamups: renderTeamups, bootcamp: renderBootcamp, watch: renderWatch, review: renderReview, video: () => renderVideo(), top: renderTop, weak: renderWeak, progress: renderProgress, squad: renderSquad, crew: renderCrew, hub: renderHub, profile: renderProfile })[currentTab()]();
   renderLevelChip();
 }

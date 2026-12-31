@@ -372,6 +372,17 @@ So lernst du nicht nur auswendig, *wer* wen kontert, sondern verstehst, *warum*.
 loggst, desto stärker fliessen deine eigenen Erfahrungen in die Vorschläge ein. Da sich das Balancing mit jeder Season
 ändert, kannst du die Tags im Helden-Guide jederzeit anpassen.
 
+### Konter auf einen Blick (seit Version 108)
+
+Eine eigene Seite im Bereich «Lernen» (unter «Mehr»: «Konter-Bilder»). Oben schaltest du zwischen **«Anschauen»** (alles sichtbar) und **«Üben»** (erst raten, dann aufdecken) um. Was du beim Üben nicht wusstest, kommt morgen wieder, Richtiges nach 2, 4, 8 … Tagen, wie im Quiz.
+
+- **Wann wechsle ich?** Zuerst deine Mains, also die Strategists aus deinem Pool. Pro Main die Gegner, die ihn laut den Quellen kontern, und zu wem aus deinem Pool der Support-Wechsel-Berater dann rät, mit Grund unter «Warum?». Gleiche Wertung wie auf «Team & Counter», nur für einen einzelnen Gegner. Beim Üben: «Du spielst Mantis, der Gegner hat Black Panther. Was tust du?», mit Rückmeldung.
+- **Konter-Rad:** ein Held in der Mitte, oben rot, wer ihn kontert, unten grün, wen er kontert (je höchstens sechs). Ein Tipp auf ein Bild zeigt den Grund mit Quelle und Stand. Beim Üben ist Rot verdeckt, du rätst einen nach dem anderen. Das Rad steht auch im Profil jedes Helden im Helden-Guide.
+- **Spielstil-Kreis:** das Dreieck Dive schlägt Poke, Poke schlägt Anti-Dive, Anti-Dive schlägt Dive, dazu alle zehn Faustregeln mit Beispiel-Helden. Faustregeln, keine Garantie.
+- **Ult-Konter:** pro Ult, was sie macht und wie man sie kontert, aus den Heldenprofilen. Ults der Gegner, die du oft siehst, stehen zuerst. Beim Üben wie Lernkarten: überlegen, aufdecken, ehrlich bewerten.
+
+Alle Konter stammen aus den Heldenprofilen der App (mit Quelle und Stand). Abrufen hilft laut Lernforschung beim Behalten am meisten; für Spiele ist das nicht eigens untersucht.
+
 ## KI als Coach nutzen
 
 Im Tab *KI-Coach* fasst die App deine Statistik, Fehler, Notizen und Ziele zu einem Prompt zusammen.
