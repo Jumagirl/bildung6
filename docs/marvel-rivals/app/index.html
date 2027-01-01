@@ -2610,18 +2610,81 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .dstage.scur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .dstage.scur > summary .snum { background: var(--accent); color: #fff; }
 .dstage.sdone > summary .snum { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good-text); }
-/* Fokus-Tage ab Tag 25: drei Schritte, eine Aufgabe */
-.fkstep > .card-head h2 { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; }
-.fkstep .snum { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex: none; background: var(--accent); color: var(--accent-text); font-weight: 800; font-size: .85rem; }
-.fkstep.fkdone .snum { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good-text); }
-.fktask { font-size: 1.05rem; font-weight: 700; margin: 0 0 6px; }
-.fkchk { margin: 0; }
-.fkmix { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
-.fkms { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.fkm { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--surface-2); min-width: 0; overflow-wrap: anywhere; }
-.fkbar { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
-.fkbar > span { display: block; height: 100%; background: var(--accent); }
-.fkend .row { gap: 8px; }
+/* Fokus-Tage ab Tag 25: «fein, aber modern» (Wunsch der Nutzerin). Eine Farbe pro Tag (--fk, die Heldenfarbe), dünne Linien, viel Luft. */
+.fkhero, .fkpathc, .fktoday { --fk: var(--accent); }
+.fkhero { position: relative; overflow: hidden; padding: 20px 18px 16px; border: 1px solid color-mix(in srgb, var(--fk) 30%, var(--border)); }
+.fkhero > .fkglow { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--fk) 22%, transparent), transparent 70%), radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, var(--fk) 8%, transparent), transparent 70%); }
+.fkhero > :not(.cardart):not(.fkglow) { position: relative; z-index: 1; }
+.fkhero.hasart > :is(.fkeye, .fktitle, .fklead) { max-width: 60%; }
+:root[data-look="klar"] .fkhero.hasart > .cardart.big { width: min(46%, 200px); height: 230px; top: 0; bottom: auto; right: 0; background-position: right top; opacity: .9;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%), linear-gradient(180deg, #000 50%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 40%), linear-gradient(180deg, #000 50%, transparent 100%); mask-composite: intersect; }
+.fkhero.hasart .fktask { margin-top: 18px; }
+.fkeye { font-size: .7rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.fkeye .fkok { color: var(--good-text); font-weight: 600; }
+.fktitle { font-size: 1.45rem; line-height: 1.15; margin: 6px 0 4px; text-wrap: balance; }
+.fklead { font-size: .85rem; color: var(--text-2); margin: 0 0 14px; line-height: 1.45; }
+.fktask { font-size: 1.05rem; font-weight: 600; line-height: 1.35; margin: 0 0 8px; text-wrap: pretty; }
+.fksub { font-size: .8rem; color: var(--muted); margin: 0 0 6px; }
+.fkchk { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.fkchk li { position: relative; padding-left: 24px; font-size: .9rem; color: var(--text-2); line-height: 1.35; }
+.fkchk li::before { content: ""; position: absolute; left: 0; top: .15em; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--fk); }
+.fkmix { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; counter-reset: fkx; }
+.fkmix li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--fk) 55%, transparent); min-width: 0; }
+.fkmix li > span { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fkmix li > b { font-weight: 600; font-size: .92rem; line-height: 1.35; }
+.fkmix li > em { font-style: normal; font-size: .8rem; color: var(--muted); }
+.fkdots { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; }
+.fkdot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--fk) 70%, var(--border)); flex: none; transition: background .2s; }
+.fkdot.on { background: var(--fk); border-color: var(--fk); }
+.fkdot.v-ja { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--good); }
+.fkdot.v-teils { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--warn); }
+.fkdot.v-nein { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--bad); }
+.fkdots > span { font-size: .8rem; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.fkpick { display: flex; gap: 6px; overflow-x: auto; margin: 14px -18px -4px; padding: 12px 18px 2px; border-top: 1px solid var(--border); scrollbar-width: none; }
+.fkpick::-webkit-scrollbar { display: none; }
+.fkp-h { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 4px 10px 4px 4px; border-radius: 999px; border: 0; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); font: inherit; font-size: .8rem; cursor: pointer; }
+.fkp-h.on { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--fk) 26%, transparent); }
+/* Der Weg: feine Linie, Punkte, der aktuelle Schritt in der Heldenfarbe */
+.fkpathc { padding: 18px 18px 8px; }
+.fkpath { list-style: none; margin: 0; padding: 0; }
+.fkn { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding-bottom: 18px; }
+.fkn:not(:last-child)::before { content: ""; position: absolute; left: 11.5px; top: 26px; bottom: 2px; width: 1px; background: var(--border); }
+.fkn.done:not(:last-child)::before { background: color-mix(in srgb, var(--fk) 45%, var(--border)); }
+.fkn-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 700; border: 1px solid var(--border); color: var(--muted); background: var(--surface); }
+.fkn.now .fkn-dot { border-color: var(--fk); color: var(--text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fk) 18%, transparent); }
+.fkn.done .fkn-dot { background: var(--fk); border-color: var(--fk); color: var(--surface); }
+.fkn-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 24px; }
+.fkn-h b { font-weight: 600; font-size: .95rem; }
+.fkn-h span { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fkn:not(.now):not(.done) .fkn-h b { color: var(--text-2); }
+.fkn-b > :not(.fkn-h) { margin-top: 8px; }
+.fkempty { font-size: .82rem; color: var(--muted); margin: 6px 0 0; line-height: 1.45; }
+.fkms { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 0; }
+.fkm { padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; overflow-wrap: anywhere; display: grid; gap: 4px; }
+.fkm:first-child { border-top: 0; padding-top: 2px; }
+.fkm-t { display: flex; align-items: center; gap: 8px; font-size: .88rem; min-width: 0; }
+.fkm-t > .fkm-m { color: var(--muted); font-size: .8rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.fkres { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.fkres.w { background: var(--good); } .fkres.l { background: var(--bad); }
+.fkm-f { font-size: .8rem; color: var(--text-2); line-height: 1.4; }
+.fkseg { display: inline-flex; margin-top: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 2px; gap: 2px; width: max-content; max-width: 100%; }
+.fkseg button { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: .78rem; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.fkseg button.on.v-ja { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good-text); }
+.fkseg button.on.v-teils { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--text); }
+.fkseg button.on.v-nein { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--text); }
+.fkpath .note { margin-top: 12px; background: none; border: 0; border-left: 2px solid color-mix(in srgb, var(--fk) 60%, transparent); border-radius: 0; padding: 2px 0 2px 12px; box-shadow: none; }
+.fkpath .note .ni { display: none; }
+.fkpath .note ul { list-style: none; padding-left: 0; margin: 0; }
+.fkpath .note li { font-size: .85rem; }
+.fkmore { display: grid; gap: 10px; }
+/* Heute an einem Fokus-Tag: eine Karte oben */
+.fktoday .fkact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.fktoday .fkact .btn { font-size: .85rem; padding: 8px 14px; min-height: 0; }
+.fktoday.hasart > :is(.fktask, .fkchk) { max-width: 64%; }
+.fktoday.hasart .fktask { margin-top: 12px; }
+.fktoday .fkact .fknow { font-size: .8rem; color: var(--muted); flex: 1 1 100%; }
 .dstage.sdone > summary h2 { color: var(--text-2); }
 .dstage > .fbody { display: flex; flex-direction: column; gap: 12px; }
 .dstage > .fbody > .card, .dstage > .fbody > .fold { margin: 0; background: var(--surface-2); box-shadow: none; }
@@ -3225,13 +3288,34 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) :is(.dh-fig, .kpi .v, .dtv).pos { color: #4ade80; }
 :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) :is(.dh-fig, .kpi .v, .dtv).neg { color: #ff6b6b; }
 :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .pfwr b.neu { color: #fff; }
-:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .hero:not(:is(h2, h3, p, .nug-q) .hero) { gap: 6px; padding: 2px 10px 2px 2px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c, #888) 55%, transparent); background: color-mix(in srgb, var(--c, #888) 14%, transparent); }
-:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .crewh { border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c, #888) 55%, transparent); background: color-mix(in srgb, var(--c, #888) 14%, transparent); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .hero:not(:is(h2, h3, p, .nug-q) .hero) { gap: 6px; padding: 2px 10px 2px 2px; border-radius: 999px; border: 0; background: color-mix(in srgb, var(--c, #888) 20%, transparent); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .crewh { border-radius: 999px; border: 0; background: color-mix(in srgb, var(--c, #888) 20%, transparent); }
 :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .av.pic { box-shadow: 0 0 8px color-mix(in srgb, var(--c) 60%, transparent); }
 :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .av.pic.lg { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 70%, transparent), 0 0 3px color-mix(in srgb, var(--c) 90%, #fff); }
 :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .card.hasart > .cardart.big, :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .pod .cardart.big { filter: contrast(1.08) saturate(1.1) drop-shadow(0 0 1px color-mix(in srgb, var(--dgl) 60%, #fff)) drop-shadow(0 0 12px color-mix(in srgb, var(--dgl) 85%, transparent)) drop-shadow(-8px 10px 10px rgba(0,0,0,.7)); }
 :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .pod { border: 1px solid color-mix(in srgb, var(--c, var(--dgl)) 45%, transparent); background: radial-gradient(70% 60% at 60% 30%, color-mix(in srgb, var(--c, var(--dgl)) 40%, transparent), transparent 75%), #08080a; box-shadow: inset 0 0 18px color-mix(in srgb, var(--c, var(--dgl)) 30%, transparent); }
 :root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-today)) .pod .cardart.big { opacity: 1; }
+/* ---------- Modern ohne Rahmen (Wunsch der Nutzerin 01.01.2027: «Rahmen veraltet», für die ganze App) ----------
+   Knöpfe zum Antippen (Chips) und Heldenbilder ohne Rand und ohne farbigen Ring: weiche Fläche, die Auswahl hebt sich durch Füllung ab.
+   Ausnahme: Konter-Bilder (kv…), dort sagt der farbige Ring etwas (rot = wird gekontert, grün = kontert). */
+:root .chip { border-color: transparent !important; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); box-shadow: none !important; }
+:root .chip:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
+:root .chip.on { background: color-mix(in srgb, var(--text) 16%, transparent) !important; color: var(--text) !important; border-color: transparent !important; box-shadow: none !important; font-weight: 600; }
+:root .chip:focus-visible { outline: 2px solid var(--text-2); outline-offset: 2px; }
+/* Antworten «Ja», «Teilweise», «Nein»: die gewählte in ihrer Farbe */
+:root .chip.on:is([data-qprate="ja"], [data-bsrate="ja"], [data-tv="ja"]) { background: color-mix(in srgb, var(--good) 24%, transparent) !important; color: var(--good-text) !important; }
+:root .chip.on:is([data-qprate="teils"], [data-bsrate="teils"], [data-tv="teils"]) { background: color-mix(in srgb, var(--warn) 24%, transparent) !important; }
+:root .chip.on:is([data-qprate="nein"], [data-bsrate="nein"], [data-tv="nein"]) { background: color-mix(in srgb, var(--bad) 24%, transparent) !important; }
+.fkseg { border: 0; background: color-mix(in srgb, var(--text) 7%, transparent); padding: 3px; }
+.fkseg button.on:not([class*="v-"]) { background: color-mix(in srgb, var(--text) 16%, transparent); }
+/* Kleine Schilder (Badges, Tags, Replay-Hinweis): ohne Rand, nur Fläche */
+:root :is(.badge, .tag, .pill, .rvtag.replay, .save-chip) { border-color: transparent !important; box-shadow: none !important; }
+:root .badge:not(.ok):not(.warn):not(.bad), :root .tag, :root .rvtag.replay { background: color-mix(in srgb, var(--text) 8%, transparent); }
+:root .rvtag.replay.soon { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--text); }
+/* Heldenbilder: rund, ohne Ring, ohne Leuchten; dahinter ein Hauch der Rollenfarbe */
+:root .av.pic, :root .av.pic.sm { border: 0 !important; padding: 0 !important; background: color-mix(in srgb, var(--c) 22%, var(--surface-3)); }
+:root .av.sm:not(.pic) { box-shadow: none; background: color-mix(in srgb, var(--c) 30%, var(--surface-3)); }
+:root[data-ds]:not([data-theme="light"]) :is(section[id^="tab-"]:not(#tab-none)) .av.pic:not(.lg) { box-shadow: none; }
 </style>
 </head>
 <body>
@@ -8056,6 +8140,8 @@ function renderToday() {
     ${now ? `<div class="nowlbl">Jetzt dran · Schritt ${nowIdx + 1} von ${items.length} · ${esc(phases[phaseOf(now)][0])}</div><h2>${now.t}</h2><p>${now.s}</p><div class="nowact">${big(now.a)}</div>`
       : (() => { const x = todayExtra(); return x ? `<div class="nowlbl">Alles erledigt für heute 🎉 · Wenn du magst</div><h2>${x.t}</h2><p>${x.s}</p><div class="nowact">${big(x.a)}</div>`
         : `<div class="nowlbl">Heute</div><h2>Alles erledigt für heute 🎉</h2><p>Stark. Morgen geht es mit dem nächsten Schritt weiter.</p>`; })()}</div>`;
+  // Fokus-Tag (ab Tag 25): oben die Karte mit Held, Aufgabe und Match-Kreisen statt «Jetzt dran» (Wunsch der Nutzerin: eine grosse Karte oben)
+  const fkH = inPlan && fokusOf(cur) && !dayGet(cur).done ? fokusTodayHtml(cur, now, big, nowIdx, items.length) : "";
   let num = 0;
   const nowPh = now ? phaseOf(now) : -1;
   const row = x => { const counted = items.includes(x), i = counted ? ++num : 0, isNow = x === now;
@@ -8121,8 +8207,9 @@ function renderToday() {
   const coachRow = cpx ? tdFold("td-coach", cpx.pl.by ? `Vom Coach (${esc(cpx.pl.by)})` : "Vom Coach", crewPlanCardHtml(true), { icon: "team", dot: cpl && !lessonsDone()[cpl.id] ? "todo" : cpm ? "ok" : "", sub: cpm ? esc(cut([topicById(cpm.t) ? topicById(cpm.t).name : "", cpm.a].filter(Boolean).join(" · ") || "Plan dieser Woche", 60)) : "Plan dieser Woche" }) : "";
   const newsRow = news.length ? tdFold("td-news", "Gut zu wissen", notes(news), { icon: "zap", dot: "", sub: `${plural(news.length, "Hinweis", "Hinweise")} · ${esc(cut(strip(news[0][1]), 60))}` }) : "";
   if (easyOn()) { el.innerHTML = easyHomeHtml({ reH, artHero, dateTxt, coachRow, first }); tintApply(el); return; }
-  el.innerHTML = reH + hero + prepCardHtml() + `<div class="tdov">${goalRow}${coachRow}${checkRow}${phRow(0)}${phRow(1)}${nmRow}${playedTodayHtml()}${phRow(2)}${newsRow}${phRow(3)}</div>` + first + moreFold
+  el.innerHTML = reH + (fkH || hero) + prepCardHtml() + `<div class="tdov">${goalRow}${coachRow}${checkRow}${phRow(0)}${phRow(1)}${nmRow}${playedTodayHtml()}${phRow(2)}${newsRow}${phRow(3)}</div>` + first + moreFold
     + `<p class="small easyswitch"><button type="button" class="linkbtn" data-easy="on">Zur einfachen Startseite</button></p>`;
+  fkTintApply(el);
 }
 // ---------- Einfache Startseite (Freundesversion) ----------
 // Wunsch der Nutzerin: Das Team soll Lust auf die App haben, ohne viel eintragen zu müssen. In der Freundesversion zeigt «Heute» darum zuerst nur drei Dinge:
@@ -14667,6 +14754,7 @@ function calendarDay() {
 function renderPlan() {
   const el = $("#planBody");
   el.innerHTML = planUi.day ? planDayHtml(planUi.day) : planHomeHtml();
+  fkTintApply(el);
   if (planUi.day === null && planUi.drill) {
     const d = $("#drillBox");
     if (d) { d.open = true; const f = d.closest("details.fold"); if (f) f.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 30); }
@@ -16610,55 +16698,84 @@ function fokusRecallHtml(n) {
     ${shown && !rated ? `<p class="small muted" style="margin:8px 0 4px">Wie gut hattest du es im Kopf?</p>${nugRate(n, "recall", [[3, "Wusste ich"], [2, "Teilweise"], [1, "Nicht gewusst"]])}` : ""}
     ${rated ? `<p class="small nug-done" style="margin:6px 0 0">✓ Notiert. Die Frage kommt in ${plural(nug.days || 1, "Tag", "Tagen")} wieder.</p>` : ""}`;
 }
+// Wunsch der Nutzerin (01.01.2027): «fein, aber modern». Oben der Held (Bild, Farbe, Aufgabe, 4 Match-Kreise), darunter die Schritte als feiner Weg.
+const fokusRole = h => { const r = String(heroRole(h) || "").toLowerCase(); return ["vanguard", "duelist", "strategist"].includes(r) ? r : ""; };
+const fkTintAttr = h => h ? ` data-fktint="${esc(h)}" style="--fk: var(--${fokusRole(h) || "accent"})"` : ` style="--fk: var(--accent)"`;
+function fkTintApply(root) {
+  (root || document).querySelectorAll("[data-fktint]").forEach(el => heroHue(el.dataset.fktint, v => { if (v) el.style.setProperty("--fk", `rgb(${v.join(",")})`); }));
+}
+// Kreise für die Matches des Tages: gefüllt = gespielt, die Farbe am Rand zeigt deinen Tipp (grün ja, gelb teilweise, rot nein)
+function fokusDotsHtml(n, ms, B) {
+  const dots = []; for (let i = 0; i < B; i++) { const m = ms[i], it = m && fxForMatch(m).find(x => x.src === "step"), v = it ? fxGet(m, it) : undefined;
+    dots.push(`<i class="fkdot${m ? " on" : ""}${v ? " v-" + v : ""}" title="${m ? `Match ${i + 1}${v ? ": " + (TASK_V.find(x => x[0] === v) || [0, ""])[1] : ""}` : `Match ${i + 1}: noch offen`}"></i>`); }
+  return `<div class="fkdots" aria-label="${Math.min(ms.length, B)} von ${B} Matches gespielt">${dots.join("")}<span>${Math.min(ms.length, B)} von ${B}</span></div>`;
+}
+function fokusHeadHtml(n, o) {
+  const d = PLAN.days[n - 1], f = d.fokus, st = dayGet(n), segs = o.segs, hero = o.hero, one = segs.length === 1;
+  const eyebrow = o.eyebrow || `Tag ${n} · Woche ${Math.ceil(n / 7)} · ${esc(phaseOf(n).name)}`;
+  const task = one ? `<p class="fktask">${esc(segs[0].t)}</p><ul class="fkchk">${segs[0].chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`
+    : `<p class="fksub">Jedes Match eine andere Aufgabe</p><ol class="fkmix">${segs.map(s => `<li><span>${s.a === s.b ? `Match ${s.a}` : `Match ${s.a}–${s.b}`}${f.end === "pool" ? ` · ${esc(s.hero || "")}` : ` · ${esc(fokusRef(s.ref).T.sh)}`}</span><b>${esc(s.t)}</b>${o.compact ? "" : `<em>${s.chk.map(esc).join(" · ")}</em>`}</li>`).join("")}</ol>`;
+  return `<div class="card fkhero hasart"${fkTintAttr(hero)}>${hero ? cardArt(hero) : ""}<i class="fkglow" aria-hidden="true"></i>
+    <div class="fkeye">${eyebrow}${st.done ? ` · <b class="fkok">erledigt</b>` : ""}</div>
+    <h2 class="fktitle">${esc(d.title)}</h2>
+    ${o.compact ? "" : `<p class="fklead">${esc(d.heute)}</p>`}
+    ${task}
+    ${fokusDotsHtml(n, o.ms, o.B)}
+    ${o.foot || ""}</div>`;
+}
+function fokusTodayHtml(n, now, big, nowIdx, total) {
+  const B = blockMatches(n), plan = fokusPlan(n), segs = plan[0].segs, hero = fokusHero(n);
+  const ms = planMatchesToday(n).slice().sort((a, b) => matchTime(a) - matchTime(b));
+  const act = now ? `<div class="fkact"><span class="fknow">Jetzt dran · Schritt ${nowIdx + 1} von ${total}: ${now.t}</span>${big(now.a)}<button class="btn ghost" type="button" data-pact="day" data-n="${n}">Zum Trainingstag</button></div>`
+    : `<div class="fkact"><span class="fknow">Alles erledigt für heute.</span><button class="btn ghost" type="button" data-pact="day" data-n="${n}">Zum Trainingstag</button></div>`;
+  return fokusHeadHtml(n, { segs, hero, ms, B, compact: true, eyebrow: `Heute · Tag ${n} von ${PLAN_N}`, foot: act }).replace('class="card fkhero', 'class="card fkhero fktoday');
+}
 function fokusDayHtml(n) {
-  const d = PLAN.days[n - 1], f = d.fokus, st = dayGet(n), ph = phaseOf(n), cur = planDay(), B = blockMatches(n);
+  const d = PLAN.days[n - 1], f = d.fokus, st = dayGet(n), cur = planDay(), B = blockMatches(n);
   const plan = fokusPlan(n), segs = plan[0].segs, hero = fokusHero(n), mains = fokusMains();
   const live = n === cur && !st.done, ms = (live ? planMatchesToday(n) : st.done ? dayMatches(n).ms : []).slice().sort((a, b) => matchTime(a) - matchTime(b));
   const cnt = live ? planItemsToday(n).length : ms.length, played = Math.min(cnt, B), fin = cnt >= B, recallDone = !!nugOf(n, "recall").r || !!st.prepOk;
   const inMine = planCustomOn() && planPos(n) < Infinity, pv = inMine ? planPrev(n) : n - 1, nx = inMine ? planNext(n) : n + 1;
-  const head = `<div class="daynav"><button class="btn ghost small" type="button" data-pact="home">← Alle Tage</button>
+  const nav = `<div class="daynav"><button class="btn ghost small" type="button" data-pact="home">← Alle Tage</button>
       <div class="row"><button class="btn ghost small" type="button" data-pact="day" data-n="${pv}" ${pv < 1 ? "disabled" : ""}>‹ ${pv >= 1 ? `Tag ${pv}` : "Anfang"}</button>
-      <button class="btn ghost small" type="button" data-pact="day" data-n="${nx}" ${!nx || nx > PLAN_N ? "disabled" : ""}>${nx && nx <= PLAN_N ? `Tag ${nx}` : "Ende"} ›</button></div></div>
-    <div class="card dayhead fkhead"><div class="muted small">Tag ${n} von ${PLAN_N} · Woche ${Math.ceil(n / 7)} · Phase ${ph.id}: ${esc(ph.name)}</div><h2 style="font-size:1.3rem">${esc(d.title)}</h2>
-      <div class="row">${st.done ? `<span class="badge ok">✓ erledigt ${fmtDate(st.done)}</span>` : n === cur ? '<span class="badge">heute dran</span>' : ""}<span class="tag">${plural(B, "Match", "Matches")}</span></div>
-      <div class="heute"><b>Worum geht es?</b> ${esc(d.heute)}</div>
-      <p class="small muted" style="margin:6px 0 0">So läuft jeder Tag: 1 · eine Frage aus dem Kopf, 2 · deine Aufgabe, 3 · nach jedem Match ein Tipp. Fertig, sobald ${plural(B, "Match", "Matches")} gespielt ${B === 1 ? "ist" : "sind"}.</p></div>`;
-  const step = (num, title, body, done, sub) => `<div class="card fkstep${done ? " fkdone" : ""}"><div class="card-head"><h2><span class="snum" aria-hidden="true">${done ? "✓" : num}</span>${title}</h2>${sub ? `<span class="small muted">${sub}</span>` : ""}</div>${body}</div>`;
-  const s1 = step(1, "Start: eine Frage aus dem Kopf", fokusRecallHtml(n), recallDone, "1 Minute");
-  const heroRow = f.end === "pool" || mains.length < 2 ? "" : `<div class="row fkheroes" style="gap:6px;margin:0 0 8px"><span class="small"><b>Heute mit:</b></span>${mains.slice(0, 6).map(h => `<button type="button" class="chip ${h === hero ? "on" : ""}" data-pact="fk-hero" data-n="${n}" data-h="${esc(h)}" aria-pressed="${h === hero}">${esc(h)}</button>`).join("")}</div>`;
-  const one = segs.length === 1;
-  const taskBody = one ? (() => { const s = segs[0]; return `<p class="nmfocus fktask">${esc(s.t)}</p><ul class="wl fkchk">${s.chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`; })()
-    : `<ol class="fkmix">${segs.map(s => `<li><span class="small muted">${s.a === s.b ? `Match ${s.a}` : `Match ${s.a} bis ${s.b}`}${f.end === "pool" ? "" : ` · ${esc(fokusRef(s.ref).T.sh)}`}</span><br><b>${esc(s.t)}</b><ul class="wl fkchk">${s.chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul></li>`).join("")}</ol>`;
-  const srcs = [...new Set(segs.map(s => s.ref))].map(ref => { const R = fokusRef(ref), h = f.end === "pool" ? "" : hero; return { R, html: h ? fokusSrcHtml(R, h, R.i) : "" }; }).filter(x => x.html);
-  const poolSrc = f.end === "pool" ? segs.map(s => { const P = PROF[s.hero]; return P && P.ue && P.ue[0] ? `<li><b>${esc(s.hero)} · ${esc(P.ult.n)}</b>: ${esc(P.ue[0])}</li>` : ""; }).join("") : "";
-  const srcHtml = poolSrc ? `<ul class="wl" style="margin:0">${poolSrc}</ul>` : srcs.map(x => (srcs.length > 1 ? `<p class="small" style="margin:6px 0 2px"><b>${esc(x.R.T.name)}</b></p>` : "") + x.html).join("");
-  const s2 = step(2, "Deine Aufgabe", heroRow + taskBody + (srcHtml ? foldHtml(`fk-src-${n}`, hero && f.end !== "pool" ? `Was die App zu ${esc(hero)} weiss` : "Was die App zu deinen Mains weiss", srcHtml, { icon: "book", open: false, sub: "aus dem Heldenprofil, mit Stand" }) : ""), fin, one ? "" : "jedes Match eine andere");
-  const show = one ? fokusRef(segs[0].ref).T.show : "deaths";
+      <button class="btn ghost small" type="button" data-pact="day" data-n="${nx}" ${!nx || nx > PLAN_N ? "disabled" : ""}>${nx && nx <= PLAN_N ? `Tag ${nx}` : "Ende"} ›</button></div></div>`;
+  const picker = f.end === "pool" || mains.length < 2 ? "" : `<div class="fkpick" role="group" aria-label="Held für heute">${mains.slice(0, 6).map(h => `<button type="button" class="fkp-h${h === hero ? " on" : ""}" data-pact="fk-hero" data-n="${n}" data-h="${esc(h)}" aria-pressed="${h === hero}">${av(h, "sm")}<span>${esc(h)}</span></button>`).join("")}</div>`;
+  const head = fokusHeadHtml(n, { segs, hero, ms, B, foot: picker });
+  const one = segs.length === 1, show = one ? fokusRef(segs[0].ref).T.show : "deaths";
+  // Weg: 1 Frage aus dem Kopf · 2 Spielen · 3 Abschliessen
+  const node = (k, title, meta, body, state) => `<li class="fkn ${state}"><span class="fkn-dot" aria-hidden="true">${state === "done" ? "✓" : k}</span><div class="fkn-b"><div class="fkn-h"><b>${title}</b>${meta ? `<span>${meta}</span>` : ""}</div>${body}</div></li>`;
   const rows = ms.map((m, i) => {
     const it = fxForMatch(m).find(x => x.src === "step"), v = it ? fxGet(m, it) : undefined, seg = it && it.seg, sh = seg && seg.ref ? fokusRef(seg.ref).T.show : show;
     const mi = sh === "map" && m.map && MAPINFO[canonMap(m.map)] ? MAPINFO[canonMap(m.map)] : null, tip = mi && mi.t && mi.t.length ? mi.t[n % mi.t.length] : "";
-    return `<li class="fkm"><div><b>Match ${i + 1}</b> · ${esc(m.hero || "?")} · ${m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "?"}${m.map ? ` · ${esc(m.map)}` : ""}${m.date !== today() ? ` · ${fmtDate(m.date)}` : ""}</div>
-      <div class="small">${esc(fokusMatchFacts(m, sh))}</div>${i >= B ? `<div class="small muted">Zusatz-Match (freiwillig)</div>` : ""}
-      ${!one && seg ? `<div class="small muted">Aufgabe: ${esc(seg.t)}</div>` : ""}${tip ? `<div class="small"><b>Tipp zu ${esc(canonMap(m.map))}:</b> ${esc(tip)}</div>` : ""}
-      ${it ? `<div class="chips" style="margin-top:4px"><span class="small">Hat es geklappt?</span>${TASK_V.map(([k, l]) => `<button type="button" class="chip ${v === k ? "on" : ""}" data-pact="fk-rate" data-id="${esc(m.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div>` : ""}</li>`;
+    const res = m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "";
+    return `<li class="fkm"><div class="fkm-t">${av(m.hero || "?", "sm")}<b>Match ${i + 1}</b><span class="fkm-m">${[res, m.map, m.date !== today() ? fmtDate(m.date) : ""].filter(Boolean).map(esc).join(" · ")}</span>${res ? `<i class="fkres ${m.result === "W" ? "w" : "l"}" aria-hidden="true"></i>` : ""}</div>
+      <div class="fkm-f">${esc(fokusMatchFacts(m, sh))}${i >= B ? " · freiwillig" : ""}</div>
+      ${!one && seg ? `<div class="fkm-f">Aufgabe: ${esc(seg.t)}</div>` : ""}${tip ? `<div class="fkm-f"><b>${esc(canonMap(m.map))}:</b> ${esc(tip)}</div>` : ""}
+      ${it ? `<div class="fkseg" role="group" aria-label="Hat es geklappt?">${TASK_V.map(([k, l]) => `<button type="button" class="${v === k ? "on v-" + k : ""}" data-pact="fk-rate" data-id="${esc(m.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div>` : ""}</li>`;
   }).join("");
-  const bar = `<div class="fkbar" role="progressbar" aria-valuemin="0" aria-valuemax="${B}" aria-valuenow="${played}"><span style="width:${Math.round(played / B * 100)}%"></span></div>`;
-  const s3 = step(3, "Deine Matches", `${bar}<p class="small" style="margin:6px 0">${fin ? `<b>Alle ${B} Matches gespielt.</b> Du kannst den Tag abschliessen, egal ob alles geklappt hat.` : `${played} von ${B} Matches gespielt. Die Matches kommen über den Abgleich von selbst.`}</p>
-    ${rows ? `<ol class="fkms">${rows}</ol>` : `<p class="small muted" style="margin:0">Noch keine Matches für diesen Tag. Sobald der Abgleich ein Match bringt, steht es hier, mit deinen Zahlen. Kein Abgleich? Trag es in «Match loggen» ein.</p>`}
-    ${fokusSummaryHtml(ms.slice(0, Math.max(B, ms.length)), show, hero)}`, fin, `${played} von ${B}`);
+  const n1 = node(1, "Frage aus dem Kopf", recallDone ? "erledigt" : "1 Minute", recallDone ? "" : fokusRecallHtml(n), recallDone ? "done" : live ? "now" : "");
+  const n2 = node(2, `${plural(B, "Match", "Matches")} spielen`, `${played} von ${B}`, `${rows ? `<ol class="fkms">${rows}</ol>` : `<p class="fkempty">${live || !st.done ? "Sobald der Abgleich ein Match bringt, steht es hier, mit deinen Zahlen. Nach jedem Match ein Tipp: Hat es geklappt?" : "Keine Matches gefunden."}</p>`}
+      ${fokusSummaryHtml(ms.slice(0, Math.max(B, ms.length)), show, hero)}`, fin ? "done" : live && recallDone ? "now" : "");
+  const lock = st.done ? "" : rvDayLock(n), rs = lock ? rvStatus() : null;
+  const endBody = `${f.end === "review" ? fokusReviewHtml() : ""}
+    ${lock ? `<p class="fkempty">Vorher noch dein Review: ${rs.done} von ${plural(rs.need, "Match", "Matches")} ausgewertet. <button class="linkbtn" type="button" data-go="review">Zum Review</button></p>` : ""}
+    <div class="row" style="margin-top:4px">${st.done ? `<button class="btn ghost small" type="button" data-pact="reopen" data-n="${n}">Tag wieder öffnen</button>${nx && nx <= PLAN_N ? `<button class="btn small" type="button" data-pact="day" data-n="${nx}">Weiter zu Tag ${nx} →</button>` : ""}`
+      : `<button class="btn ${fin ? "" : "ghost"} small" type="button" data-pact="complete" data-n="${n}">${icon("check")}Tag ${n} abschliessen</button>`}</div>
+    ${st.done ? "" : `<p class="fkempty">${fin ? "Geschafft. Was nicht geklappt hat, kommt später wieder." : "Fertig nach den Matches, egal ob alles geklappt hat."}</p>`}`;
+  const n3 = node(3, "Abschliessen", st.done ? fmtDate(st.done) : "", endBody, st.done ? "done" : fin ? "now" : "");
+  const path = `<div class="card fkpathc"${fkTintAttr(hero)}><ol class="fkpath">${n1}${n2}${n3}</ol></div>`;
+  // Nachschlagen und freiwillig: eingeklappt, unten
+  const srcs = [...new Set(segs.map(s => s.ref))].map(ref => { const R = fokusRef(ref), h = f.end === "pool" ? "" : hero; return { R, html: h ? fokusSrcHtml(R, h, R.i) : "" }; }).filter(x => x.html);
+  const poolSrc = f.end === "pool" ? segs.map(s => { const P = PROF[s.hero]; return P && P.ue && P.ue[0] ? `<li><b>${esc(s.hero)} · ${esc(P.ult.n)}</b>: ${esc(P.ue[0])}</li>` : ""; }).join("") : "";
+  const srcHtml = poolSrc ? `<ul class="wl" style="margin:0">${poolSrc}</ul>` : srcs.map(x => (srcs.length > 1 ? `<p class="small" style="margin:6px 0 2px"><b>${esc(x.R.T.name)}</b></p>` : "") + x.html).join("");
+  const know = srcHtml ? foldHtml(`fk-src-${n}`, hero && f.end !== "pool" ? `Was die App zu ${esc(hero)} weiss` : "Was die App zu deinen Mains weiss", srcHtml, { icon: "book", open: false, sub: "aus dem Heldenprofil, mit Stand", cls: "fkfold" }) : "";
   const T0 = one ? fokusRef(segs[0].ref).T : null, lesson = T0 && T0.lesson ? lessonById(T0.lesson) : null, done = lessonsDone();
   const extra = foldHtml(`fk-more-${n}`, "Freiwillig: vertiefen", `<p class="small" style="margin:0 0 8px">Nichts davon ist nötig. Der Tag zählt auch ohne.</p>
-    <ul class="wl" style="margin:0 0 8px"><li><b>Mehr Matches mit derselben Aufgabe:</b> einfach weiterspielen. Zusatz-Matches bekommen dieselbe Aufgabe und zählen als freiwillig.</li>
+    <ul class="wl" style="margin:0 0 8px"><li><b>Mehr Matches mit derselben Aufgabe:</b> einfach weiterspielen. Sie zählen als freiwillig.</li>
       <li><b>Wissens-Check:</b> bis zu fünf Fragen zum Thema, gemischt mit früheren. <button class="btn small ghost" type="button" data-pact="check-day" data-n="${n}">Starten</button></li>
       ${lesson ? `<li><b>Lektion:</b> ${esc(lesson.title)} ${done[lesson.id] ? "✓" : `<button class="btn small ghost" type="button" data-lesson="${lesson.id}">Öffnen</button>`}</li>` : ""}
-      ${d.l.length ? `<li><b>Nachlesen im Lexikon:</b> ${d.l.map(x => { const w = wissenById("L" + x); return w ? `<button type="button" class="chip" data-pact="wissen" data-l="L${x}">L${x} ${esc(w.title)}</button>` : ""; }).join(" ")}</li>` : ""}</ul>`, { icon: "book", open: false, sub: "Zusatz-Matches, Wissens-Check, Lektion" });
-  const lock = st.done ? "" : rvDayLock(n), rs = lock ? rvStatus() : null;
-  const endBox = `<div class="card fkend">${f.end === "review" ? fokusReviewHtml() : ""}
-    ${lock ? `<div class="note info" style="margin:0 0 8px"><span class="ni" aria-hidden="true">i</span><div><b>Vor dem Abschluss: dein Review</b>, ${rs.done} von ${plural(rs.need, "Match", "Matches")} ausgewertet. Das gehört wie bisher zu jedem Trainingstag. <button class="btn small ghost" type="button" data-go="review">Zum Review</button></div></div>` : ""}
-    <div class="row">${st.done ? `<button class="btn ghost" type="button" data-pact="reopen" data-n="${n}">Tag wieder öffnen</button>${nx && nx <= PLAN_N ? `<button class="btn" type="button" data-pact="day" data-n="${nx}">Weiter zu Tag ${nx} →</button>` : ""}`
-      : `<button class="btn ${fin ? "" : "ghost"}" type="button" data-pact="complete" data-n="${n}">${icon("check")}Tag ${n} abschliessen</button>`}</div>
-    ${st.done ? "" : `<p class="small muted" style="margin:6px 0 0">${fin ? "Was nicht geklappt hat, kommt an einem späteren Tag und beim Mischen wieder." : `Fertig ist der Tag nach ${plural(B, "Match", "Matches")}. Du kannst ihn aber jederzeit abschliessen.`}</p>`}</div>`;
-  return head + s1 + s2 + s3 + extra + endBox;
+      ${d.l.length ? `<li><b>Nachlesen im Lexikon:</b> ${d.l.map(x => { const w = wissenById("L" + x); return w ? `<button type="button" class="chip" data-pact="wissen" data-l="L${x}">L${x} ${esc(w.title)}</button>` : ""; }).join(" ")}</li>` : ""}</ul>`, { icon: "plus", open: false, sub: "Zusatz-Matches, Wissens-Check, Lektion", cls: "fkfold" });
+  return nav + head + path + `<div class="fkmore">${know}${extra}</div>`;
 }
 // Rückblick am letzten Tag: Tode pro 10 Minuten vor und in den Fokus-Tagen, deine Tipps pro Thema, Rivals Vision von der ersten zur letzten Eintragung
 function fokusReviewHtml() {
