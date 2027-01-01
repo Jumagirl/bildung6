@@ -2767,6 +2767,260 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 @keyframes fkIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes fkPop { 0% { transform: scale(.85); opacity: .4; } 100% { transform: none; opacity: 1; } }
 @keyframes fkShine { to { transform: translateX(100%); } }
+/* Spiel-Szenen (Etappe 2) */
+:root { --scn-hin: var(--strategist); --scn-jetzt: var(--gold); --scn-karten: var(--accent); --scn-fehler: var(--bad); --scn-kombo: var(--duelist); --scn-takt: var(--vanguard); }
+html.scn-lock, html.scn-lock body { overflow: hidden; }
+.scnov { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; background: var(--bg);
+  background-image: radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--scn, var(--accent)) 18%, transparent), transparent 70%);
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); animation: scnIn .28s ease both; }
+.scn-top { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.scn-x { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); cursor: pointer; flex: none; }
+.scn-x svg { width: 18px; height: 18px; }
+.scn-tt { display: grid; min-width: 0; flex: 1; }
+.scn-tt b { font-size: 1rem; line-height: 1.2; }
+.scn-tt span { font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scn-hud { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; font-size: .8rem; color: var(--muted); }
+.scn-hud b { font-size: 1.05rem; color: var(--text); min-width: 2ch; text-align: right; }
+.scn-streak { font-style: normal; font-weight: 700; color: var(--gold); animation: fkPop .3s ease both; }
+.scn-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; }
+.scn-body > * { max-width: 560px; margin: 0 auto; }
+.scn-intro, .scn-play, .scn-res { display: grid; gap: 14px; animation: fkIn .35s ease both; }
+.scn-art { border-radius: 20px; overflow: hidden; box-shadow: 0 10px 40px -18px color-mix(in srgb, var(--scn) 60%, transparent); }
+.scn-thumb { display: block; width: 100%; height: auto; }
+.scn-lead { font-size: 1rem; line-height: 1.45; margin: 0; }
+.scn-rule { margin: 0; font-size: .88rem; line-height: 1.5; color: var(--text-2); padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--scn) 10%, transparent); }
+.scn-rule b { color: var(--text); }
+.scn-lvs { display: grid; gap: 8px; }
+.scn-lvb { font: inherit; text-align: left; border: 0; cursor: pointer; border-radius: 14px; padding: 10px 14px; background: var(--surface); color: var(--text); display: grid; grid-template-columns: auto 1fr auto; gap: 2px 12px; align-items: center;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent); }
+.scn-lvb > span { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.scn-lvb > b { font-size: .88rem; font-weight: 600; }
+.scn-lvb > em { font-style: normal; font-size: .72rem; color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
+.scn-lvb > em svg { width: 12px; height: 12px; }
+.scn-lvb.on { outline: 2px solid var(--scn); outline-offset: -2px; }
+.scn-lvb:disabled { opacity: .55; cursor: default; }
+.scn-go { justify-self: stretch; min-height: 50px; font-size: 1rem; }
+.scn-note { font-size: .78rem; color: var(--muted); margin: 0; line-height: 1.45; }
+.scn-stars { display: inline-flex; gap: 1px; color: color-mix(in srgb, var(--text) 18%, transparent); }
+.scn-stars i { font-style: normal; }
+.scn-stars i.on { color: var(--gold); }
+.scn-stars.sm { font-size: .8rem; }
+.scn-stars.big { font-size: 3rem; justify-self: center; gap: 8px; }
+.scn-stars.big i { animation: scnStar .5s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: calc(.25s + var(--i) * .22s); }
+.scn-stars.big i.on { text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 60%, transparent); }
+@keyframes scnStar { from { transform: scale(.2) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes scnIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.scn-q { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; min-height: 2.8em; }
+.scn-stage { position: relative; border-radius: 18px; overflow: hidden; touch-action: manipulation; }
+.scn-svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.scn-svg.hin { cursor: crosshair; touch-action: none; }
+.scn-svg.shake { animation: scnShake .35s ease; }
+@keyframes scnShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.scn-you.drop { animation: scnDrop .35s cubic-bezier(.2, 1.6, .4, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes scnDrop { from { opacity: 0; } to { opacity: 1; } }
+.scn-shot { animation: dFlow 1.1s linear infinite, fkIn .4s ease both; }
+.scn-beam { stroke-dasharray: 400; stroke-dashoffset: 400; animation: scnDraw .6s .2s ease forwards; }
+.scn-beam.bad { stroke: var(--bad); }
+@keyframes scnDraw { to { stroke-dashoffset: 0; } }
+.scn-cov-ok { stroke: var(--good); stroke-width: 3; fill: color-mix(in srgb, var(--good) 18%, var(--surface-3)); }
+.scn-hint circle { fill: color-mix(in srgb, var(--good) 14%, transparent); stroke: var(--good); stroke-width: 2.5; stroke-dasharray: 5 4; animation: scnPulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.scn-hint text { fill: var(--good-text); font-size: 12px; font-weight: 700; }
+@keyframes scnPulse { 50% { transform: scale(1.18); } }
+.scn-chk { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.scn-chk li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: .88rem; line-height: 1.4; }
+.scn-chk li > span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 800; border: 1.5px solid color-mix(in srgb, var(--text) 25%, transparent); }
+.scn-chk li.ok > span, .scn-chk li.no > span { animation: fkPop .35s ease both; animation-delay: calc(var(--i) * .18s); color: #fff; border: 0; }
+.scn-chk li.ok > span { background: var(--good); } .scn-chk li.no > span { background: var(--bad); }
+.scn-chk em { display: block; font-style: normal; color: var(--text-2); font-size: .82rem; margin-top: 2px; }
+.scn-foot { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.scn-foot.two > * { flex: 1 1 0; }
+.scn-main { min-width: 60%; min-height: 48px; }
+.scn-timer { position: absolute; left: 12px; right: 12px; bottom: 10px; height: 6px; border-radius: 9px; background: color-mix(in srgb, var(--text) 14%, transparent); overflow: hidden; }
+.scn-timer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--bad), var(--warn)); }
+/* Jetzt! */
+.scn-u { transition: opacity .35s; }
+.scn-u.down { opacity: .22; }
+.scn-me { transition: transform .45s cubic-bezier(.3, 1.2, .5, 1); }
+.scn-me.hot .d-tk { animation: scnHot .5s ease-in-out infinite alternate; }
+@keyframes scnHot { to { filter: drop-shadow(0 0 6px var(--bad)); } }
+.scn-ultring { fill: none; stroke: var(--gold); stroke-width: 3.5; stroke-dasharray: 6 5; animation: scnSpin 2.4s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes scnSpin { to { transform: rotate(360deg); } }
+.scn-me.fired .scn-ultring { animation: none; opacity: 0; }
+.scn-burst-c { fill: color-mix(in srgb, var(--gold) 45%, transparent); stroke: var(--gold); stroke-width: 3; animation: scnBoom .8s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+.scn-burst-c.bad { fill: color-mix(in srgb, var(--bad) 30%, transparent); stroke: var(--bad); }
+@keyframes scnBoom { from { transform: scale(.4); opacity: 1; } to { transform: scale(9); opacity: 0; } }
+.scn-pills { position: absolute; left: 10px; top: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.scn-pill { font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(6px); transition: background .25s, color .25s; }
+.scn-pill.good { color: var(--good-text); } .scn-pill.bad { color: var(--bad); }
+.scn-track { position: relative; height: 10px; border-radius: 9px; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.scn-track b { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--good) 60%, transparent); border-radius: 9px; animation: fkIn .4s ease both; }
+.scn-track u { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 3px; background: var(--gold); }
+.scn-head { position: absolute; top: -3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--text) 15%, transparent); }
+.scn-now { width: 120px; height: 120px; border-radius: 50%; border: 0; cursor: pointer; font: inherit; font-size: 1.5rem; font-weight: 800; color: #1a1400;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, #fff 45%, var(--gold)), var(--gold) 60%, color-mix(in srgb, var(--gold) 70%, #000));
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 22%, transparent), 0 14px 40px -12px var(--gold); animation: scnReady 1.6s ease-in-out infinite; touch-action: manipulation; }
+.scn-now:active { transform: scale(.94); }
+.scn-now:disabled { animation: none; opacity: .4; }
+@keyframes scnReady { 50% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--gold) 10%, transparent), 0 14px 40px -12px var(--gold); } }
+.scn-say.on { color: var(--good-text); }
+.scn-fb { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; font-size: .88rem; line-height: 1.45; animation: fkIn .3s ease both; }
+.scn-fb.ok { background: color-mix(in srgb, var(--good) 14%, transparent); }
+.scn-fb.no { background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.scn-fb .btn { justify-self: start; margin-top: 4px; }
+.scn-fb .dim { color: var(--muted); font-size: .8rem; }
+/* Karten */
+.scn-deck { position: relative; height: 300px; }
+.scn-card { position: absolute; inset: 0; border-radius: 22px; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; justify-content: center; background: var(--surface);
+  box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--text) 50%, transparent), 0 0 0 1px var(--border); touch-action: none; cursor: grab; transition: transform .25s ease, opacity .25s; --yes: 0; --no: 0;
+  background-image: linear-gradient(160deg, color-mix(in srgb, var(--scn) 12%, transparent), transparent 50%); }
+.scn-card.drag { transition: none; cursor: grabbing; }
+.scn-card.back { pointer-events: none; }
+.scn-card.back > * { visibility: hidden; }
+.scn-card.b1 { transform: translateY(12px) scale(.955); opacity: .8; }
+.scn-card.b2 { transform: translateY(24px) scale(.91); opacity: .5; }
+.scn-card-t { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.scn-card p { margin: 0; font-size: 1.12rem; line-height: 1.45; font-weight: 600; text-wrap: pretty; }
+.scn-cardtime { position: absolute; left: 20px; right: 20px; bottom: 16px; height: 4px; border-radius: 4px; background: var(--scn); }
+.scn-stamp { position: absolute; top: 18px; font-size: .9rem; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 8px; border: 2.5px solid; }
+.scn-stamp.yes { right: 18px; color: var(--good); opacity: var(--yes); transform: rotate(8deg); }
+.scn-stamp.no { left: 18px; color: var(--bad); opacity: var(--no); transform: rotate(-8deg); }
+.scn-card.fly { transition: transform .45s ease-in, opacity .45s; opacity: 0; pointer-events: none; }
+.scn-card.fly.r { transform: translateX(130%) rotate(22deg) !important; }
+.scn-card.fly.l { transform: translateX(-130%) rotate(-22deg) !important; }
+.scn-card.fly.late { transform: translateY(40%) scale(.8) !important; }
+.scn-sw { font: inherit; border: 0; cursor: pointer; border-radius: 18px; min-height: 58px; font-size: 1.3rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #fff; touch-action: manipulation; }
+.scn-sw span { font-size: .85rem; font-weight: 700; }
+.scn-sw.no { background: color-mix(in srgb, var(--bad) 85%, #000); } .scn-sw.yes { background: color-mix(in srgb, var(--good) 85%, #000); }
+.scn-sw:active { transform: scale(.96); }
+/* Fehler finden */
+.scn-reel { position: relative; display: grid; gap: 10px; padding-left: 20px; }
+.scn-reel::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--border); border-radius: 2px; }
+.scn-reel-head { position: absolute; left: 2px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--scn); animation: scnReel 1.6s ease-in-out both; }
+@keyframes scnReel { from { top: 0; } to { top: calc(100% - 12px); } }
+.scn-mo { font: inherit; text-align: left; border: 0; cursor: pointer; display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent); animation: fkIn .35s ease both; animation-delay: calc(var(--i) * .3s); position: relative; }
+.scn-mo-ts { position: absolute; right: 12px; top: 11px; font-size: .68rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scn-mo-tag { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.scn-mo-s { font-size: .86rem; color: var(--text-2); line-height: 1.4; }
+.scn-mo-o { font-size: .92rem; line-height: 1.4; }
+.scn-mo-fb { font-size: .82rem; line-height: 1.45; }
+.scn-mo-fb:empty { display: none; }
+.scn-mo.sel { outline: 2px solid var(--warn); outline-offset: -2px; }
+.scn-mo.bad { background: color-mix(in srgb, var(--bad) 14%, var(--surface)); }
+.scn-mo.good { opacity: .75; }
+.scn-mo.good.wrongpick { opacity: 1; outline: 2px dashed var(--warn); outline-offset: -2px; }
+.scn-mo:disabled { cursor: default; }
+/* Kombo */
+.scn-kb { display: grid; gap: 18px; }
+.scn-kb-chain { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: nowrap; padding: 12px 0; }
+.scn-kb-h, .scn-kb-slot { display: grid; justify-items: center; gap: 6px; flex: none; }
+.scn-kb-h .av, .scn-kb-slot .av, .scn-kb-o .av { width: 58px; height: 58px; font-size: 1rem; }
+.scn-kb-h b { font-size: .78rem; max-width: 86px; text-align: center; line-height: 1.2; }
+.scn-kb-h.cur .av { box-shadow: 0 0 0 3px var(--scn), 0 0 24px -4px var(--scn); }
+.scn-kb-slot { width: 64px; height: 64px; border-radius: 50%; border: 2.5px dashed color-mix(in srgb, var(--text) 30%, transparent); place-items: center; font-size: 1.4rem; color: var(--muted); }
+.scn-kb-slot.ok, .scn-kb-slot.no { border: 0; animation: fkPop .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+.scn-kb-slot.ok .av { box-shadow: 0 0 0 3px var(--good), 0 0 30px -2px var(--good); }
+.scn-kb-slot.no .av { box-shadow: 0 0 0 3px var(--warn); }
+.scn-kb-link { width: 34px; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--text) 14%, transparent); flex: none; position: relative; overflow: hidden; }
+.scn-kb-link.on { background: linear-gradient(90deg, var(--scn), var(--good)); box-shadow: 0 0 12px var(--good); }
+.scn-kb-link.miss { background: var(--warn); }
+.scn-kb-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.scn-kb-o { font: inherit; border: 0; cursor: pointer; border-radius: 16px; padding: 12px 6px; display: grid; justify-items: center; gap: 6px; background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent); transition: transform .2s, opacity .2s; min-width: 0; }
+.scn-kb-o b { font-size: .8rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.scn-kb-o span { font-size: .66rem; color: var(--muted); }
+.scn-kb-o:active { transform: scale(.95); }
+.scn-kb-o.picked.ok, .scn-kb-o.right { background: color-mix(in srgb, var(--good) 16%, var(--surface)); }
+.scn-kb-o.picked.no { background: color-mix(in srgb, var(--bad) 14%, var(--surface)); animation: scnShake .35s ease; }
+.scn-kb-o:disabled:not(.picked):not(.right) { opacity: .45; }
+/* Rhythmus */
+.scn-lane { stroke: color-mix(in srgb, var(--text) 10%, transparent); stroke-width: 2; stroke-dasharray: 3 9; }
+.scn-beat { fill: none; stroke: var(--scn); stroke-width: 2; opacity: .25; transform-box: fill-box; transform-origin: center; }
+.scn-beat.on { animation: scnBeat .45s ease-out; }
+@keyframes scnBeat { from { opacity: .8; transform: scale(.86); } to { opacity: .25; transform: none; } }
+.scn-e.dive .d-tk { fill: var(--bad); }
+.scn-e-ring { fill: none; stroke: var(--bad); stroke-width: 2; stroke-dasharray: 3 4; }
+.scn-e.fake { opacity: .8; }
+.scn-warn { fill: var(--bad); font-size: 12px; font-weight: 800; animation: scnBlink .4s steps(2) infinite; }
+@keyframes scnBlink { 50% { opacity: .3; } }
+.scn-me2.dash { animation: scnDash .4s ease; }
+@keyframes scnDash { 40% { transform: translate(84px, 100px); } }
+.scn-me2.hit .d-tk { animation: scnHit .5s ease; }
+@keyframes scnHit { 30% { fill: var(--bad); } }
+.scn-pop text { font-size: 14px; font-weight: 800; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.scn-pop.ok text { fill: var(--good-text); } .scn-pop.bad text { fill: var(--bad); }
+.scn-pop { animation: scnRise .9s ease-out forwards; }
+@keyframes scnRise { to { transform: translateY(-26px); opacity: 0; } }
+.scn-ab { position: relative; overflow: hidden; font: inherit; border: 0; cursor: pointer; border-radius: 18px; min-height: 64px; font-weight: 800; font-size: 1rem; color: var(--text); background: var(--surface);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 12%, transparent), inset 0 0 0 2px color-mix(in srgb, var(--scn) 40%, transparent); touch-action: manipulation; user-select: none; -webkit-user-select: none; --cd: 0; }
+.scn-ab span { position: relative; z-index: 1; }
+.scn-ab i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--cd)); background: color-mix(in srgb, var(--text) 18%, transparent); }
+.scn-ab.esc { background: color-mix(in srgb, var(--scn) 22%, var(--surface)); }
+.scn-ab.off { color: var(--muted); }
+.scn-ab.atk.cd { animation: fkPop .2s ease; }
+.scn-ab:active { transform: scale(.97); }
+/* Ergebnis */
+.scn-res { justify-items: center; text-align: center; position: relative; padding-top: 18px; }
+.scn-burst { position: absolute; left: 50%; top: 52px; width: 0; height: 0; pointer-events: none; }
+.scn-burst i { position: absolute; width: 6px; height: 14px; border-radius: 3px; background: var(--scn); transform: rotate(var(--a)) translateY(0); opacity: 0; animation: scnConf 1.1s ease-out forwards; animation-delay: calc(.35s + var(--d)); }
+.scn-burst i:nth-child(3n) { background: var(--gold); } .scn-burst i:nth-child(3n+1) { background: var(--good); }
+@keyframes scnConf { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-110px); } }
+.scn-score { margin: 0; font-size: .95rem; color: var(--text-2); } .scn-score b { font-size: 1.6rem; color: var(--text); }
+.scn-msg { margin: 0; font-size: 1rem; font-weight: 600; max-width: 34ch; }
+.scn-pts { margin: 0; font-weight: 700; color: var(--good-text); animation: fkPop .4s .9s ease both; } .scn-pts.dim { color: var(--muted); font-weight: 500; }
+.scn-rv { justify-self: stretch; text-align: left; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+.scn-rv-h { margin: 0 0 8px; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.scn-rv ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.scn-rv li { display: grid; gap: 2px; font-size: .86rem; line-height: 1.45; }
+.scn-rv li span { color: var(--text-2); font-size: .82rem; }
+.scn-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+/* Karten auf der Seite und im Trainingstag */
+.scn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+.scn-c { font: inherit; text-align: left; border: 0; cursor: pointer; padding: 0; border-radius: 18px; overflow: hidden; background: var(--surface); color: var(--text); display: grid;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent), 0 14px 30px -24px var(--scn); transition: transform .2s; min-width: 0; }
+.scn-c:hover { transform: translateY(-2px); }
+.scn-c:active { transform: scale(.98); }
+.scn-c-art { position: relative; display: block; background: color-mix(in srgb, var(--scn) 10%, transparent); }
+.scn-c-lock { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(2px); color: var(--muted); }
+.scn-c-lock svg { width: 22px; height: 22px; }
+.scn-c-b { display: grid; gap: 3px; padding: 10px 12px 12px; }
+.scn-c-tag { font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.scn-c-tag em { font-style: normal; color: var(--scn); }
+.scn-c b { font-size: .92rem; line-height: 1.25; }
+.scn-c-m { display: flex; gap: 6px; flex-wrap: wrap; } .scn-c-m .off { opacity: .35; }
+.scn-c-s { font-size: .74rem; color: var(--muted); }
+.scn-c.locked { cursor: default; } .scn-c.locked b { color: var(--text-2); }
+.scn-c.big { grid-template-columns: 42% minmax(0, 1fr); align-items: center; }
+.scn-c.big .scn-c-art { height: 100%; display: grid; place-items: center; }
+.scn-day { padding: 14px; display: grid; gap: 10px; }
+.scn-day-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.scn-day-h > span { display: inline-flex; gap: 6px; align-items: center; } .scn-day-h svg { width: 14px; height: 14px; }
+.scn-day-h .linkbtn { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: .8rem; }
+.scn-day-s { margin: 0; font-size: .8rem; color: var(--muted); line-height: 1.45; }
+.scn-hero { padding: 18px; display: grid; gap: 12px; background-image: radial-gradient(90% 90% at 100% 0%, color-mix(in srgb, var(--gold) 14%, transparent), transparent 60%); }
+.scn-hero-n { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .8rem; color: var(--muted); }
+.scn-hero-n b { color: var(--text); font-size: 1rem; font-variant-numeric: tabular-nums; }
+/* Vorschaubilder bewegen sich leicht */
+.scn-th-card { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; } .scn-th-card.top { fill: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.scn-th-c2 { animation: scnSwipe 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes scnSwipe { 40%, 100% { transform: none; } 60% { transform: translateX(24px) rotate(12deg); } 75% { transform: translateX(44px) rotate(18deg); opacity: 0; } 76% { transform: none; opacity: 0; } 90% { opacity: 1; } }
+.scn-th-ok { stroke: var(--good); }
+.scn-th-fr { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; } .scn-th-fr.bad { fill: color-mix(in srgb, var(--bad) 22%, var(--surface)); stroke: var(--bad); animation: scnBlink 1.2s steps(2) infinite; }
+.scn-th-head { stroke: var(--border); stroke-width: 2; } .scn-th-dot { fill: var(--bad); animation: scnHead 3s linear infinite; }
+@keyframes scnHead { to { transform: translateX(132px); } }
+.scn-th-beam { stroke: var(--duelist); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 60; animation: scnBeam 2.4s ease-in-out infinite; }
+@keyframes scnBeam { 0% { stroke-dashoffset: 60; } 50%, 100% { stroke-dashoffset: 0; } }
+.scn-th-spark { fill: var(--gold); animation: scnPulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.scn-th-pin { animation: scnBob 2s ease-in-out infinite; }
+@keyframes scnBob { 50% { transform: translateY(-3px); } }
+.scn-th-ult .scn-ultring { stroke-width: 2.5; }
+.scn-th-run { animation: scnRun 2.6s linear infinite; }
+@keyframes scnRun { to { transform: translateX(-90px); } }
+.scn-th-cd { fill: none; stroke: var(--vanguard); stroke-width: 4; stroke-linecap: round; }
+@media (prefers-reduced-motion: reduce) {
+  .scnov, .scn-th-c2, .scn-th-fr.bad, .scn-th-dot, .scn-th-beam, .scn-th-spark, .scn-th-pin, .scn-th-run, .scn-ultring, .scn-now, .scn-burst i, .scn-stars.big i, .scn-hint circle, .scn-reel-head, .scn-mo { animation: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) { .fkq, .fkq-fb, .fkq-tf li, .fkwin, .fkq-n.on, .fkq-st.on .fkq-num { animation: none; } .fkwin::after { display: none; } }
 .dstage.sdone > summary h2 { color: var(--text-2); }
 .dstage > .fbody { display: flex; flex-direction: column; gap: 12px; }
@@ -3755,6 +4009,7 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 <section id="tab-konter" hidden><div id="kvBody"></div></section>
 <section id="tab-meta" hidden><div id="metaBody"></div></section>
 <section id="tab-bootcamp" hidden><div id="bootBody"></div></section>
+<section id="tab-szenen" hidden><div id="scnPage"></div></section>
 <section id="tab-watch" hidden><div id="watchBody"></div></section>
 <section id="tab-review" hidden><div id="reviewBody"></div></section>
 <section id="tab-video" hidden><div id="videoBody"></div></section>
@@ -5755,6 +6010,7 @@ const TITLES = {
   meta: ["Meta & Patch", "Was sich geändert hat, was stark ist"],
   teamups: ["Team-Ups", "Alle Team-Ups mit Partner und Verstärkung"],
   bootcamp: ["Helden-Bootcamp", "Ein Kurs pro Held oder Rolle"],
+  szenen: ["Spiel-Szenen", "Kurz üben, freispielen, Punkte holen"],
   watch: ["Zuschauen", "Von guten Spielern lernen"],
   review: ["Review", "Replays auswerten, eins nach dem anderen"],
   video: ["Video-Review", "Eigene Aufnahmen anschauen und markieren"],
@@ -5770,7 +6026,7 @@ const TITLES = {
 // Die Seiten selbst (tab-…) bleiben unverändert.
 const AREAS = [
   { id: "today", label: "Heute", icon: "home", q: "Was ist jetzt dran?", info: "Was jetzt dran ist und dein Wochenziel", tabs: ["today", "goals", "crew"], home: true },
-  { id: "learn", label: "Lernen", icon: "book", q: "Was lerne und übe ich?", info: "Trainingsplan, Lektionen und Helden-Bootcamp; unter «Mehr»: Quiz, Konter auf einen Blick, Training, Schwächen, Zuschauen und Lexikon", tabs: ["plan", "lessons", "bootcamp", "quiz", "konter", "training", "weak", "watch", "lexicon"], core: 3 },
+  { id: "learn", label: "Lernen", icon: "book", q: "Was lerne und übe ich?", info: "Trainingsplan, Lektionen und Helden-Bootcamp; unter «Mehr»: Spiel-Szenen, Quiz, Konter auf einen Blick, Training, Schwächen, Zuschauen und Lexikon", tabs: ["plan", "lessons", "bootcamp", "szenen", "quiz", "konter", "training", "weak", "watch", "lexicon"], core: 3 },
   { id: "play", label: "Matches", icon: "play", q: "Wie spiele ich?", info: "Profil, Matches und Review; unter «Mehr»: Video-Review, Auswertung, Verlauf, Dashboard und Rang-Weg", tabs: ["profile", "log", "review", "video", "analysis", "progress", "dashboard", "squad", "top"], core: 3 },
   { id: "heroes", label: "Helden", icon: "heroes", q: "Wen spiele ich, gegen wen?", info: "Helden-Guide, Team & Counter und Meta; unter «Mehr»: Team-Ups", tabs: ["heroes", "team", "meta", "teamups"], core: 3 },
   { id: "all", label: "Alles", icon: "grid", q: "Was kann die App?", info: "Alle Seiten auf einen Blick, Daten & Sync und KI-Coach", tabs: ["hub", "data", "ai"] }
@@ -5815,7 +6071,7 @@ const firstTab = a => visTabs(a)[0] || a.tabs[0];
 const blockHideable = k => !!k && !/^(nug-|refl-)/.test(k) && k !== "pool";
 const blockHidden = k => blockHideable(k) && !!(state.settings.hideBlocks || {})[k];
 const plainText = h => String(h || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
-const NAV_LABEL = { profile: "Profil", video: "Video-Review", today: "Heute", plan: "Trainingsplan", lessons: "Lektionen", quiz: "Quiz", bootcamp: "Helden-Bootcamp", watch: "Zuschauen", review: "Review", top: "Rang-Weg", weak: "Schwächen", lexicon: "Lexikon", konter: "Konter-Bilder", log: "Matches", analysis: "Auswertung", dashboard: "Dashboard", squad: "Squad", crew: "Mein Team", progress: "Verlauf", heroes: "Helden-Guide", team: "Team & Counter", meta: "Meta & Patch", teamups: "Team-Ups", maps: "Karten", goals: "Woche", training: "Training", ai: "KI-Coach", data: "Daten & Sync", hub: "Übersicht" };
+const NAV_LABEL = { profile: "Profil", video: "Video-Review", today: "Heute", plan: "Trainingsplan", lessons: "Lektionen", quiz: "Quiz", bootcamp: "Helden-Bootcamp", szenen: "Spiel-Szenen", watch: "Zuschauen", review: "Review", top: "Rang-Weg", weak: "Schwächen", lexicon: "Lexikon", konter: "Konter-Bilder", log: "Matches", analysis: "Auswertung", dashboard: "Dashboard", squad: "Squad", crew: "Mein Team", progress: "Verlauf", heroes: "Helden-Guide", team: "Team & Counter", meta: "Meta & Patch", teamups: "Team-Ups", maps: "Karten", goals: "Woche", training: "Training", ai: "KI-Coach", data: "Daten & Sync", hub: "Übersicht" };
 const areaOf = tab => AREAS.find(a => a.tabs.includes(tab)) || AREAS[0];
 const areaLast = {};
 function renderNav(name) {
@@ -17134,9 +17390,10 @@ function fkQHtml(n, b, bi, t, S) {
 // Fürs Spielen, für Tipps nach dem Match, die Frage aus dem Kopf, Fragen vor den Blöcken, Bingo und Challenges. Tag 1 bis 24: je 50 Punkte fürs Erledigen.
 function fkDayPoints(n) {
   return fkM("dp:" + n, () => {
-    const f = fokusOf(n); if (!f) return { p: dayGet(n).done ? 50 : 0, parts: [] };
+    const f = fokusOf(n), sp = typeof scnPtsDay === "function" ? scnPtsDay(n) : 0;
+    if (!f) { const p0 = dayGet(n).done ? 50 : 0; return { p: p0 + sp, parts: sp ? [["Spiel-Szenen", sp]] : [] }; }
     const st = dayGet(n), items = fkItems(n), rec = !!nugOf(n, "recall").r;
-    if (!items.length && !st.done && !st.fq && !rec) return { p: 0, parts: [] };
+    if (!items.length && !st.done && !st.fq && !rec && !sp) return { p: 0, parts: [] };
     const sz = fokusSizes(n), parts = [], add = (t, p) => { if (p) parts.push([t, p]); };
     add("Matches gespielt", Math.min(items.length, sz.total) * 10);
     add("Zusatz-Matches", Math.max(0, items.length - sz.total) * 5);
@@ -17145,11 +17402,12 @@ function fkDayPoints(n) {
     let qp = 0; Object.entries(st.fq || {}).forEach(([k, a]) => { if (a && a.done && !a.skip) qp += 5 + (a.score || 0); }); [0, 1, 2].forEach(i => { const e = fkTipEval(n, i); if (e && e.score) qp += e.score; }); add("Fragen vor den Blöcken", qp);
     const bt = Object.values(st.bingo || {}).reduce((a, x) => a + x.length, 0); add("Bingo", bt * 2);
     const ch = fkChalNow(n); if (ch && ch.ev.ok) add(ch.c.boss ? "Wochen-Boss geschafft" : "Challenge geschafft", ch.c.boss ? 60 : 30);
+    add("Spiel-Szenen", sp);
     if (st.done) add("Tag abgeschlossen", 20);
     return { p: parts.reduce((a, x) => a + x[1], 0), parts };
   });
 }
-function fkPoints() { return fkM("pts", () => { let p = 0; for (let n = 1; n <= PLAN_N; n++) p += fkDayPoints(n).p; return p; }); }
+function fkPoints() { return fkM("pts", () => { let p = typeof scnPtsFree === "function" ? scnPtsFree() : 0; for (let n = 1; n <= PLAN_N; n++) p += fkDayPoints(n).p; return p; }); }
 // Challenge eines Tages mit Stand (nur wenn Block 3 eine Challenge ist)
 function fkChalNow(n) {
   const bl = fokusBlocks(n), b = bl[2]; if (!b || b.kind !== "chal") return null;
@@ -17287,8 +17545,8 @@ function fokusTodayHtml(n, now, big, nowIdx, total) {
   fkFreeze(n);
   const cbi = fkCurBlock(n), qt = fkQTypes(n), bi = Math.min(cbi, 2), b = fokusBlocks(n)[bi], a = ((dayGet(n).fq || {})[b.key]) || {};
   const qh = cbi < 3 && !a.done ? `<p class="fkqhint"><b>Vor Block ${bi + 1}:</b> ${FK_QL[qt[bi]]}, eine Minute. Im Trainingstag.</p>` : "";
-  const act = now ? `<div class="fkact"><span class="fknow">Jetzt dran · Schritt ${nowIdx + 1} von ${total}: ${now.t}</span>${big(now.a)}<button class="btn ghost" type="button" data-pact="day" data-n="${n}">Zum Trainingstag</button></div>`
-    : `<div class="fkact"><span class="fknow">Alles erledigt für heute.</span><button class="btn ghost" type="button" data-pact="day" data-n="${n}">Zum Trainingstag</button></div>`;
+  const act = now ? `<div class="fkact"><span class="fknow">Jetzt dran · Schritt ${nowIdx + 1} von ${total}: ${now.t}</span>${big(now.a)}<button class="btn ghost" type="button" data-pact="day" data-n="${n}">Zum Trainingstag</button>${scnTodayBtn(n)}</div>`
+    : `<div class="fkact"><span class="fknow">Alles erledigt für heute.</span>${scnTodayBtn(n)}<button class="btn ghost" type="button" data-pact="day" data-n="${n}">Zum Trainingstag</button></div>`;
   return fokusHeadHtml(n, { bi: cbi, hero: fokusHero(n), compact: true, eyebrow: `Heute · Tag ${n} von ${PLAN_N}`, foot: qh + act }).replace('class="card fkhero', 'class="card fkhero fktoday');
 }
 // Aufgabe eines Blocks auf der Tagesseite
@@ -17377,7 +17635,7 @@ function fokusDayHtml(n) {
       <li><b>Wissens-Check:</b> bis zu fünf Fragen zum Thema, gemischt mit früheren. <button class="btn small ghost" type="button" data-pact="check-day" data-n="${n}">Starten</button></li>
       ${lesson ? `<li><b>Lektion:</b> ${esc(lesson.title)} ${done[lesson.id] ? "✓" : `<button class="btn small ghost" type="button" data-lesson="${lesson.id}">Öffnen</button>`}</li>` : ""}
       ${d.l.length ? `<li><b>Nachlesen im Lexikon:</b> ${d.l.map(x => { const w = wissenById("L" + x); return w ? `<button type="button" class="chip" data-pact="wissen" data-l="L${x}">L${x} ${esc(w.title)}</button>` : ""; }).join(" ")}</li>` : ""}</ul>`, { icon: "plus", open: false, sub: "Zusatz-Matches, Wissens-Check, Lektion", cls: "fkfold" });
-  return nav + head + path + `<div class="fkmore">${know}${more}</div>`;
+  return nav + head + path + scnDayCardHtml(n) + `<div class="fkmore">${know}${more}</div>`;
 }
 // Rückblick am letzten Tag: Tode pro 10 Minuten vor und in den Fokus-Tagen, deine Tipps pro Thema, Rivals Vision von der ersten zur letzten Eintragung
 function fokusReviewHtml() {
@@ -25604,6 +25862,612 @@ function dsApply() {
   const c = {}; (state.matches || []).slice(-40).forEach(m => { if (m.hero) c[m.hero] = (c[m.hero] || 0) + 1; }); const h = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
   if (h && h !== dsApply.h) { dsApply.h = h; r.style.setProperty("--dstint2", HUE2[h] || "var(--dstint)"); heroHue(h, v => { if (v) r.style.setProperty("--dstint", `rgb(${v.join(",")})`); }); }
 }
+// ================= Spiel-Szenen (Etappe 2, 01.01.2027) =================
+// Wunsch der Nutzerin: Trainingstage sollen interaktiv sein und Spass machen, «geil animiert oder gut aussehend».
+// Sechs kurze Szenen, je drei Stufen. Inhalte nur aus der App: Regeln der Fokus-Themen (FOKUS_TH), Fragen (FOKUS_Q),
+// Partner aus den Heldenprofilen (PROF.synergie mit Quelle) und Team-Ups (TU). Keine neuen Spielzahlen.
+// Freispielen: eine Szene öffnet sich nach abgeschlossenen Trainingstagen (need), die nächste Stufe an einem späteren Tag
+// (Wiederholen mit Abstand, nie «bis perfekt»). Punkte: 5 fürs Spielen (einmal pro Tag und Stufe), 5 pro neuem Stern.
+const SCN_DEF = [
+  { id: "hin", name: "Stell dich richtig hin", tag: "Position", need: 0, ref: "pos.0", min: "1 Minute",
+    lead: "Tipp auf die Stelle, wo du im Fight stehst. Dann siehst du, was die Gegner sehen.",
+    lv: ["Eine Deckung, klare Lage", "Mehr Deckung, Gegner von der Seite", "Dein Tank geht vor: geh mit"] },
+  { id: "jetzt", name: "Jetzt!-Moment", tag: "Ult", need: 0, ref: "ult.0", min: "1 Minute",
+    lead: "Ein Fight läuft. Deine Ult ist voll. Tipp «Jetzt!» im richtigen Moment, oder heb sie auf.",
+    lv: ["Mit Anzeige: Fight und Deckung", "Ohne Anzeige: lies die Szene", "Erst ansagen, dann zünden"] },
+  { id: "karten", name: "Fight-Karten wischen", tag: "Gemischt", need: 2, ref: "", min: "1 Minute",
+    lead: "Stimmt das? Wisch nach rechts für «Stimmt», nach links für «Stimmt nicht». Aus allem, was du schon gelernt hast.",
+    lv: ["6 Karten, ohne Zeit", "8 Karten, mit Zeit", "10 Karten, schnell und alles gemischt"] },
+  { id: "fehler", name: "Fehler finden", tag: "Replay", need: 4, ref: "", min: "1 bis 2 Minuten",
+    lead: "Ein Replay in Momenten. Einer davon ist ein Fehler. Findest du ihn?",
+    lv: ["3 Momente, 1 Fehler", "4 Momente, 1 Fehler", "5 Momente, 1 oder 2 Fehler"] },
+  { id: "kombo", name: "Kombo bauen", tag: "Partner", need: 6, ref: "", min: "1 Minute",
+    lead: "Wer passt zu deinem Helden? Zieh den Partner heran. Die Antworten kommen aus den Heldenprofilen mit Quelle.",
+    lv: ["Deine Mains", "Alle Helden deiner Rolle", "Kette aus drei Helden"] },
+  { id: "takt", name: "Cooldown-Rhythmus", tag: "Escape", need: 9, ref: "mech.1", min: "1 Minute",
+    lead: "Gegner kommen auf dich zu. Schiess im Takt, aber heb deinen Escape für den Diver auf.",
+    lv: ["Diver mit Warnung", "Manche laufen nur vorbei", "Schneller, Täuschung vor dem Diver"] }
+];
+const SCN_BY = id => SCN_DEF.find(d => d.id === id);
+const SCN_TH = { pos: "hin", maps: "hin", ult: "jetzt", eult: "jetzt", fight: "karten", comm: "karten", heal: "fehler", dmg: "fehler", swap: "kombo", tu: "kombo", surv: "takt", dive: "takt", mech: "takt", comp: "kombo" };
+function scnSt() {
+  const s = state.scn && typeof state.scn === "object" ? state.scn : (state.scn = {});
+  if (!s.lv || typeof s.lv !== "object") s.lv = {}; if (!Array.isArray(s.log)) s.log = []; if (!s.seen || typeof s.seen !== "object") s.seen = {};
+  return s;
+}
+// Fortschritt zum Freispielen: abgeschlossene Fokus-Tage (ab Tag 25), vorher alle abgeschlossenen Plantage
+function scnProg() {
+  const cur = planDay(); let k = 0;
+  for (let n = cur >= FOKUS_FROM ? FOKUS_FROM : 1; n <= PLAN_N; n++) if (dayGet(n).done) k++;
+  return k;
+}
+const scnOpen = id => { const d = SCN_BY(id); return !!d && scnProg() >= d.need; };
+const scnRec = (id, lv) => scnSt().lv[id + ":" + lv] || null;
+function scnLvOpen(id, lv) {
+  if (!scnOpen(id)) return false; if (!lv) return true;
+  const r = scnRec(id, lv - 1); return !!r && r.first < today();
+}
+const scnStars = (s, max) => { const r = max ? s / max : 0; return r >= 0.9 ? 3 : r >= 0.66 ? 2 : r >= 0.34 ? 1 : 0; };
+function scnRecord(id, lv, s, max) {
+  const S = scnSt(), k = id + ":" + lv, d = today(), r = S.lv[k] || (S.lv[k] = { best: 0, stars: 0, plays: 0, first: d });
+  const st = scnStars(s, max), again = S.log.some(x => x.id === id && x.lv === lv && x.d === d), old = r.stars;
+  let p = again ? 0 : 5; if (st > r.stars) { p += (st - r.stars) * 5; r.stars = st; }
+  r.best = Math.max(r.best, max ? s / max : 0); r.plays++; r.last = d;
+  S.log.push({ id, lv, d, n: planDay() || 0, s, max, st, p }); if (S.log.length > 400) S.log = S.log.slice(-400);
+  save(); return { st, p, old };
+}
+const scnPtsDay = n => scnSt().log.reduce((a, x) => a + (x.n === n ? x.p || 0 : 0), 0);
+const scnPtsFree = () => scnSt().log.reduce((a, x) => a + (!(x.n >= 1 && x.n <= PLAN_N) ? x.p || 0 : 0), 0);
+function scnRng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const scnShuf = (a, R) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const scnPick = (a, R) => a[Math.floor(R() * a.length)];
+const scnKind = () => { const r = myRole(); return r === "Vanguard" ? "tank" : r === "Duelist" ? "dps" : "sup"; };
+const scnSpeed = () => (typeof window.SCN_SPEED === "number" && window.SCN_SPEED > 0 ? window.SCN_SPEED : 1);
+const scnNow = () => performance.now() / 1000 * scnSpeed();
+// Stufen, die die Person schon kennt: alle Stufen der Fokus-Tage bis heute, dazu die Grundregeln
+function scnRefs(recent) {
+  const cur = planDay(), out = [];
+  const addAll = n => fokusBlocks(n).forEach(b => b.refs.forEach(r => { if (!out.includes(r)) out.push(r); }));
+  if (cur >= FOKUS_FROM) { const from = recent ? Math.max(FOKUS_FROM, cur - 2) : FOKUS_FROM; for (let n = Math.min(cur, PLAN_N); n >= from; n--) addAll(n); }
+  ["pos.0", "ult.0", "comp.0"].forEach(r => { if (!out.includes(r)) out.push(r); });
+  return out.filter(r => fokusRef(r) && FOKUS_Q[fkQKey(r)]);
+}
+const scnHero = () => { const n = planDay(); return (n >= FOKUS_FROM && fokusHero(n)) || fokusMains()[0] || ""; };
+const scnFill = t => fokusFill(String(t || ""), scnHero());
+
+// ---------- Rahmen: Vollbild, Start, Ergebnis ----------
+let SCN_RUN = null;
+function scnEnsureOv() {
+  let ov = document.getElementById("scnOv"); if (ov) return ov;
+  document.body.insertAdjacentHTML("beforeend", `<div id="scnOv" class="scnov" role="dialog" aria-modal="true" aria-labelledby="scnT" hidden>
+    <div class="scn-top"><button type="button" class="scn-x" data-scnx aria-label="Schliessen">${icon("x")}</button><div class="scn-tt"><b id="scnT"></b><span id="scnS"></span></div><div class="scn-hud" id="scnHud" aria-live="polite"></div></div>
+    <div class="scn-body" id="scnBody"></div></div>`);
+  ov = document.getElementById("scnOv");
+  ov.addEventListener("click", e => {
+    if (e.target.closest("[data-scnx]")) { scnClose(); return; }
+    const go = e.target.closest("[data-scngo]"); if (go) { scnStart(go.dataset.scngo, +go.dataset.lv || 0); return; }
+    const lv = e.target.closest("[data-scnlv]"); if (lv && !lv.disabled) { scnIntro(lv.dataset.id, +lv.dataset.scnlv); return; }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !ov.hidden) scnClose(); });
+  return ov;
+}
+function scnStop() { if (SCN_RUN && SCN_RUN.stop) { try { SCN_RUN.stop(); } catch (e) {} } SCN_RUN = null; }
+function scnClose() {
+  scnStop(); const ov = document.getElementById("scnOv"); if (ov) ov.hidden = true;
+  document.documentElement.classList.remove("scn-lock");
+  try { render(); } catch (e) {}
+}
+function scnOpenUi(id, lv) {
+  if (!SCN_BY(id)) return;
+  const ov = scnEnsureOv(); ov.hidden = false; document.documentElement.classList.add("scn-lock");
+  scnIntro(id, lv == null ? scnNextLv(id) : lv);
+}
+function scnNextLv(id) { for (let lv = 2; lv >= 0; lv--) if (scnLvOpen(id, lv)) return lv; return 0; }
+const scnStarsHtml = (k, cls) => `<span class="scn-stars ${cls || ""}" aria-label="${k} von 3 Sternen">${[0, 1, 2].map(i => `<i class="${i < k ? "on" : ""}" style="--i:${i}">★</i>`).join("")}</span>`;
+function scnRuleHtml(d) {
+  if (d.id === "kombo") return `<p class="scn-rule"><b>Worum es geht:</b> Manche Helden passen besonders gut zusammen, zum Beispiel über ein Team-Up. Wer mit wem, steht in den Heldenprofilen der App, mit Stand.</p>`;
+  if (!d.ref) return `<p class="scn-rule"><b>Aus deinen Trainingstagen:</b> ${plural(scnRefs().length, "Regel", "Regeln")} bis heute, gemischt. Mischen hilft, die passende Regel selbst zu finden.</p>`;
+  const R = fokusRef(d.ref); if (!R) return "";
+  const extra = d.id === "takt" ? fokusRef("dive.1") : null;
+  return `<p class="scn-rule"><b>${esc(R.T.sh)}:</b> ${esc(scnFill(R.s.w + " " + R.s.d))}${extra ? `<br><b>${esc(extra.T.sh)}:</b> ${esc(scnFill(extra.s.w + " " + extra.s.d))}` : ""}</p>`;
+}
+function scnIntro(id, lv) {
+  scnStop();
+  const d = SCN_BY(id), body = $("#scnBody"); $("#scnT").textContent = d.name; $("#scnS").textContent = d.tag + " · " + d.min; $("#scnHud").innerHTML = "";
+  const tabs = d.lv.map((t, i) => { const open = scnLvOpen(id, i), r = scnRec(id, i), prev = i ? scnRec(id, i - 1) : null;
+    const why = open ? "" : !prev ? `Nach Stufe ${i}` : "Morgen wieder da";
+    return `<button type="button" class="scn-lvb${i === lv ? " on" : ""}" data-scnlv="${i}" data-id="${id}" ${open ? "" : "disabled"} aria-pressed="${i === lv}"><span>Stufe ${i + 1}</span><b>${esc(t)}</b>${open ? scnStarsHtml(r ? r.stars : 0, "sm") : `<em>${icon("clock")}${why}</em>`}</button>`; }).join("");
+  const lockNote = d.lv.some((t, i) => !scnLvOpen(id, i)) ? `<p class="scn-note">Die nächste Stufe öffnet sich an einem späteren Tag. Mit Abstand merkst du dir mehr als mit vielen Runden am Stück.</p>` : "";
+  body.innerHTML = `<div class="scn-intro" style="--scn:var(--scn-${id})"><div class="scn-art">${scnThumb(id, true)}</div>
+    <p class="scn-lead">${esc(d.lead)}</p>${scnRuleHtml(d)}
+    <div class="scn-lvs" role="group" aria-label="Stufe wählen">${tabs}</div>${lockNote}
+    <button type="button" class="btn scn-go" data-scngo="${id}" data-lv="${lv}" ${scnLvOpen(id, lv) ? "" : "disabled"}>${icon("play")}Stufe ${lv + 1} spielen</button>
+    ${d.id === "takt" ? `<p class="scn-note">Die Zeiten in dieser Szene sind nur zum Üben, nicht die echten Abklingzeiten im Spiel.</p>` : ""}</div>`;
+}
+function scnStart(id, lv) {
+  scnStop();
+  const d = SCN_BY(id), body = $("#scnBody"), seed = typeof window.SCN_SEED === "number" ? window.SCN_SEED : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+  $("#scnS").textContent = `Stufe ${lv + 1} · ${d.lv[lv]}`;
+  body.innerHTML = `<div class="scn-play" style="--scn:var(--scn-${id})"></div>`;
+  const host = body.firstChild, hud = $("#scnHud");
+  const api = { rng: scnRng(seed), lv, hud: h => { hud.innerHTML = h; }, done: (s, max, review) => scnResult(id, lv, s, max, review || []) };
+  SCN_RUN = { id, lv, stop: null };
+  SCN_RUN.stop = SC[id](host, lv, api) || null;
+}
+function scnResult(id, lv, s, max, review) {
+  scnStop();
+  const d = SCN_BY(id), r = scnRecord(id, lv, s, max), body = $("#scnBody"), nextOpen = lv < 2 && scnLvOpen(id, lv + 1);
+  $("#scnHud").innerHTML = "";
+  const msg = r.st === 3 ? "Stark, alles gesessen." : r.st === 2 ? "Gut gemacht. Fast alles richtig." : r.st === 1 ? "Ein guter Anfang. Die Erklärungen unten helfen beim nächsten Mal." : "Das war schwer. Schau dir die Erklärungen an, morgen geht es leichter.";
+  const rv = review.filter(x => !x.ok).slice(0, 6), good = review.filter(x => x.ok).length;
+  body.innerHTML = `<div class="scn-res" style="--scn:var(--scn-${id})">
+    <div class="scn-burst" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * 26}deg;--d:${(i % 4) * 0.05}s"></i>`).join("")}</div>
+    ${scnStarsHtml(r.st, "big")}
+    <p class="scn-score"><b>${s}</b> von ${max}</p><p class="scn-msg">${msg}</p>
+    ${r.p ? `<p class="scn-pts">+${r.p} Punkte${r.st > r.old ? ` · ${r.st - r.old} neue${r.st - r.old === 1 ? "r" : ""} Stern${r.st - r.old === 1 ? "" : "e"}` : ""}</p>` : `<p class="scn-pts dim">Heute schon gespielt: Punkte gibt es morgen wieder.</p>`}
+    ${rv.length ? `<div class="scn-rv"><p class="scn-rv-h">Zum Merken${good ? ` · ${good} richtig` : ""}</p><ul>${rv.map(x => `<li><b>${esc(x.t)}</b>${x.why ? `<span>${esc(x.why)}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
+    <div class="scn-acts"><button type="button" class="btn ghost" data-scngo="${id}" data-lv="${lv}">${icon("replay")}Nochmal</button>
+      ${nextOpen ? `<button type="button" class="btn ghost" data-scngo="${id}" data-lv="${lv + 1}">Stufe ${lv + 2}</button>` : ""}
+      <button type="button" class="btn" data-scnx>Fertig</button></div>
+    ${lv < 2 && !nextOpen ? `<p class="scn-note">Stufe ${lv + 2} öffnet sich morgen.</p>` : ""}</div>`;
+}
+
+// ---------- kleine Zeichenhilfen ----------
+const scnSvg = (inner, cls, vb) => `<svg class="scn-svg ${cls || ""}" viewBox="${vb || "0 0 480 300"}" role="img">${inner}</svg>`;
+function scnPt(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = svg.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : { x: 0, y: 0 }; }
+// Schnittpunkt Strecke a→b mit Rechteck (Anteil t in 0..1 oder null)
+function scnSegRect(a, b, r) {
+  let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
+  const p = [-dx, dx, -dy, dy], q = [a.x - r.x, r.x + r.w - a.x, a.y - r.y, r.y + r.h - a.y];
+  for (let i = 0; i < 4; i++) { if (p[i] === 0) { if (q[i] < 0) return null; } else { const t = q[i] / p[i]; if (p[i] < 0) { if (t > t1) return null; if (t > t0) t0 = t; } else { if (t < t0) return null; if (t < t1) t1 = t; } } }
+  return t0;
+}
+const scnBlock = (a, b, covers) => { let best = null; covers.forEach(r => { const t = scnSegRect(a, b, r); if (t !== null && t > 0.001 && t < 0.999 && (best === null || t < best)) best = t; }); return best; };
+const scnDistRect = (p, r) => Math.hypot(Math.max(r.x - p.x, 0, p.x - r.x - r.w), Math.max(r.y - p.y, 0, p.y - r.y - r.h));
+const scnIn = (p, r, m) => p.x > r.x - (m || 0) && p.x < r.x + r.w + (m || 0) && p.y > r.y - (m || 0) && p.y < r.y + r.h + (m || 0);
+const scnD = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const scnTk = (p, kind, o) => DG.tk(Math.round(p.x), Math.round(p.y), kind, o);
+const scnCov = (r, cls) => `<rect class="d-cover ${cls || ""}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="7"/>`;
+
+// ---------- Vorschaubilder ----------
+function scnThumb(id, big) {
+  const vb = "0 0 160 100", f = `<rect class="d-floor" x="2" y="2" width="156" height="96" rx="12"/><rect x="2" y="2" width="156" height="96" rx="12" fill="url(#dGrid)"/>`;
+  const T = (x, y, k, r) => DG.tk(x, y, k, { r: r || 11 });
+  const k = scnKind();
+  const art = {
+    hin: f + `<rect class="d-cover" x="62" y="52" width="14" height="30" rx="4"/>` + T(86, 36, "tank", 12) + T(140, 30, "foe", 9) + T(140, 74, "foe", 9) + `<path class="d-beam" d="M55 64 80 44"/>` + `<g class="scn-th-pin">${T(50, 68, k, 10)}</g>`,
+    jetzt: f + T(118, 32, "foe", 9) + T(132, 58, "foe", 9) + T(112, 80, "foe", 9) + `<g class="scn-th-ult"><circle cx="52" cy="54" r="30" class="scn-ultring"/></g>` + T(52, 54, k, 13),
+    karten: f + `<g class="scn-th-c1"><rect x="40" y="18" width="54" height="68" rx="9" class="scn-th-card"/></g><g class="scn-th-c2"><rect x="62" y="14" width="54" height="68" rx="9" class="scn-th-card top"/><path class="d-tick scn-th-ok" d="M80 50 86 56 98 42"/></g>`,
+    fehler: f + [0, 1, 2, 3].map(i => `<rect x="${14 + i * 35}" y="28" width="30" height="42" rx="6" class="scn-th-fr${i === 2 ? " bad" : ""}"/>`).join("") + `<path class="scn-th-head" d="M14 80H146"/><circle class="scn-th-dot" cx="14" cy="80" r="4"/>`,
+    kombo: f + `<path class="scn-th-beam" d="M50 50 110 50"/>` + T(46, 50, k, 15) + T(114, 50, "dps", 15) + `<circle class="scn-th-spark" cx="80" cy="50" r="5"/>`,
+    takt: f + `<circle class="d-ring-help" cx="36" cy="50" r="18"/>` + T(36, 50, k, 10) + `<g class="scn-th-run">${T(150, 30, "foe", 7)}${T(170, 50, "foe", 7)}${T(190, 70, "foe", 7)}</g>` + `<path class="scn-th-cd" d="M36 22 A28 28 0 0 1 64 50"/>`
+  }[id] || f;
+  return `<svg class="scn-thumb${big ? " big" : ""}" viewBox="${vb}" aria-hidden="true">${art}</svg>`;
+}
+
+// ================= Die Szenen =================
+const SC = {};
+// ---------- 1. Stell dich richtig hin ----------
+SC.hin = (host, lv, api) => {
+  const R = api.rng, kind = scnKind(), rk = kind === "tank" ? "V" : kind === "dps" ? "D" : "S", C = fokusRef("pos.0").s.c;
+  const RULES = {
+    S: [[C[0], "Siehst du deinen Tank, erreicht ihn deine Heilung, und du weisst, wo der Fight ist."], [C[1], "Ein Schritt, und die Schüsse treffen die Wand statt dich."], ["Nicht vor dem Tank und nicht direkt dahinter?", "Vor dem Tank bist du das erste Ziel. Direkt dahinter treffen dich die Schüsse, die ihm gelten (Lexikon L2)."]],
+    D: [[C[0], "Siehst du dein Team, kann es dir helfen, und Heilung erreicht dich."], [C[1], "Ein Schritt, und die Schüsse treffen die Wand statt dich."], ["Nicht vor deinem Tank?", "Vor dem Tank fängst du die Schüsse, die er tragen soll."]],
+    V: [[C[0], "Vor deinem Team fängst du die Schüsse ab, die sonst deine Supports treffen."], [C[1], "Deckung in der Nähe gibt dir eine Pause, wenn Schild oder Leben knapp werden."], ["Erreicht dich dein Support noch?", "Zu weit vorne heilt dich niemand mehr."]]
+  }[rk];
+  const N = 3; let round = 0, score = 0, max = 0, L = null, P = null, phase = 0, timer = null, tStart = 0, raf = 0, busy = false; const review = [];
+  function gen() {
+    const T = { x: 215 + R() * 50, y: 90 + R() * 120 }, foes = [{ x: 425 + R() * 25, y: 70 + R() * 50 }, { x: 425 + R() * 25, y: 180 + R() * 60 }];
+    if (lv >= 1) foes.push(R() < 0.5 ? { x: 330 + R() * 60, y: 24 + R() * 14 } : { x: 330 + R() * 60, y: 262 + R() * 14 });
+    const team = rk === "V" ? [{ x: 95 + R() * 30, y: 90 + R() * 40, k: "sup" }, { x: 105 + R() * 30, y: 185 + R() * 40, k: "dps" }] : [];
+    const covers = [], nc = lv ? 3 : 2;
+    for (let i = 0; i < 60 && covers.length < nc; i++) {
+      const v = R() < 0.6, r = { x: Math.round(95 + R() * 230), y: Math.round(28 + R() * 200), w: v ? 26 : 58, h: v ? 58 : 26 };
+      if (r.y + r.h > 280) continue;
+      const c = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+      if (scnD(c, T) < 60 || team.some(t => scnD(c, t) < 50) || covers.some(o => !(r.x > o.x + o.w + 24 || o.x > r.x + r.w + 24 || r.y > o.y + o.h + 24 || o.y > r.y + r.h + 24))) continue;
+      covers.push(r);
+    }
+    return { T, foes, team, covers };
+  }
+  function check(p, l) {
+    const near = l.covers.reduce((a, r) => Math.min(a, scnDistRect(p, r)), 1e9), T = l.T;
+    if (rk === "S") {
+      const sight = scnD(p, T) <= 190 && scnBlock(p, T, l.covers) === null;
+      const F = l.foes.slice().sort((a, b) => scnD(a, T) - scnD(b, T))[0], vx = T.x - F.x, vy = T.y - F.y, len = Math.hypot(vx, vy), t = ((p.x - F.x) * vx + (p.y - F.y) * vy) / (len * len);
+      const perp = Math.abs((p.x - F.x) * vy - (p.y - F.y) * vx) / len, behind = t > 1 && perp < 32 && scnBlock(F, p, l.covers) === null;
+      return [sight, near <= 34, p.x <= T.x - 14 && !behind];
+    }
+    if (rk === "D") return [(scnD(p, T) <= 220 && scnBlock(p, T, l.covers) === null), near <= 34, p.x <= T.x + 20];
+    const mx = Math.max(...l.team.map(t => t.x)), sup = l.team.find(t => t.k === "sup"), fx = Math.min(...l.foes.map(f => f.x));
+    return [p.x > mx + 25 && p.x < fx - 60, near <= 48, scnD(p, sup) <= 210 && scnBlock(p, sup, l.covers) === null];
+  }
+  const blocked = (p, l) => l.covers.some(r => scnIn(p, r, 10)) || l.foes.some(f => scnD(p, f) < 26) || scnD(p, l.T) < (rk === "V" ? 0 : 26);
+  function goods(l) { const out = []; for (let x = 18; x < 462; x += 12) for (let y = 18; y < 284; y += 12) { const p = { x, y }; if (!blocked(p, l) && check(p, l).every(Boolean)) out.push(p); } return out; }
+  function layout() { for (let i = 0; i < 40; i++) { const l = gen(); if (goods(l).length >= 6) return l; } return gen(); }
+  function draw(res) {
+    const l = L; let s = DG.floor(6, 6, 468, 288);
+    l.covers.forEach((r, i) => { s += scnCov(r, res && res.nearI === i ? "scn-cov-ok" : ""); });
+    if (res) {
+      // Schüsse der Gegner auf dich: an der Deckung gestoppt oder frei
+      l.foes.forEach(f => { const t = scnBlock(f, P, l.covers); if (t === null) s += `<path class="d-shot scn-shot" d="M${f.x} ${f.y}L${P.x} ${P.y}"/>`; else { const hx = f.x + (P.x - f.x) * t, hy = f.y + (P.y - f.y) * t; s += `<path class="d-shot d-soft scn-shot" d="M${f.x} ${f.y}L${hx} ${hy}"/><g class="d-blocked"><path d="M${hx - 6} ${hy - 6} ${hx + 6} ${hy + 6}M${hx + 6} ${hy - 6} ${hx - 6} ${hy + 6}"/></g>`; } });
+      const tgt = rk === "V" ? l.team.find(t => t.k === "sup") : l.T, ok = res.c[rk === "V" ? 2 : 0];
+      s += ok ? `<path class="d-beam scn-beam" d="M${P.x} ${P.y}L${tgt.x} ${tgt.y}"/>` : `<path class="d-link scn-beam bad" d="M${P.x} ${P.y}L${tgt.x} ${tgt.y}"/>`;
+      if (res.hint) s += `<g class="scn-hint"><circle cx="${res.hint.x}" cy="${res.hint.y}" r="16"/><text x="${res.hint.x}" y="${res.hint.y - 22}" text-anchor="middle">Hier passt alles</text></g>`;
+    }
+    l.foes.forEach(f => { s += scnTk(f, "foe", { r: 16 }); });
+    if (rk === "V") l.team.forEach(t => { s += scnTk(t, t.k, { r: 16 }); }); else s += scnTk(l.T, "tank", { r: 20 }) + DG.t(Math.round(l.T.x), Math.round(l.T.y) + 34, "Tank", "d-txt2", "middle");
+    if (P) s += `<g class="scn-you${res ? "" : " drop"}" transform="translate(${Math.round(P.x)} ${Math.round(P.y)})">${AM.you(kind, 17)}</g>`;
+    return s;
+  }
+  function paint(res) {
+    const svg = host.querySelector("svg.scn-svg"); svg.innerHTML = draw(res);
+    const chk = host.querySelector(".scn-chk");
+    chk.innerHTML = res ? res.c.map((ok, i) => `<li class="${ok ? "ok" : "no"}" style="--i:${i}"><span>${ok ? "✓" : "✕"}</span><div><b>${esc(RULES[i][0])}</b>${ok ? "" : `<em>${esc(RULES[i][1])}</em>`}</div></li>`).join("")
+      : RULES.map(r => `<li><span></span><div><b>${esc(r[0])}</b></div></li>`).join("");
+  }
+  function ui() {
+    host.innerHTML = `<p class="scn-q">${phase ? "Dein Tank geht vor. Geh mit bis zur nächsten Deckung!" : rk === "V" ? "Wo stehst du als Tank, wenn der Fight beginnt?" : "Wo stehst du, wenn der Fight beginnt?"}</p>
+      <div class="scn-stage">${scnSvg("", "hin")}<div class="scn-timer" hidden><i></i></div></div>
+      <ul class="scn-chk"></ul><div class="scn-foot"><button type="button" class="btn scn-main" disabled>Prüfen</button></div>`;
+    const svg = host.querySelector("svg.scn-svg"), btn = host.querySelector(".scn-main");
+    svg.addEventListener("pointerdown", e => {
+      if (busy) return; const p = scnPt(svg, e); p.x = Math.max(18, Math.min(462, p.x)); p.y = Math.max(18, Math.min(282, p.y));
+      if (blocked(p, L)) { svg.classList.remove("shake"); void svg.getBBox(); svg.classList.add("shake"); return; }
+      P = p; paint(null); btn.disabled = false; if (phase) evaluate();
+    });
+    btn.addEventListener("click", () => { if (busy) { next(); return; } evaluate(); });
+    paint(null); hud();
+  }
+  const hud = () => api.hud(`<span>${Math.min(round + 1, N)} / ${N}</span><b>${score}</b>`);
+  function evaluate() {
+    if (!P || busy) return; busy = true; stopTimer();
+    const c = check(P, L), g = goods(L), near = L.covers.reduce((a, r, i) => scnDistRect(P, r) < a[0] ? [scnDistRect(P, r), i] : a, [1e9, -1]);
+    const ok = c.filter(Boolean).length; score += ok; max += 3;
+    c.forEach((x, i) => review.push({ ok: x, t: RULES[i][0], why: RULES[i][1] }));
+    const hint = ok < 3 && g.length ? g.slice().sort((a, b) => scnD(a, P) - scnD(b, P))[0] : null;
+    paint({ c, hint, nearI: near[0] <= (rk === "V" ? 48 : 34) ? near[1] : -1 });
+    const btn = host.querySelector(".scn-main"); btn.hidden = false; btn.disabled = false; btn.textContent = lv === 2 && !phase ? "Weiter: Der Tank geht vor" : round + 1 >= N ? "Ergebnis" : "Nächste Lage";
+    host.querySelector(".scn-q").textContent = ok === 3 ? "Perfekt hingestellt!" : ok === 2 ? "Fast. Eine Sache fehlt noch." : "Schau, wo die Schüsse hingehen.";
+    hud();
+  }
+  function stopTimer() { if (raf) cancelAnimationFrame(raf); raf = 0; const t = host.querySelector(".scn-timer"); if (t) t.hidden = true; }
+  function next() {
+    busy = false;
+    if (lv === 2 && !phase) {
+      // Stufe 3: der Tank geht vor, eine neue Deckung weiter vorne; 5 Sekunden zum Mitgehen
+      phase = 1; const T0 = L.T, l2 = { T: { x: Math.min(330, T0.x + 80), y: T0.y }, foes: L.foes, team: L.team, covers: L.covers.filter(r => r.x + r.w < T0.x + 90) };
+      for (let i = 0; i < 40; i++) { const v = R() < 0.6, r = { x: Math.round(l2.T.x - 110 + R() * 90), y: Math.round(40 + R() * 180), w: v ? 26 : 58, h: v ? 58 : 26 }; const c = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+        if (scnD(c, l2.T) < 55 || l2.covers.some(o => !(r.x > o.x + o.w + 18 || o.x > r.x + r.w + 18 || r.y > o.y + o.h + 18 || o.y > r.y + r.h + 18))) continue; const t = { T: l2.T, foes: l2.foes, team: l2.team, covers: l2.covers.concat([r]) }; if (goods(t).length >= 4) { l2.covers = t.covers; break; } }
+      L = l2; ui(); host.querySelector(".scn-main").hidden = true;
+      const bar = host.querySelector(".scn-timer"); bar.hidden = false; tStart = scnNow();
+      const tick = () => { const f = (scnNow() - tStart) / 5; bar.firstChild.style.width = Math.max(0, 100 - f * 100) + "%"; if (f >= 1) { raf = 0; evaluate(); return; } raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick);
+      return;
+    }
+    round++; phase = 0; if (round >= N) { api.done(score, max, review); return; }
+    L = layout(); P = null; ui();
+  }
+  L = layout(); ui();
+  return () => stopTimer();
+};
+
+// ---------- 2. Jetzt!-Moment ----------
+SC.jetzt = (host, lv, api) => {
+  const R = api.rng, kind = scnKind(), Rf = fokusRef("ult.0"), ult = fokusUlt(scnHero()) || "deine Ult", N = 4, DUR = [9, 7.5, 6.5][lv], PRE = lv === 2 ? 2.2 : 0;
+  const types = scnShuf(lv === 0 ? ["win", "lost", "late", "win"] : lv === 1 ? ["win", "lost", "late", "turn"] : ["lost", "turn", "flick", "win"], R);
+  let i = 0, score = 0, max = 0, raf = 0, t0 = 0, S = null, tapped = false, said = false; const review = [];
+  const J = x => x + (R() - 0.5) * 0.5;
+  function script(type) {
+    const e = [];   // [Zeit, Art]: ally, foe, safe, fire
+    if (type === "win") { e.push([J(1.2), "foe"], [J(2.1), "safe"], [J(4.9), "ally"], [J(5.6), "ally"], [J(6.3), "ally"]); }
+    if (type === "lost") { e.push([J(0.7), "ally"], [J(1.3), "ally"], [J(2.0), "ally"], [J(2.6), "safe"], [J(4.2), "foe"]); }
+    if (type === "late") { e.push([J(1.5), "ally"], [J(2.3), "foe"], [J(3.9), "safe"]); }
+    if (type === "turn") { e.push([J(0.8), "ally"], [J(1.4), "safe"], [J(1.7), "ally"], [J(3.0), "foe"], [J(3.6), "foe"]); }
+    if (type === "flick") { e.push([J(1.2), "safe"], [J(2.2), "fire"], [J(2.7), "foe"], [J(4.3), "safe"], [J(5.6), "ally"]); }
+    return e.map(x => [Math.max(0.3, Math.min(DUR - 0.4, x[0])), x[1]]).sort((a, b) => a[0] - b[0]);
+  }
+  function stateAt(ev, t) { let a = 5, f = 5, safe = false; ev.forEach(([tt, k]) => { if (tt > t) return; if (k === "ally") a--; if (k === "foe") f--; if (k === "safe") safe = true; if (k === "fire") safe = false; }); const lost = a - f <= -2 || a <= 1; return { a, f, safe, lost, ok: safe && !lost && t >= 0.4 }; }
+  function windows(ev) { const w = []; let on = false, st = 0; for (let t = 0; t <= DUR; t += 0.05) { const ok = stateAt(ev, t).ok; if (ok && !on) { on = true; st = t; } if (!ok && on) { on = false; w.push([st, t]); } } if (on) w.push([st, DUR]); return w; }
+  const AL = [{ x: 250, y: 130, k: "tank" }, { x: 222, y: 70, k: "dps" }, { x: 268, y: 244, k: "dps" }, { x: 120, y: 110, k: "sup" }], FO = [[405, 80], [430, 130], [410, 180], [440, 230], [395, 262]];
+  const COV = { x: 176, y: 180, w: 30, h: 62 }, POS = { bad: [212, 190], good: [150, 210] };
+  function svg() {
+    let s = DG.floor(6, 6, 468, 288) + scnCov(COV);
+    AL.forEach((u, k) => { s += `<g class="scn-u" data-al="${k}">${DG.tk(u.x, u.y, k === 0 && kind === "tank" ? "dps" : u.k, { r: 16 })}</g>`; });
+    FO.forEach(([x, y], k) => { s += `<g class="scn-u" data-fo="${k}">${DG.tk(x, y, "foe", { r: 15 })}</g>`; });
+    s += `<g class="scn-fire"></g><g class="scn-me" style="transform:translate(${POS.bad[0]}px,${POS.bad[1]}px)"><circle class="scn-ultring" r="27"/>${AM.you(kind, 17)}</g><g class="scn-boom"></g>`;
+    return scnSvg(s, "jetzt");
+  }
+  function ui() {
+    S = { ev: script(types[i]), type: types[i] }; S.win = windows(S.ev); tapped = false; said = false;
+    host.innerHTML = `<p class="scn-q">${PRE ? "Der Fight beginnt gleich. Deine Ult ist bereit." : `Fight ${i + 1} von ${N}: ${esc(ult)} ist voll.`}</p>
+      <div class="scn-stage">${svg()}<div class="scn-pills">${lv === 0 ? `<span class="scn-pill" data-p="fight"></span><span class="scn-pill" data-p="me"></span>` : `<span class="scn-pill" data-p="count"></span>`}</div></div>
+      <div class="scn-track"><i class="scn-head"></i></div>
+      <div class="scn-foot">${PRE ? `<button type="button" class="btn ghost scn-say">Ult ansagen</button>` : ""}<button type="button" class="scn-now" aria-label="Jetzt zünden">Jetzt!</button></div><div class="scn-fb" hidden></div>`;
+    host.querySelector(".scn-now").addEventListener("click", () => fire(true));
+    const say = host.querySelector(".scn-say"); if (say) say.addEventListener("click", () => { if (said) return; said = true; say.classList.add("on"); say.textContent = "Angesagt ✓"; });
+    t0 = scnNow(); raf = requestAnimationFrame(loop); hudUp();
+  }
+  const hudUp = () => api.hud(`<span>${Math.min(i + 1, N)} / ${N}</span><b>${score}</b>`);
+  function loop() {
+    const T = scnNow() - t0 - PRE, st = stateAt(S.ev, Math.max(0, T));
+    if (PRE && T >= 0 && !S.go) { S.go = true; host.querySelector(".scn-q").textContent = `Fight ${i + 1} von ${N}: ${ult} ist voll.`; const say = host.querySelector(".scn-say"); if (say) say.disabled = true; }
+    host.querySelectorAll("[data-al]").forEach((g, k) => g.classList.toggle("down", k >= st.a - 1));
+    host.querySelectorAll("[data-fo]").forEach((g, k) => g.classList.toggle("down", k >= st.f));
+    const me = host.querySelector(".scn-me"), P = st.safe ? POS.good : POS.bad; me.style.transform = `translate(${P[0]}px,${P[1]}px)`; me.classList.toggle("hot", !st.safe && T > 0);
+    const fire = host.querySelector(".scn-fire");
+    const key = (st.safe ? "s" : "u") + st.f + (T > 0 ? 1 : 0); if (fire.dataset.k !== key) { fire.dataset.k = key; fire.innerHTML = T <= 0 ? "" : FO.slice(0, st.f).slice(0, 2).map(([x, y]) => st.safe ? `<path class="d-shot d-soft" d="M${x} ${y}L${COV.x + COV.w} ${COV.y + 30}"/>` : `<path class="d-shot" d="M${x} ${y}L${P[0]} ${P[1]}"/>`).join(""); }
+    const pf = host.querySelector('[data-p="fight"]'), pm = host.querySelector('[data-p="me"]'), pc = host.querySelector('[data-p="count"]');
+    if (pf) { pf.textContent = T <= 0 ? "Fight: gleich" : st.lost ? `Fight: verloren (${st.a} gegen ${st.f})` : `Fight: läuft (${st.a} gegen ${st.f})`; pf.className = "scn-pill " + (st.lost ? "bad" : "good"); }
+    if (pm) { pm.textContent = st.safe ? "Du: sicher in Deckung" : "Du: unter Beschuss"; pm.className = "scn-pill " + (st.safe ? "good" : "bad"); }
+    if (pc) pc.textContent = T <= 0 ? "gleich geht es los" : `${st.a} gegen ${st.f}`;
+    host.querySelector(".scn-head").style.left = Math.max(0, Math.min(100, T / DUR * 100)) + "%";
+    if (T >= DUR) { fire_(false, T); return; }
+    raf = requestAnimationFrame(loop);
+  }
+  function fire(tap) { if (tapped) return; const T = scnNow() - t0 - PRE; if (T < 0) { host.querySelector(".scn-q").textContent = "Noch nicht: Der Fight hat noch nicht begonnen."; return; } fire_(tap, T); }
+  function fire_(tap, T) {
+    if (tapped) return; tapped = true; if (raf) cancelAnimationFrame(raf); raf = 0;
+    const st = stateAt(S.ev, T), had = S.win.length > 0; let ok, t, why;
+    if (tap) {
+      ok = st.ok;
+      if (ok) { t = "Genau im richtigen Moment."; why = "Der Fight lief noch, und du standst sicher. So kommt die ganze Ult an."; }
+      else if (st.lost) { t = `Der Fight war schon verloren (${st.a} gegen ${st.f}).`; why = scnFill(fokusRef("ult.2").s.w + " " + fokusRef("ult.2").s.d); }
+      else { t = "Du standst noch unter Beschuss."; why = "Erst in Deckung, dann zünden. Sonst unterbricht dich der Gegner, und die Ult ist verschenkt."; }
+      const me = host.querySelector(".scn-me"), P = st.safe ? POS.good : POS.bad;
+      host.querySelector(".scn-boom").innerHTML = `<circle class="scn-burst-c${ok ? "" : " bad"}" cx="${P[0]}" cy="${P[1]}" r="20"/>`; me.classList.add("fired");
+    } else {
+      ok = !had; t = had ? "Verpasst: Es gab einen guten Moment." : "Richtig aufgehoben.";
+      why = had ? "Der grüne Streifen unten zeigt, wann der Fight noch lief und du sicher standst." : "In diesem Fight gab es keinen sicheren Moment, in dem der Fight noch lief. Die Ult hilft im nächsten Fight mehr.";
+    }
+    let pts = ok ? 1 : 0, mx = 1;
+    if (PRE) { mx++; if (said) pts++; }
+    score += pts; max += mx; review.push({ ok, t, why: ok ? "" : why }); if (PRE && !said) review.push({ ok: false, t: "Ult nicht angesagt.", why: scnFill(fokusRef("ult.1").s.w + " " + fokusRef("ult.1").s.d) });
+    const tr = host.querySelector(".scn-track"); tr.insertAdjacentHTML("afterbegin", S.win.map(([a, b]) => `<b style="left:${a / DUR * 100}%;width:${(b - a) / DUR * 100}%"></b>`).join("") + (tap ? `<u style="left:${Math.min(100, T / DUR * 100)}%"></u>` : ""));
+    const fb = host.querySelector(".scn-fb"); fb.hidden = false; fb.className = "scn-fb " + (ok ? "ok" : "no");
+    fb.innerHTML = `<b>${esc(t)}</b>${ok ? "" : `<span>${esc(why)}</span>`}${PRE ? `<span>${said ? "Angesagt: +1" : "Nicht angesagt."}</span>` : ""}<button type="button" class="btn small">${i + 1 >= N ? "Ergebnis" : "Nächster Fight"}</button>`;
+    host.querySelector(".scn-now").disabled = true;
+    fb.querySelector("button").addEventListener("click", () => { i++; if (i >= N) api.done(score, max, review); else ui(); });
+    hudUp();
+  }
+  ui();
+  return () => { if (raf) cancelAnimationFrame(raf); };
+};
+
+// ---------- Aussagen aus den Fragen der Trainingstage (für Karten und Fehler) ----------
+function scnStatements(refs) {
+  const out = [];
+  refs.forEach(ref => { const Q = FOKUS_Q[fkQKey(ref)], R = fokusRef(ref); if (!Q || !R) return;
+    (Q.tf || []).forEach(([t, v, why]) => out.push({ ref, t: scnFill(t), v, why: scnFill(why), sh: R.T.sh }));
+    if (Q.sit) { const good = Q.sit.o.find(o => o[1]); Q.sit.o.forEach(([o, v]) => out.push({ ref, t: scnFill(Q.sit.s + " Du: " + o + "."), v, why: scnFill(Q.sit.why) + (v || !good ? "" : ` Besser: ${scnFill(good[0])}.`), sh: R.T.sh })); }
+  });
+  return out;
+}
+// ---------- 3. Fight-Karten wischen ----------
+SC.karten = (host, lv, api) => {
+  const R = api.rng, N = [6, 8, 10][lv], LIM = [0, 9, 6][lv];
+  let pool = scnStatements(scnRefs(lv < 2)); if (pool.length < N) pool = scnStatements(scnRefs(false));
+  const tr = scnShuf(pool.filter(x => x.v), R), fa = scnShuf(pool.filter(x => !x.v), R), deck = [];
+  for (let k = 0; deck.length < N && (k < tr.length || k < fa.length); k++) { if (tr[k] && deck.length < N) deck.push(tr[k]); if (fa[k] && deck.length < N) deck.push(fa[k]); }
+  const cards = scnShuf(deck, R); let i = 0, score = 0, streak = 0, raf = 0, t0 = 0, lock = false; const review = [];
+  host.innerHTML = `<div class="scn-deck"></div><div class="scn-fb" hidden></div>
+    <div class="scn-foot two"><button type="button" class="scn-sw no" aria-label="Stimmt nicht">✕<span>Stimmt nicht</span></button><button type="button" class="scn-sw yes" aria-label="Stimmt">✓<span>Stimmt</span></button></div>`;
+  const deckEl = host.querySelector(".scn-deck"), fb = host.querySelector(".scn-fb");
+  const hud = () => api.hud(`<span>${Math.min(i + 1, cards.length)} / ${cards.length}</span>${streak >= 2 ? `<em class="scn-streak">Serie ×${streak}</em>` : ""}<b>${score}</b>`);
+  function show() {
+    deckEl.innerHTML = cards.slice(i, i + 3).map((c, k) => `<div class="scn-card${k ? " back b" + k : ""}" style="z-index:${10 - k}"><span class="scn-card-t">${esc(c.sh)}</span><p>${esc(c.t)}</p>${!k && LIM ? `<i class="scn-cardtime"></i>` : ""}<b class="scn-stamp yes">Stimmt</b><b class="scn-stamp no">Stimmt nicht</b></div>`).reverse().join("");
+    const top = deckEl.lastElementChild; if (!top) return; lock = false; hud();
+    let sx = 0, dx = 0, drag = false;
+    top.addEventListener("pointerdown", e => { if (lock) return; drag = true; sx = e.clientX; dx = 0; top.setPointerCapture(e.pointerId); top.classList.add("drag"); });
+    top.addEventListener("pointermove", e => { if (!drag) return; dx = e.clientX - sx; top.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`; top.style.setProperty("--yes", Math.max(0, Math.min(1, dx / 90))); top.style.setProperty("--no", Math.max(0, Math.min(1, -dx / 90))); });
+    const up = () => { if (!drag) return; drag = false; top.classList.remove("drag"); if (Math.abs(dx) > 80) decide(dx > 0); else { top.style.transform = ""; top.style.setProperty("--yes", 0); top.style.setProperty("--no", 0); } };
+    top.addEventListener("pointerup", up); top.addEventListener("pointercancel", up);
+    if (LIM) { t0 = scnNow(); const bar = top.querySelector(".scn-cardtime"); const tick = () => { const f = (scnNow() - t0) / LIM; bar.style.width = Math.max(0, 100 - f * 100) + "%"; if (f >= 1) { raf = 0; decide(null); return; } raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); }
+  }
+  function decide(yes) {
+    if (lock || i >= cards.length) return; lock = true; if (raf) cancelAnimationFrame(raf); raf = 0;
+    const c = cards[i], ok = yes === c.v, top = deckEl.lastElementChild;
+    if (ok) { score++; streak++; } else streak = 0;
+    review.push({ ok, t: c.t, why: (c.v ? "Stimmt. " : "Stimmt nicht. ") + c.why });
+    top.classList.add("fly", yes === null ? "late" : yes ? "r" : "l");
+    fb.hidden = false; fb.className = "scn-fb " + (ok ? "ok" : "no");
+    fb.innerHTML = ok ? `<b>${streak >= 3 ? `Serie ×${streak}!` : "Richtig."}</b>${c.v ? "" : `<span>${esc(c.why)}</span>`}` : `<b>${yes === null ? "Zu langsam." : "Nicht ganz."} Die Karte ${c.v ? "stimmt" : "stimmt nicht"}.</b><span>${esc(c.why)}</span>`;
+    i++; hud();
+    setTimeout(() => { if (i >= cards.length) api.done(score, cards.length, review); else show(); }, ok ? 650 / scnSpeed() : 1900 / scnSpeed());
+  }
+  host.querySelector(".scn-sw.yes").addEventListener("click", () => decide(true));
+  host.querySelector(".scn-sw.no").addEventListener("click", () => decide(false));
+  const key = e => { if (e.key === "ArrowRight") decide(true); if (e.key === "ArrowLeft") decide(false); }; document.addEventListener("keydown", key);
+  show();
+  return () => { if (raf) cancelAnimationFrame(raf); document.removeEventListener("keydown", key); };
+};
+
+// ---------- 4. Fehler finden ----------
+SC.fehler = (host, lv, api) => {
+  const R = api.rng, N = 3, K = [3, 4, 5][lv];
+  let refs = scnRefs(false).filter(r => { const Q = FOKUS_Q[fkQKey(r)]; return Q && Q.sit && Q.sit.o.some(o => o[1]) && Q.sit.o.some(o => !o[1]); });
+  let round = 0, score = 0, tm = []; const review = [];
+  function build() {
+    const rs = scnShuf(refs, R).slice(0, K), nErr = lv === 2 ? (R() < 0.5 ? 1 : 2) : 1, bad = new Set(scnShuf(rs.map((_, k) => k), R).slice(0, nErr));
+    let sec = 3;
+    return rs.map((ref, k) => { const Q = FOKUS_Q[fkQKey(ref)], good = Q.sit.o.filter(o => o[1]), wrong = Q.sit.o.filter(o => !o[1]), isBad = bad.has(k);
+      sec += 4 + Math.floor(R() * 9);
+      return { ref, sh: fokusRef(ref).T.sh, s: scnFill(Q.sit.s), o: scnFill((isBad ? scnPick(wrong, R) : scnPick(good, R))[0]), best: scnFill(good[0][0]), why: scnFill(Q.sit.why), bad: isBad, ts: `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` }; });
+  }
+  function ui() {
+    const M = build(), pick = new Set(); let done = false;
+    const nb = M.filter(m => m.bad).length;
+    host.innerHTML = `<p class="scn-q">Replay ${round + 1} von ${N}: ${lv === 2 ? "Finde alle Fehler (1 oder 2), dann «Fertig»." : "Wo ist der Fehler? Tipp ihn an."}</p>
+      <div class="scn-reel"><i class="scn-reel-head"></i>${M.map((m, k) => `<button type="button" class="scn-mo" data-k="${k}" style="--i:${k}"><span class="scn-mo-ts">${m.ts}</span><span class="scn-mo-tag">${esc(m.sh)}</span><span class="scn-mo-s">${esc(m.s)}</span><b class="scn-mo-o">Du: ${esc(m.o)}</b><span class="scn-mo-fb"></span></button>`).join("")}</div>
+      <div class="scn-foot">${lv === 2 ? `<button type="button" class="btn scn-main">Fertig</button>` : ""}</div><div class="scn-fb" hidden></div>`;
+    api.hud(`<span>${round + 1} / ${N}</span><b>${score}</b>`);
+    const finish = () => {
+      if (done) return; done = true; const ok = M.every((m, k) => m.bad === pick.has(k)); if (ok) score++;
+      host.querySelectorAll(".scn-mo").forEach((b, k) => { const m = M[k]; b.disabled = true; b.classList.add(m.bad ? "bad" : "good"); if (pick.has(k) && !m.bad) b.classList.add("wrongpick");
+        b.querySelector(".scn-mo-fb").innerHTML = m.bad ? `<b>Fehler.</b> Besser: ${esc(m.best)}. ${esc(m.why)}` : pick.has(k) ? "Das war in Ordnung." : ""; });
+      M.forEach(m => { if (m.bad) review.push({ ok, t: `${m.s} Du: ${m.o}.`, why: `Besser: ${m.best}. ${m.why}` }); });
+      const fb = host.querySelector(".scn-fb"); fb.hidden = false; fb.className = "scn-fb " + (ok ? "ok" : "no");
+      fb.innerHTML = `<b>${ok ? (nb > 1 ? "Beide Fehler gefunden!" : "Gefunden!") : "Nicht ganz."}</b><button type="button" class="btn small">${round + 1 >= N ? "Ergebnis" : "Nächstes Replay"}</button>`;
+      fb.querySelector("button").addEventListener("click", () => { round++; if (round >= N) api.done(score, N, review); else ui(); });
+      api.hud(`<span>${round + 1} / ${N}</span><b>${score}</b>`);
+    };
+    host.querySelectorAll(".scn-mo").forEach(b => b.addEventListener("click", () => { if (done) return; const k = +b.dataset.k;
+      if (lv < 2) { pick.add(k); finish(); return; } if (pick.has(k)) pick.delete(k); else pick.add(k); b.classList.toggle("sel", pick.has(k)); }));
+    const fin = host.querySelector(".scn-main"); if (fin) fin.addEventListener("click", finish);
+  }
+  if (refs.length < K) { refs = refs.concat(scnShuf(Object.keys(FOKUS_Q).filter(k => !k.includes("@") && fokusRef(k) && FOKUS_Q[k].sit && FOKUS_Q[k].sit.o.some(o => o[1]) && FOKUS_Q[k].sit.o.some(o => !o[1]) && !refs.includes(k)), R)).slice(0, Math.max(K, refs.length)); }
+  ui();
+  return () => { tm.forEach(clearTimeout); };
+};
+
+// ---------- 5. Kombo bauen ----------
+const scnSyn = h => (((PROF[h] || {}).synergie) || []).filter(x => x && PROF[x.held] && x.held !== h);
+function scnTuPartners(h) { const out = new Set(); ((TU && TU.teamups) || []).forEach(t => { const hs = (t.helden || []).map(x => x.name); if (hs.includes(h)) hs.forEach(x => { if (x !== h) out.add(x); }); }); return out; }
+function scnNotPair(h, R, n, excl) {
+  const syn = new Set(scnSyn(h).map(x => x.held)), tu = scnTuPartners(h);
+  const cand = Object.keys(PROF).filter(x => x !== h && !syn.has(x) && !tu.has(x) && !scnSyn(x).some(y => y.held === h) && !(excl || []).includes(x));
+  return scnShuf(cand, R).slice(0, n);
+}
+SC.kombo = (host, lv, api) => {
+  const R = api.rng, role = myRole();
+  const has = h => PROF[h] && scnSyn(h).length >= 1 && scnNotPair(h, R, 2).length >= 2;
+  let base = lv === 0 ? fokusMains().filter(has) : [];
+  if (lv === 1 || base.length < 1) base = Object.keys(PROF).filter(h => heroRole(h) === role && has(h));
+  if (lv === 2 || !base.length) base = Object.keys(PROF).filter(has);
+  const N = lv === 2 ? 3 : 4; let round = 0, step = 0, score = 0, max = 0, chain = []; const review = [];
+  const stand = h => PROF[h] && PROF[h].stand ? `Heldenprofil, Stand ${fmtDate(PROF[h].stand)}` : "Heldenprofil";
+  function ui() {
+    if (!step) { const h = base[(round + Math.floor(R() * base.length)) % base.length]; chain = [h]; }
+    const c = chain[chain.length - 1], syn = scnSyn(c).filter(x => !chain.includes(x.held)), good = scnPick(syn.length ? syn : scnSyn(c), R);
+    const wrong = scnNotPair(c, R, 2, chain), opts = scnShuf([good.held, ...wrong], R);
+    host.innerHTML = `<p class="scn-q">${lv === 2 ? `Kette ${round + 1} von ${N}, Glied ${step + 1} von 2: Wer passt zu ${esc(c)}?` : `Runde ${round + 1} von ${N}: Wer passt laut den Quellen zu ${esc(c)}?`}</p>
+      <div class="scn-kb"><div class="scn-kb-chain">${chain.map((h, k) => `${k ? `<i class="scn-kb-link on"></i>` : ""}<div class="scn-kb-h${k === chain.length - 1 ? " cur" : ""}">${av(h)}<b>${esc(h)}</b></div>`).join("")}<i class="scn-kb-link"></i><div class="scn-kb-slot" aria-hidden="true">?</div></div>
+      <div class="scn-kb-opts">${opts.map(h => `<button type="button" class="scn-kb-o" data-h="${esc(h)}">${av(h)}<b>${esc(h)}</b><span>${esc(heroRole(h) || "")}</span></button>`).join("")}</div></div><div class="scn-fb" hidden></div>`;
+    api.hud(`<span>${round + 1} / ${N}</span><b>${score}</b>`);
+    host.querySelectorAll(".scn-kb-o").forEach(b => b.addEventListener("click", () => {
+      if (host.querySelector(".scn-kb-o.picked")) return; const h = b.dataset.h, ok = h === good.held; b.classList.add("picked", ok ? "ok" : "no");
+      host.querySelectorAll(".scn-kb-o").forEach(x => { x.disabled = true; if (x.dataset.h === good.held) x.classList.add("right"); });
+      const slot = host.querySelector(".scn-kb-slot"); slot.innerHTML = av(good.held); slot.classList.add(ok ? "ok" : "no"); host.querySelector(".scn-kb-link:not(.on)").classList.add(ok ? "on" : "miss");
+      max++; if (ok) score++;
+      review.push({ ok, t: `${c} + ${good.held}`, why: `${good.warum} (${stand(c)})` });
+      const fb = host.querySelector(".scn-fb"); fb.hidden = false; fb.className = "scn-fb " + (ok ? "ok" : "no");
+      fb.innerHTML = `<b>${ok ? "Kombo!" : `Laut den Quellen passt ${esc(good.held)}.`}</b><span>${esc(good.warum)}</span><span class="dim">${esc(stand(c))}. Dass ${esc(h)} nicht genannt ist, heisst nicht, dass es nie passt.</span><button type="button" class="btn small">Weiter</button>`;
+      if (ok) fb.querySelector(".dim").remove();
+      fb.querySelector("button").addEventListener("click", () => {
+        if (lv === 2 && step === 0) { chain.push(good.held); step = 1; if (scnSyn(good.held).filter(x => !chain.includes(x.held)).length) { ui(); return; } }
+        step = 0; round++; if (round >= N) api.done(score, max, review); else ui();
+      });
+      api.hud(`<span>${round + 1} / ${N}</span><b>${score}</b>`);
+    }));
+  }
+  if (!base.length) { host.innerHTML = `<p class="scn-q">Für diese Szene fehlen noch Heldenprofile mit Partnern.</p>`; setTimeout(() => api.done(0, 0, []), 50); return null; }
+  ui();
+  return null;
+};
+
+// ---------- 6. Cooldown-Rhythmus ----------
+SC.takt = (host, lv, api) => {
+  const R = api.rng, kind = scnKind(), BEAT = [0.62, 0.56, 0.5][lv], TRAVEL = [2.6, 2.2, 1.8][lv], LEN = [24, 26, 28][lv], ECD = 5, ACD = 0.35;
+  const RX = 96, RY = 150, LANES = [70, 150, 230];
+  // Fahrplan: Gegner im Takt, Diver mit Warnung (Stufe 1), «läuft nur vorbei» ab Stufe 2, Täuschung kurz vor dem Diver in Stufe 3
+  const plan = []; let t = 1.2, lane = 1;
+  const dv = lv === 0 ? [6, 13.5, 20] : lv === 1 ? [5.5, 12, 18.5, 23] : [5, 11.5, 17, 22.5, 25.5], fk = lv === 0 ? [] : lv === 1 ? [9, 15.5] : [10.2, 16, 21.3];
+  while (t < LEN - TRAVEL - 0.5) { if (![...dv, ...fk].some(x => Math.abs(x - t) < BEAT * 1.6)) plan.push({ t, k: "poke", lane: (lane = (lane + 1 + Math.floor(R() * 2)) % 3) }); t += BEAT * (R() < 0.3 ? 2 : 1); }
+  dv.forEach(x => plan.push({ t: x, k: "dive", lane: Math.floor(R() * 3) })); fk.forEach(x => plan.push({ t: x, k: "fake", lane: Math.floor(R() * 3) }));
+  plan.sort((a, b) => a.t - b.t); plan.forEach((e, k) => { e.id = k; e.ta = e.t + TRAVEL; });
+  let t0 = 0, raf = 0, eUntil = -1, aUntil = -1, hits = 0, dodges = 0, taken = 0, wasted = 0, missed = 0, last = 0; const gone = new Set(), review = [];
+  const pokes = plan.filter(e => e.k === "poke").length, divers = dv.length, MAX = pokes + 2 * divers;
+  host.innerHTML = `<div class="scn-stage">${scnSvg(DG.floor(6, 6, 468, 288) + LANES.map(y => `<path class="scn-lane" d="M${RX + 40} ${y}H468"/>`).join("") + `<circle class="scn-beat" cx="${RX}" cy="${RY}" r="52"/><g class="scn-ents"></g><g class="scn-me2" transform="translate(${RX} ${RY})">${AM.you(kind, 18)}</g><g class="scn-pops"></g>`, "takt")}</div>
+    <div class="scn-track"><i class="scn-head"></i></div>
+    <div class="scn-foot two"><button type="button" class="scn-ab atk"><span>${kind === "sup" ? "Schiessen / Heilen" : "Schiessen"}</span><i></i></button><button type="button" class="scn-ab esc"><span>Escape</span><i></i></button></div><p class="scn-note">Tasten: J schiessen, K Escape. Zeiten nur zum Üben.</p>`;
+  const ents = host.querySelector(".scn-ents"), pops = host.querySelector(".scn-pops"), beat = host.querySelector(".scn-beat"), bA = host.querySelector(".scn-ab.atk"), bE = host.querySelector(".scn-ab.esc");
+  const now = () => scnNow() - t0;
+  const pop = (x, y, txt, cls) => { const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "scn-pop " + cls); g.innerHTML = `<text x="${x}" y="${y}" text-anchor="middle">${esc(txt)}</text>`; pops.appendChild(g); setTimeout(() => g.remove(), 900 / scnSpeed()); };
+  const posOf = (e, T) => { const f = (T - e.t) / TRAVEL, y0 = LANES[e.lane]; if (e.k === "fake" && f > 0.55) { const g = (f - 0.55) / 0.45; return { x: 468 - (468 - RX) * 0.55 + g * 60, y: y0 + (y0 < RY ? -1 : 1) * g * 70 - (y0 === RY ? g * 90 : 0), f }; }
+    const x = 468 - (468 - RX) * Math.min(1, f), y = y0 + (RY - y0) * Math.max(0, (f - 0.6) / 0.4), hop = e.k === "dive" && f > 0.62 ? -Math.sin((f - 0.62) / 0.38 * Math.PI) * 46 : 0; return { x, y: y + hop, f }; };
+  function attack() {
+    const T = now(); if (T < aUntil) return; aUntil = T + ACD; bA.classList.remove("cd"); void bA.offsetWidth; bA.classList.add("cd");
+    const c = plan.filter(e => e.k === "poke" && !gone.has(e.id) && Math.abs(T - e.ta) <= 0.42).sort((a, b) => Math.abs(T - a.ta) - Math.abs(T - b.ta))[0];
+    if (c) { gone.add(c.id); hits++; const p = posOf(c, T); pop(p.x, p.y - 20, Math.abs(T - c.ta) < 0.15 ? "Perfekt" : "Treffer", "ok"); }
+  }
+  function escape() {
+    const T = now(); if (T < eUntil) { pop(RX, RY - 46, "Escape noch weg", "bad"); return; } eUntil = T + ECD;
+    const d = plan.find(e => e.k === "dive" && !gone.has(e.id) && T >= e.ta - 0.7 && T <= e.ta + 0.2);
+    if (d) { gone.add(d.id); dodges++; pop(RX + 20, RY - 44, "Ausgewichen!", "ok"); host.querySelector(".scn-me2").classList.remove("dash"); void host.querySelector(".scn-me2").getBBox(); host.querySelector(".scn-me2").classList.add("dash"); }
+    else { wasted++; const f = plan.find(e => e.k === "fake" && T >= e.ta - 1.2 && T <= e.ta); pop(RX + 20, RY - 44, f ? "Der lief nur vorbei" : "Escape verschenkt", "bad"); }
+  }
+  bA.addEventListener("pointerdown", e => { e.preventDefault(); attack(); }); bE.addEventListener("pointerdown", e => { e.preventDefault(); escape(); });
+  const key = e => { if (e.repeat) return; const k = e.key.toLowerCase(); if (k === "j" || k === "f") attack(); if (k === "k" || k === " ") { e.preventDefault(); escape(); } }; document.addEventListener("keydown", key);
+  function loop() {
+    const T = now();
+    let s = "";
+    plan.forEach(e => { if (gone.has(e.id) || T < e.t - 0.01) return; const p = posOf(e, T);
+      if (e.k !== "fake" && T > e.ta + 0.42 && !gone.has(e.id)) { gone.add(e.id); if (e.k === "dive") { taken++; pop(RX, RY - 46, T < eUntil ? "Getroffen: Escape war weg" : "Getroffen", "bad"); host.querySelector(".scn-me2").classList.remove("hit"); void host.querySelector(".scn-me2").getBBox(); host.querySelector(".scn-me2").classList.add("hit"); } else missed++; return; }
+      if (e.k === "fake" && p.f > 1.05) { gone.add(e.id); return; }
+      const warn = e.k === "dive" && lv === 0 && p.f < 0.6 ? `<text class="scn-warn" x="${p.x}" y="${p.y - 26}" text-anchor="middle">Diver!</text>` : "";
+      s += `<g class="scn-e ${e.k}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">${DG.tk(0, 0, "foe", { r: e.k === "dive" ? 16 : 13 })}${e.k === "dive" ? `<circle class="scn-e-ring" r="21"/>` : ""}</g>${warn}`;
+    });
+    ents.innerHTML = s;
+    const b = Math.floor(T / BEAT); if (b !== last) { last = b; beat.classList.remove("on"); void beat.getBBox(); beat.classList.add("on"); }
+    bE.style.setProperty("--cd", T < eUntil ? ((eUntil - T) / ECD).toFixed(3) : 0); bE.classList.toggle("off", T < eUntil);
+    host.querySelector(".scn-head").style.left = Math.min(100, T / LEN * 100) + "%";
+    api.hud(`<span>${Math.max(0, Math.ceil(LEN - T))} s</span><b>${hits + 2 * dodges}</b>`);
+    if (T >= LEN) { end(); return; }
+    raf = requestAnimationFrame(loop);
+  }
+  function end() {
+    if (raf) cancelAnimationFrame(raf); raf = 0; document.removeEventListener("keydown", key);
+    const Rm = fokusRef("mech.1"), Rd = fokusRef("dive.1");
+    review.push({ ok: dodges === divers, t: `Diver ausgewichen: ${dodges} von ${divers}`, why: scnFill(Rd.s.w + " " + Rd.s.d) });
+    review.push({ ok: !wasted, t: wasted ? `Escape verschenkt: ${wasted}×` : "Escape nie verschenkt", why: scnFill(Rm.s.w + " " + Rm.s.d) });
+    review.push({ ok: hits >= pokes * 0.7, t: `Im Takt getroffen: ${hits} von ${pokes}`, why: "Schiessen darfst du oft. Nur den Escape hebst du auf." });
+    api.done(hits + 2 * dodges, MAX, review);
+  }
+  t0 = scnNow(); raf = requestAnimationFrame(loop);
+  return () => { if (raf) cancelAnimationFrame(raf); document.removeEventListener("keydown", key); };
+};
+
+// ---------- Seite «Spiel-Szenen», Karte im Trainingstag, neu freigespielt ----------
+function scnNewUnlocks() {
+  const S = scnSt(), now = SCN_DEF.filter(d => scnOpen(d.id)).map(d => d.id), fresh = now.filter(id => !S.seen[id]);
+  if (!fresh.length) return [];
+  const first = !S.init; S.init = 1; fresh.forEach(id => { S.seen[id] = today(); });
+  saveCore(); return first ? [] : fresh;
+}
+function scnCardHtml(d, o) {
+  o = o || {};
+  const open = scnOpen(d.id), lvN = scnNextLv(d.id), stars = [0, 1, 2].map(i => (scnRec(d.id, i) || {}).stars || 0), played = stars.some(Boolean) || [0, 1, 2].some(i => scnRec(d.id, i));
+  const left = Math.max(0, d.need - scnProg()), isNew = open && !played;
+  return `<button type="button" class="scn-c${open ? "" : " locked"}${o.big ? " big" : ""}" ${open ? `data-scn="${d.id}"` : "disabled"} style="--scn:var(--scn-${d.id})">
+    <span class="scn-c-art">${scnThumb(d.id)}${open ? "" : `<span class="scn-c-lock">${icon("clock")}</span>`}</span>
+    <span class="scn-c-b"><span class="scn-c-tag">${esc(d.tag)}${isNew ? ` · <em>Neu</em>` : ""}</span><b>${esc(d.name)}</b>
+    ${open ? `<span class="scn-c-m">${[0, 1, 2].map(i => `<i class="${scnLvOpen(d.id, i) ? "" : "off"}">${scnStarsHtml(stars[i], "sm")}</i>`).join("")}</span><span class="scn-c-s">Stufe ${lvN + 1} · ${esc(d.min)}</span>`
+      : `<span class="scn-c-s">Öffnet sich nach ${plural(left, "weiteren Trainingstag", "weiteren Trainingstagen")}</span>`}</span></button>`;
+}
+const scnTodayBtn = n => { const id = scnForDay(n), d = SCN_BY(id); return scnOpen(id) ? `<button class="btn ghost scn-tb" type="button" data-scn="${id}" style="--scn:var(--scn-${id})">${icon("sparkle")}${esc(d.name)}</button>` : ""; };
+function scnForDay(n) {
+  const f = fokusOf(n), th = f && f.th ? f.th : f && f.mix ? "fight" : "", want = SCN_TH[th] || "karten";
+  return [want, "karten", "fehler", "hin", "jetzt", "kombo", "takt"].find(scnOpen) || "hin";
+}
+function scnDayCardHtml(n) {
+  const fresh = scnNewUnlocks(); if (fresh.length) setTimeout(() => toast("Neu freigespielt: " + fresh.map(id => SCN_BY(id).name).join(", ")), 300);
+  const id = scnForDay(n), d = SCN_BY(id);
+  const locked = SCN_DEF.filter(x => !scnOpen(x.id)), nextL = locked.sort((a, b) => a.need - b.need)[0];
+  return `<div class="card scn-day"><div class="scn-day-h"><span>${icon("sparkle")}Zwischendurch spielen</span><button type="button" class="linkbtn" data-pact="tab" data-tab="szenen">Alle Szenen</button></div>
+    ${scnCardHtml(d, { big: true })}
+    <p class="scn-day-s">Freiwillig, etwa eine Minute. Passt zu «${esc(d.tag)}».${nextL ? ` Nächste Szene: «${esc(nextL.name)}» nach ${plural(Math.max(1, nextL.need - scnProg()), "weiterem Trainingstag", "weiteren Trainingstagen")}.` : ""}</p></div>`;
+}
+function renderScenes() {
+  const el = $("#scnPage"); if (!el) return;
+  const fresh = scnNewUnlocks(); if (fresh.length) toast("Neu freigespielt: " + fresh.map(id => SCN_BY(id).name).join(", "));
+  const S = scnSt(), pts = S.log.reduce((a, x) => a + (x.p || 0), 0), stars = Object.values(S.lv).reduce((a, r) => a + (r.stars || 0), 0), open = SCN_DEF.filter(d => scnOpen(d.id)).length;
+  el.innerHTML = `<div class="card scn-hero"><div class="scn-hero-t"><span class="fkeye">Spiel-Szenen</span><h2 class="fktitle">Kurz üben, freispielen</h2>
+      <p class="fklead">Sechs kleine Szenen zu dem, was du in den Trainingstagen lernst. Jede hat drei Stufen. Neue Szenen öffnest du mit abgeschlossenen Trainingstagen, die nächste Stufe an einem späteren Tag.</p></div>
+      <div class="scn-hero-n"><span><b>${open}</b> von ${SCN_DEF.length} offen</span><span><b>${stars}</b> von ${SCN_DEF.length * 9} Sternen</span><span><b>★ ${pts}</b> Punkte aus Szenen</span></div></div>
+    <div class="scn-grid">${SCN_DEF.map(d => scnCardHtml(d)).join("")}</div>
+    <p class="small muted" style="margin:10px 2px">Die Szenen üben Regeln aus deinen Trainingstagen. Sie ersetzen keine Matches. Dass kurzes Abrufen mit Rückmeldung beim Lernen hilft, ist für Schule und Studium belegt, für Marvel Rivals nicht.</p>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-scn]"); if (!b || b.disabled) return; e.preventDefault(); scnOpenUi(b.dataset.scn, b.dataset.lv != null ? +b.dataset.lv : null); });
+
 function render() {
   dsApply(); teamTabsApply();
   if (platApplied !== platform()) platApply();
@@ -25611,7 +26475,7 @@ function render() {
   if (qnAssignAll()) saveCore();
   ({ today: renderToday, dashboard: renderDashboard, lessons: renderLessons, log: renderLog, analysis: renderAnalysis, team: renderTeam,
      quiz: renderQuizTab, plan: renderPlan, lexicon: renderLexicon, konter: renderKonter, heroes: renderHeroes,
-     training: renderTraining, goals: renderGoals, ai: renderAI, data: renderData, meta: renderMeta, teamups: renderTeamups, bootcamp: renderBootcamp, watch: renderWatch, review: renderReview, video: () => renderVideo(), top: renderTop, weak: renderWeak, progress: renderProgress, squad: renderSquad, crew: renderCrew, hub: renderHub, profile: renderProfile })[currentTab()]();
+     training: renderTraining, goals: renderGoals, ai: renderAI, data: renderData, meta: renderMeta, teamups: renderTeamups, bootcamp: renderBootcamp, szenen: renderScenes, watch: renderWatch, review: renderReview, video: () => renderVideo(), top: renderTop, weak: renderWeak, progress: renderProgress, squad: renderSquad, crew: renderCrew, hub: renderHub, profile: renderProfile })[currentTab()]();
   renderLevelChip();
 }
 let resizeT = null;
