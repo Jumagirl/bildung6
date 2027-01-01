@@ -551,7 +551,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .kvswr { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px 8px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; }
 .kvswe, .kvswt { display: flex; align-items: center; gap: 8px; min-width: 0; } .kvswt { justify-content: flex-end; text-align: right; }
 .kvswe .av.av { box-shadow: 0 0 0 2px var(--bad, #ff6b6b) !important; border-radius: 50% !important; width: 40px; height: 40px; flex: none; }
-.kvswt .av.av { box-shadow: 0 0 0 2px var(--good, #4ade80), 0 0 12px rgba(74,222,128,.4) !important; border-radius: 50% !important; width: 40px; height: 40px; flex: none; order: 2; }
+.kvswt .av.av { box-shadow: 0 0 0 2px var(--good, #4ade80), 0 0 12px rgba(74,222,128,.4) !important; align-self: center; border-radius: 50% !important; width: 40px; height: 40px; flex: none; order: 2; }
 .kvswa svg, .kvarrow svg { width: 20px; height: 20px; color: var(--muted); transform: rotate(-90deg); }
 .kvswd { grid-column: 1 / -1; } .kvswd summary { cursor: pointer; color: var(--muted); }
 .kvswq { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 12px; border-radius: 14px; border: 1px solid var(--border); }
@@ -2198,7 +2198,9 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 :root[data-look="klar"] .pod .cardart { width: 100%; height: 100%; max-height: none; top: 0; right: 0; opacity: .9; background-position: center top; background-size: cover;
   -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 85%); mask-image: linear-gradient(180deg, #000 35%, transparent 85%); -webkit-mask-composite: source-over; mask-composite: add; filter: none; }
 :root[data-look="klar"] .pod .cardart:not(.big) { opacity: .4; filter: blur(.5px); }
-.podn { position: absolute !important; top: 8px; left: 10px; font-size: 1.3rem; font-weight: 600; color: var(--text); text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.podn { position: absolute !important; top: 7px; left: 7px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: .8rem; font-weight: 700; line-height: 1; color: #fff; background: rgba(0,0,0,.62); border: 1px solid rgba(255,255,255,.35); text-shadow: none; }
+.pod::after { content: ""; position: absolute; inset: 40% 0 0 0; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--surface-2) 92%, transparent) 60%); pointer-events: none; z-index: 0; }
+.podt, .podv { text-shadow: 0 1px 4px rgba(0,0,0,.55); }
 .pod.p1 .podn { color: var(--gold); }
 .podt b { display: block; font-weight: 500; font-size: .92rem; line-height: 1.15; overflow-wrap: anywhere; }
 .podt small, .podv small { color: var(--muted); font-size: .72rem; }
@@ -2576,6 +2578,9 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .nowcard p { margin: 0 0 12px; opacity: .95; }
 .nowcard .nowact { display: flex; flex-wrap: wrap; gap: 8px; }
 .nowcard .nowact .btn { background: #fff; color: #2b1f8f; border-color: transparent; }
+:root[data-theme="light"] #todayBody .nowcard.hasart > :not(.cardart) { position: relative; z-index: 2; }
+:root[data-theme="light"] #todayBody .nowcard.hasart > :is(.nowlbl, h2, p) { max-width: 60%; }
+:root[data-theme="light"] #todayBody .nowcard.hasart > .cardart { opacity: .6; }
 .daylist .todo { padding: 9px 6px; }
 .daylist .todo.done .tt { color: var(--muted); font-weight: 500; }
 .todo.now { background: var(--accent-soft); border-radius: 12px; border-top-color: transparent; }
@@ -7777,7 +7782,7 @@ function renderToday() {
   const big = a => String(a || "").replace(/class="btn small( ghost)?"/g, 'class="btn"');
   const phaseOf = it => phases.findIndex(ph => ph[2].includes(it));
   const artHero = (() => { const c = {}; (state.matches || []).slice(-40).forEach(m => { if (m.hero) c[m.hero] = (c[m.hero] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ""; })();
-  const hero = `<div class="card hero-banner nowcard hasart">${cardArt(artHero)}${heroPoseOf(artHero) ? `<img class="cardart dsnow" style="${focusCss(artHero)}" src="${heroPoseOf(artHero)}" alt="">` : ""}<div class="nowtop"><div class="small">${esc(dateTxt)}${started && cur <= PLAN_N ? ` · ${planWhere(cur)}` : ""} · <span class="flame${streakDays() ? " on" : ""}" aria-hidden="true">🔥</span> ${streakDays()} ${streakDays() === 1 ? "Tag" : "Tage"} in Folge</div>
+  const hero = `<div class="card hero-banner nowcard hasart">${cardArt(artHero)}${heroPoseOf(artHero) ? `<img class="cardart dsnow" style="${focusCss(artHero)}" src="${heroPoseOf(artHero)}" alt="">` : ""}<div class="nowtop"><div class="small">${esc(dateTxt)}${started && cur <= PLAN_N ? ` · ${planWhere(cur)}` : ""}${streakDays() ? ` · <span class="flame on" aria-hidden="true">🔥</span> ${streakDays()} ${streakDays() === 1 ? "Tag" : "Tage"} in Folge` : ""}</div>
       <div class="lesson-stats"><div>${ring(items.length ? doneN / items.length : 1, `${doneN}/${items.length}`)}<span>heute</span></div></div></div>
     ${now ? `<div class="nowlbl">Jetzt dran · Schritt ${nowIdx + 1} von ${items.length} · ${esc(phases[phaseOf(now)][0])}</div><h2>${now.t}</h2><p>${now.s}</p><div class="nowact">${big(now.a)}</div>`
       : (() => { const x = todayExtra(); return x ? `<div class="nowlbl">Alles erledigt für heute 🎉 · Wenn du magst</div><h2>${x.t}</h2><p>${x.s}</p><div class="nowact">${big(x.a)}</div>`
@@ -7833,7 +7838,7 @@ function renderToday() {
   // Wunsch der Nutzerin: eine grobe Übersicht, was heute dran ist; genauer erst beim Aufklappen. Jede Zeile zeigt nur den Stand,
   // die Farbe links sagt ihn auf einen Blick (pink jetzt dran, gelb offen, grün erledigt, grau Info). Offen bleibt eine Zeile nur bis zum Neuladen.
   num = 0;
-  const strip = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const strip = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
   const cut = (t, n) => t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + " …" : t;
   const phRow = pi => { const [t, hint, l] = phases[pi]; if (!l.length) return ""; const dn = l.filter(x => x.done).length, all = pi < 3 && dn === l.length;
     return tdFold("td-ph" + pi, `${pi < 3 ? `${pi + 1} · ` : ""}${t}`, l.map(row).join(""), { dot: all ? "ok" : pi === nowPh ? "now" : pi < 3 ? "todo" : "", sub: pi < 3 ? `${dn} von ${l.length} erledigt · ${hint}` : `${plural(l.length, "Idee", "Ideen")} · ${hint}`, right: pi === nowPh ? `<span class="badge">jetzt</span>` : all ? `<span class="badge ok">✓</span>` : "" }); };
@@ -11949,8 +11954,8 @@ function renderAnalysis() {
 
   const mapRows = Object.entries(group(ms.filter(m => m.map), m => m.map)).map(([k, l]) => [k, summary(l)]).sort((a, b) => b[1].n - a[1].n);
   $("#aMaps").innerHTML = table(["Map", "#Matches", "Winrate"], mapRows.map(([k, x]) => [esc(k), x.n, wrBadge(x)]), "Trag beim Loggen die Map ein.");
-  const typeRows = Object.entries(group(ms, m => m.type)).concat(Object.entries(group(ms, m => m.mode))).map(([k, l]) => [k, summary(l)]);
-  $("#aTypes").innerHTML = table(["Typ / Modus", "#Matches", "Winrate"], typeRows.map(([k, x]) => [esc(k), x.n, wrBadge(x)]));
+  const typeRows = Object.entries(group(ms.filter(m => m.type), m => m.type)).concat(Object.entries(group(ms.filter(m => m.mode), m => m.mode))).map(([k, l]) => [k, summary(l)]);
+  $("#aTypes").innerHTML = table(["Typ / Modus", "#Matches", "Winrate"], typeRows.map(([k, x]) => [esc(k), x.n, wrBadge(x)]), "Bei deinen Matches ist kein Typ oder Modus eingetragen.");
 
   const pos = { "Match 1–3 des Tages": [], "Match 4–6": [], "Match 7+": [] };
   Object.values(group(ms, m => m.date)).forEach(l => l.forEach((m, i) => pos[i < 3 ? "Match 1–3 des Tages" : i < 6 ? "Match 4–6" : "Match 7+"].push(m)));
@@ -14013,7 +14018,7 @@ function renderLexicon() {
   if (lexTab === "ults") {
     const heroes = Object.keys(ULTS).filter(h => (!enemyOnly || enemies.has(h)) && (!q || [h, ...heroAliases(h), ULTS[h].name, ULTS[h].what, ...ULTS[h].types, ...ULTS[h].by.map(b => b[0])].join(" ").toLowerCase().includes(q)));
     const rules = `<div class="card"><div class="card-head"><h2>${icon("quiz")}So kontert man Ults</h2></div>
-      ${table(["Ult-Typ", "Beispiele", "Konter"], ULT_RULES.map(([t, ex, c]) => [`<b>${esc(t)}</b>`, `<span class="small muted">${esc(ex)}</span>`, esc(c)]))}</div>`;
+      <div class="table-wrap">${table(["Ult-Typ", "Beispiele", "Konter"], ULT_RULES.map(([t, ex, c]) => [`<b>${esc(t)}</b>`, `<span class="small muted">${esc(ex)}</span>`, esc(c)]))}</div></div>`;
     const groups = ROLES.map(r => {
       const list = heroes.filter(h => heroRole(h) === r).sort((a, b) => a.localeCompare(b));
       if (!list.length) return "";
@@ -20123,14 +20128,14 @@ function kvSwitchHtml(practice) {
   if (!ens.length) return chips + `<p class="small muted">Für ${esc(M)} nennen die Quellen keine Konter.</p>`;
   if (!practice) return chips + `<p class="small muted" style="margin:0 0 8px">Diese Gegner machen es ${esc(M)} laut den Quellen schwer. Rechts steht, zu wem aus deinem Pool der Wechsel-Berater rät.</p><div class="kvsw">${ens.map(E => { const x = kvSwitch(M, E);
     return `<div class="kvswr"><div class="kvswe">${av(E, "md")}<span class="small">Gegner hat<br><b>${esc(E)}</b></span></div><span class="kvswa" aria-hidden="true">${icon("chevron")}</span>
-      <div class="kvswt">${x.best ? `${av(x.best.name, "md")}<span class="small">Wechsle zu<br><b>${esc(x.best.name)}</b></span>` : `<span class="small muted">Aus deinem Pool hilft keiner klar besser.${x.also ? ` Sonst: <b>${esc(x.also.name)}</b>` : ""}</span>`}</div>
+      <div class="kvswt">${x.best ? `${av(x.best.name, "md")}<span class="small">Wechsle zu<br><b>${esc(x.best.name)}</b></span>` : `${av(M, "md")}<span class="small">Bleib bei<br><b>${esc(M)}</b><br><span class="muted">kein Wechsel klar besser</span></span>`}</div>
       <details class="kvswd"><summary class="small">Warum?</summary><p class="small" style="margin:4px 0"><b>${esc(E)} gegen ${esc(M)}:</b> ${esc(x.hard.t)}</p>${x.best && x.why(x.best) ? `<p class="small" style="margin:4px 0"><b>${esc(x.best.name)}:</b> ${esc(x.why(x.best))}</p>` : ""}${x.also && x.best ? `<p class="small muted" style="margin:4px 0">Ausserhalb deines Pools wäre auch ${esc(x.also.name)} eine Option.</p>` : ""}</details></div>`; }).join("")}</div>
     <p class="small muted" style="margin:8px 0 0">Gleiche Wertung wie im Support-Wechsel-Berater auf «Team & Counter»: Ult-Konter und Konter aus den Quellen zählen am meisten, Faustregeln weniger. Hier zählt nur ein Gegner. Fürs ganze Gegnerteam trägst du dort alle ein. Eine Denkhilfe, keine Garantie.</p>`;
   if (!kvUi.sq || kvUi.sq.M !== M) kvUi.sq = kvSwitchQ(M);
   const q = kvUi.sq, x = q.x, right = x.best ? x.best.name : M, good = o => o === right || (!x.best && o === M);
   return chips + `<div class="kvquiz" style="border-top:0;padding-top:0;margin-top:0"><div class="kvswq">${av(M, "md")}<span>Du spielst <b>${esc(M)}</b>.<br>Der Gegner hat <b>${esc(q.E)}</b>.</span>${av(q.E, "md")}</div>
     <p style="margin:10px 0 8px"><b>Was tust du?</b></p><div class="kvopts">${q.opts.map(o => `<button type="button" class="kvopt${q.picked ? (good(o) ? " right" : o === q.picked ? " wrong" : "") : ""}" data-kv="spick" data-v="${esc(o)}" ${q.picked ? "disabled" : ""}>${av(o, "sm")}<span>${o === M ? `Bei ${esc(M)} bleiben` : `Zu ${esc(o)}`}</span></button>`).join("")}</div>
-    ${q.picked ? `<div class="kvwhy ${good(q.picked) ? "ok" : "no"}"><b>${good(q.picked) ? "Passt." : x.best ? `Besser: zu ${esc(x.best.name)} wechseln.` : `Aus deinem Pool hilft keiner klar besser.`}</b><p><b>${esc(q.E)} gegen ${esc(M)}:</b> ${esc(x.hard.t)}</p>${x.best && x.why(x.best) ? `<p><b>${esc(x.best.name)}:</b> ${esc(x.why(x.best))}</p>` : ""}${!x.best && x.also ? `<p class="small muted">Ausserhalb deines Pools wäre ${esc(x.also.name)} eine Option.</p>` : ""}<span class="small muted">Wertung des Wechsel-Beraters, eine Denkhilfe.</span></div><button type="button" class="btn small" data-kv="snext" style="margin-top:8px">Nächste Situation</button>` : ""}</div>`;
+    ${q.picked ? `<div class="kvwhy ${good(q.picked) ? "ok" : "no"}"><b>${good(q.picked) ? "Passt." : x.best ? `Besser: zu ${esc(x.best.name)} wechseln.` : `Besser: bei ${esc(M)} bleiben. Aus deinem Pool ist keiner klar besser.`}</b><p><b>${esc(q.E)} gegen ${esc(M)}:</b> ${esc(x.hard.t)}</p>${x.best && x.why(x.best) ? `<p><b>${esc(x.best.name)}:</b> ${esc(x.why(x.best))}</p>` : ""}${!x.best && x.also ? `<p class="small muted">Ausserhalb deines Pools wäre ${esc(x.also.name)} eine Option.</p>` : ""}<span class="small muted">Wertung des Wechsel-Beraters, eine Denkhilfe.</span></div><button type="button" class="btn small" data-kv="snext" style="margin-top:8px">Nächste Situation</button>` : ""}</div>`;
 }
 function renderKonter() {
   const el = $("#kvBody"); if (!el) return;
