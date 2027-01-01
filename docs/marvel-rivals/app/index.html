@@ -3308,6 +3308,15 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
 :root .chip.on:is([data-qprate="nein"], [data-bsrate="nein"], [data-tv="nein"]) { background: color-mix(in srgb, var(--bad) 24%, transparent) !important; }
 .fkseg { border: 0; background: color-mix(in srgb, var(--text) 7%, transparent); padding: 3px; }
 .fkseg button.on:not([class*="v-"]) { background: color-mix(in srgb, var(--text) 16%, transparent); }
+/* «Heute»: statt dicker farbiger Streifen links ein kleiner, gedämpfter Punkt beim Titel (Wunsch der Nutzerin: Farben stachen heraus) */
+:root #todayBody .tdfold, :root .tdov > .fold { border-left: 0 !important; }
+:root #todayBody .tdfold::before { display: none !important; }
+:root .tdfold:is(.dot-todo, .dot-ok, .dot-now) > summary h2::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 10px; vertical-align: middle; flex: none;
+  background: color-mix(in srgb, var(--muted) 80%, transparent); }
+:root .tdfold.dot-todo > summary h2::after { background: color-mix(in srgb, var(--warn) 65%, var(--muted)); }
+:root .tdfold.dot-ok > summary h2::after { background: color-mix(in srgb, var(--good) 60%, var(--muted)); }
+:root .tdfold.dot-now > summary h2::after { background: var(--text); }
+:root #todayBody .tdfold.dot-now > summary h2 svg.i { color: inherit !important; }
 /* Kleine Schilder (Badges, Tags, Replay-Hinweis): ohne Rand, nur Fläche */
 :root :is(.badge, .tag, .pill, .rvtag.replay, .save-chip) { border-color: transparent !important; box-shadow: none !important; }
 :root .badge:not(.ok):not(.warn):not(.bad), :root .tag, :root .rvtag.replay { background: color-mix(in srgb, var(--text) 8%, transparent); }
