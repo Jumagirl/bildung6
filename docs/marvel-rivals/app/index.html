@@ -2612,9 +2612,9 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .dstage.sdone > summary .snum { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good-text); }
 /* Fokus-Tage ab Tag 25: «fein, aber modern» (Wunsch der Nutzerin). Eine Farbe pro Tag (--fk, die Heldenfarbe), dünne Linien, viel Luft. */
 .fkhero, .fkpathc, .fktoday { --fk: var(--accent); }
-.fkhero { position: relative; overflow: hidden; padding: 20px 18px 16px; border: 1px solid color-mix(in srgb, var(--fk) 30%, var(--border)); }
+.fkhero { position: relative; overflow: hidden; padding: 20px 18px 16px; }
 .fkhero > .fkglow { position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--fk) 22%, transparent), transparent 70%), radial-gradient(60% 50% at 0% 100%, color-mix(in srgb, var(--fk) 8%, transparent), transparent 70%); }
+  background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--fk) 7%, transparent), transparent 70%); }
 .fkhero > :not(.cardart):not(.fkglow) { position: relative; z-index: 1; }
 .fkhero.hasart > :is(.fkeye, .fktitle, .fklead) { max-width: 60%; }
 :root[data-look="klar"] .fkhero.hasart > .cardart.big { width: min(46%, 200px); height: 230px; top: 0; bottom: auto; right: 0; background-position: right top; opacity: .9;
@@ -2629,9 +2629,9 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .fksub { font-size: .8rem; color: var(--muted); margin: 0 0 6px; }
 .fkchk { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
 .fkchk li { position: relative; padding-left: 24px; font-size: .9rem; color: var(--text-2); line-height: 1.35; }
-.fkchk li::before { content: ""; position: absolute; left: 0; top: .15em; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--fk); }
+.fkchk li::before { content: ""; position: absolute; left: 0; top: .15em; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--fk) 55%, transparent); }
 .fkmix { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; counter-reset: fkx; }
-.fkmix li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--fk) 55%, transparent); min-width: 0; }
+.fkmix li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--fk) 30%, transparent); min-width: 0; }
 .fkmix li > span { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .fkmix li > b { font-weight: 600; font-size: .92rem; line-height: 1.35; }
 .fkmix li > em { font-style: normal; font-size: .8rem; color: var(--muted); }
@@ -2645,7 +2645,7 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .fkpick { display: flex; gap: 6px; overflow-x: auto; margin: 14px -18px -4px; padding: 12px 18px 2px; border-top: 1px solid var(--border); scrollbar-width: none; }
 .fkpick::-webkit-scrollbar { display: none; }
 .fkp-h { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 4px 10px 4px 4px; border-radius: 999px; border: 0; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text-2); font: inherit; font-size: .8rem; cursor: pointer; }
-.fkp-h.on { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--fk) 26%, transparent); }
+.fkp-h.on { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--text) 16%, transparent); }
 /* Der Weg: feine Linie, Punkte, der aktuelle Schritt in der Heldenfarbe */
 .fkpathc { padding: 18px 18px 8px; }
 .fkpath { list-style: none; margin: 0; padding: 0; }
@@ -2674,7 +2674,7 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .fkseg button.on.v-ja { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good-text); }
 .fkseg button.on.v-teils { background: color-mix(in srgb, var(--warn) 22%, transparent); color: var(--text); }
 .fkseg button.on.v-nein { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--text); }
-.fkpath .note { margin-top: 12px; background: none; border: 0; border-left: 2px solid color-mix(in srgb, var(--fk) 60%, transparent); border-radius: 0; padding: 2px 0 2px 12px; box-shadow: none; }
+.fkpath .note { margin-top: 12px; background: none; border: 0; border-left: 2px solid color-mix(in srgb, var(--fk) 30%, transparent); border-radius: 0; padding: 2px 0 2px 12px; box-shadow: none; }
 .fkpath .note .ni { display: none; }
 .fkpath .note ul { list-style: none; padding-left: 0; margin: 0; }
 .fkpath .note li { font-size: .85rem; }
@@ -16709,10 +16709,9 @@ function fokusRecallHtml(n) {
 }
 // Wunsch der Nutzerin (01.01.2027): «fein, aber modern». Oben der Held (Bild, Farbe, Aufgabe, 4 Match-Kreise), darunter die Schritte als feiner Weg.
 const fokusRole = h => { const r = String(heroRole(h) || "").toLowerCase(); return ["vanguard", "duelist", "strategist"].includes(r) ? r : ""; };
-const fkTintAttr = h => h ? ` data-fktint="${esc(h)}" style="--fk: var(--${fokusRole(h) || "accent"})"` : ` style="--fk: var(--accent)"`;
-function fkTintApply(root) {
-  (root || document).querySelectorAll("[data-fktint]").forEach(el => heroHue(el.dataset.fktint, v => { if (v) el.style.setProperty("--fk", `rgb(${v.join(",")})`); }));
-}
+// Akzent wie im Rest der App (Wunsch der Nutzerin 01.01.2027: «Pink bitte auch etwas ruhiger, weiss wie der Rest»). Die Heldenfarbe wird nicht mehr benutzt.
+const fkTintAttr = () => ` style="--fk: var(--accent)"`;
+function fkTintApply() {}
 // Kreise für die Matches des Tages: gefüllt = gespielt, die Farbe am Rand zeigt deinen Tipp (grün ja, gelb teilweise, rot nein)
 function fokusDotsHtml(n, ms, B) {
   const dots = []; for (let i = 0; i < B; i++) { const m = ms[i], it = m && fxForMatch(m).find(x => x.src === "step"), v = it ? fxGet(m, it) : undefined;
