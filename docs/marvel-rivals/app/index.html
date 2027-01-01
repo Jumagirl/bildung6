@@ -212,6 +212,13 @@ section[hidden] { display: none; }
 .pfsw div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 .pfsw small { color: var(--muted); display: flex; justify-content: space-between; gap: 6px; font-size: .78rem; }
 .pfsw b { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.visfocus { margin-top: 12px; background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+.visgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.visgrid label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; min-width: 0; }
+.vislist { display: grid; gap: 6px; }
+.visrow { display: grid; grid-template-columns: auto 1fr 6.5rem; gap: 8px; align-items: center; min-width: 0; }
+.visrow > span { min-width: 0; overflow-wrap: anywhere; }
+.visrow input { width: 100%; }
 .pfareas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: 10px; }
 .pfareas div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: .9rem; min-width: 0; }
 .pfv { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -3330,6 +3337,9 @@ main > section.tab-enter { animation: tabIn .24s cubic-bezier(.2,.8,.2,1) both; 
       <label>Dauer in Minuten <input type="number" name="dur" min="0" step="any" placeholder="z. B. 9"></label>
       <label>Ults eingesetzt <input type="number" name="ults" min="0" step="1" placeholder="optional"></label>
       <label>Davon mit Wirkung <input type="number" name="ultHit" min="0" step="0.5" placeholder="teilweise = 0,5"></label>
+    </div>
+    <div class="grid mt">
+      <label>Impact laut Rivals Vision <input type="text" inputmode="decimal" name="rvImp" placeholder="optional, z. B. −0,73" autocomplete="off"></label>
     </div>
     <p class="muted small formhelp">Mit der Dauer rechnet die App Schaden, Heilung und Geblockt auf 10 Minuten um, wie die Statistik im Spiel. So sind kurze Quick Matches und lange Matches vergleichbar. Eine Ult mit Wirkung zählt 1, eine teilweise 0,5 (mehr dazu in L19, Ult-Wirkung).</p>
   </div>
@@ -7572,6 +7582,7 @@ function impFactsHtml(m) {
   return `<div><b>Einfluss ${sgn(impSig(x))}</b> <span class="small muted">· Platz ${x.rankT} von ${x.nT} im Team · Platz ${x.rankA} von ${x.nA} im Match</span>
     <div class="impbar" aria-hidden="true"><i style="width:${x.score}%"></i></div>
     <p class="small" style="margin:2px 0 0">${esc(impVerdict(x))}</p>
+    ${typeof m.rvImp === "number" ? `<p class="small" style="margin:2px 0 0"><b>Rivals Vision: ${rvisFmt(m.rvImp, 2)}</b> <span class="muted">(von dir eingetragen)</span></p>` : ""}
     <p class="small muted" style="margin:2px 0 0">${esc(IMP_HOW)}${x.full ? "" : " In diesem Match fehlen Spieler in der Tabelle, die Plätze sind ungenauer."}</p></div>`;
 }
 function impCardHtml(ms) {
@@ -7724,8 +7735,8 @@ function renderProfile() {
       <div class="row small" style="justify-content:space-between">${Object.entries(roleN).map(([r, v]) => `<span>${esc(ROLE_SHORT[r] || r)} ${Math.round(v / rn * 100)} %</span>`).join("")}</div></div>` : ""}</div>` : "";
   const actCard = `<div class="card"><div class="card-head"><h2>${icon("clock")}Aktivität</h2><span class="muted small">grün mehr Siege, rot mehr Niederlagen</span></div>${pfCalendar(state.matches.filter(m => pfUi.mode === "all" || m.mode === pfUi.mode))}</div>`;
   const bestCard = `<div class="card"><div class="card-head"><h2>${icon("target")}Bestwerte</h2><span class="muted small">${esc(PF_SPANS[pfUi.span])}</span></div>${pfBests(list)}</div>`;
-  el.innerHTML = `<div class="pf">${head}${impCard}${moCard}${mCard}${hCard}${actCard}${bestCard}
-    <p class="small muted" style="margin:0">Alle Zahlen aus deinen Matches in der App (Abgleich und eigene Einträge). Rangpunkte pro Match, verstecktes MMR und Replay-Auswertungen wie bei Rivals Vision liefert der Abgleich nicht.</p></div>`;
+  el.innerHTML = `<div class="pf">${head}${impCard}${rvisCardHtml(list)}${moCard}${mCard}${hCard}${actCard}${bestCard}
+    <p class="small muted" style="margin:0">Alle Zahlen aus deinen Matches in der App (Abgleich und eigene Einträge). Rangpunkte pro Match, verstecktes MMR und Replay-Auswertungen liefert der Abgleich nicht. Werte von Rivals Vision trägst du selbst in der Karte «Rivals Vision» ein.</p></div>`;
 }
 document.addEventListener("click", e => {
   const ed = e.target.closest && e.target.closest("[data-pfedit]");
@@ -7733,6 +7744,244 @@ document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-pf]"); if (!b) return;
   pfUi[b.dataset.pf] = b.dataset.v; renderProfile();
 });
+// ---------- Rivals Vision: Werte selbst eintragen ----------
+// Wunsch der Nutzerin (01.01.2027, mit Screenshots): Impact von Rivals Vision in der App sehen und daraus einen Lernfokus machen. Rivals Vision
+// rechnet aus Replays, an die die App nicht herankommt. Deshalb schreibt die Nutzerin die Werte ab: pro Match den Impact (m.rvImp) und ab und zu
+// den Stand der Bereiche (state.rv.snaps = [{d, total, read, areas: {aim, abil, surv, fight, pos, target, ult}}]). Die App erfindet nichts dazu;
+// sie zeigt die Werte, vergleicht sie mit ihrer eigenen Schätzung und macht aus den zwei schwächsten Bereichen ein Wochenziel mit Lektionen.
+// Bereich bei Rivals Vision -> deutscher Name, englischer Name wie dort, passendes Thema für das Wochenziel (GOAL_TOPICS)
+const RVIS_AREAS = [
+  ["aim", "Zielen", "Aim", "aim"],
+  ["abil", "Fähigkeiten & Nutzen", "Abilities & utility", "moves"],
+  ["surv", "Überleben", "Survival", "survive"],
+  ["fight", "Beitrag im Fight", "Fight contribution", "fight"],
+  ["pos", "Positionierung", "Positioning", "survive"],
+  ["target", "Zielwahl", "Target priority", "target"],
+  ["ult", "Ults", "Ultimates", "ult"]
+];
+const rvisUi = { edit: false };
+const rvisFmt = (v, d) => (v > 0 ? "+" : v < 0 ? "−" : "±") + numDe(Math.abs(v).toFixed(d === undefined ? 1 : d));
+// Eingabe wie «-0,73», «−0.73» oder «+2,8»; leer oder ungültig gibt null
+function rvisParse(s) {
+  const t = String(s ?? "").trim().replace(/\u2212/g, "-").replace(",", ".").replace(/^\+/, "");
+  if (!t || !/^-?\d+(\.\d+)?$/.test(t)) return null;
+  const v = Number(t); return Math.abs(v) <= 50 ? Math.round(v * 100) / 100 : null;
+}
+const rvisSnaps = () => ((state.rv && Array.isArray(state.rv.snaps)) ? state.rv.snaps : []).filter(s => s && s.areas);
+const rvisLast = () => rvisSnaps().slice(-1)[0] || null;
+// Die zwei schwächsten Bereiche des letzten Stands; nur Bereiche unter 0 zählen als Schwäche
+function rvisWeak(s) {
+  if (!s) return [];
+  return RVIS_AREAS.filter(([k]) => typeof s.areas[k] === "number").map(([k, l, en, t]) => ({ k, l, en, t, v: s.areas[k] }))
+    .filter(a => a.v < 0).sort((a, b) => a.v - b.v).slice(0, 2);
+}
+function rvisGoalTopics(s) { const ids = []; rvisWeak(s).forEach(a => { if (topicById(a.t) && !ids.includes(a.t)) ids.push(a.t); }); return ids; }
+const rvisGoalOpen = ids => ids.length && openGoals().find(g => ids.every(id => goalTopics(g).some(t => t.id === id)));
+function rvisCardHtml(list) {
+  rvisPending();
+  const s = rvisLast(), prev = rvisSnaps().slice(-2, -1)[0], weak = rvisWeak(s), ids = rvisGoalTopics(s), running = rvisGoalOpen(ids);
+  const inp = (name, v, ph) => `<input type="text" inputmode="decimal" name="${name}" value="${v === null || v === undefined ? "" : esc(numDe(v))}" placeholder="${esc(ph)}" autocomplete="off">`;
+  const areaRows = s ? RVIS_AREAS.filter(([k]) => typeof s.areas[k] === "number").map(([k, l, en]) => {
+    const v = s.areas[k], pv = prev && typeof prev.areas[k] === "number" ? prev.areas[k] : null;
+    return `<div><span>${esc(l)} <small class="muted">${esc(en)}</small></span><span class="pfv ${v >= 0 ? "pos" : "neg"}">${rvisFmt(v)}${pv !== null && Math.abs(v - pv) >= 0.05 ? ` <small class="muted">vorher ${rvisFmt(pv)}</small>` : ""}</span></div>`;
+  }).join("") : "";
+  // Lernfokus: die zwei schwächsten Bereiche als Wochenziel
+  let focus = "";
+  if (s && weak.length) {
+    const ls = []; ids.forEach(id => topicById(id).lessons.forEach(l => { const x = lessonById(l); if (x && !ls.includes(x)) ls.push(x); }));
+    const done = lessonsDone();
+    focus = `<div class="visfocus"><b>Dein Lernfokus: ${weak.map(a => `${esc(a.l)} (${rvisFmt(a.v)})`).join(" und ")}</b>
+      <p class="small" style="margin:4px 0 6px">Das ${weak.length > 1 ? "sind deine zwei schwächsten Bereiche" : "ist dein schwächster Bereich"} laut Rivals Vision. Passende Lektionen:</p>
+      <div class="row" style="gap:6px">${ls.slice(0, 4).map(l => `<button type="button" class="btn small ghost" data-lesson="${l.id}">${done[l.id] ? "✓ " : ""}${esc(l.title)}</button>`).join("")}</div>
+      ${running ? `<p class="small" style="margin:8px 0 0">Läuft schon als Wochenziel: <b>${esc(running.title)}</b>. <button type="button" class="linkbtn small" data-pact="tab" data-tab="goals">Zum Wochenziel</button></p>`
+        : ids.length ? `<div class="row" style="margin-top:8px"><button type="button" class="btn small" data-rvgoal>Als Wochenziel starten</button></div>
+        <p class="small muted" style="margin:4px 0 0">Das Ziel bringt Lektionen, ein Mini-Ziel fürs Match und eine Nachfrage nach dem Match. Nach einer Woche trägst du neue Werte ein und vergleichst.</p>` : ""}</div>`;
+  } else if (s) focus = `<p class="small" style="margin:8px 0 0">Kein Bereich liegt unter 0. Dann lohnt sich eher ein Ziel aus deinen Matches (Seite «Woche»).</p>`;
+  const form = `<form class="visform" id="rvForm"><div class="visgrid">
+      <label>Impact gesamt ${inp("total", s ? s.total : null, "z. B. +1,06")}</label>
+      <label>Gelesene Spiele ${inp("read", s ? s.read : null, "z. B. 17")}</label>
+      ${RVIS_AREAS.map(([k, l, en]) => `<label>${esc(l)} <small class="muted">${esc(en)}</small>${inp(k, s ? s.areas[k] : null, "z. B. −0,7")}</label>`).join("")}</div>
+    <p class="small muted" style="margin:6px 0">Bei Rivals Vision: dein Profil › Karte «Impact» › Pfeil rechts neben «Weakest» öffnet «Areas of play». Leere Felder bleiben leer.</p>
+    <div class="row"><button class="btn small" type="submit">Als Stand von heute speichern</button>${s ? `<button class="btn small ghost" type="button" data-rvedit="0">Abbrechen</button>` : ""}</div></form>`;
+  // Impact pro Match: die letzten Matches zum Abschreiben, dazu der Vergleich mit der Schätzung der App
+  const recent = list.slice(-8).reverse();
+  const both = list.filter(m => typeof m.rvImp === "number" && matchImpact(m)), withRv = list.filter(m => typeof m.rvImp === "number");
+  const same = both.filter(m => (m.rvImp >= 0) === (impSig(matchImpact(m)) >= 0)).length;
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const rvW = withRv.filter(m => m.result === "W").map(m => m.rvImp), rvL = withRv.filter(m => m.result !== "W").map(m => m.rvImp);
+  const cmp = both.length >= 5 ? `In ${same} von ${both.length} Matches zeigen die Schätzung der App und Rivals Vision in dieselbe Richtung (beide über oder beide unter 0). Das sagt, wie gut die beiden zusammenpassen, nicht, welche recht hat.`
+    : `Ab 5 Matches mit beiden Werten vergleicht die App ihre eigene Schätzung mit Rivals Vision${both.length ? ` (jetzt ${both.length})` : ""}.`;
+  const perMatch = `<details class="mt" ${withRv.length ? "" : "open"}><summary class="small"><b>Impact pro Match eintragen</b>${withRv.length ? ` · ${plural(withRv.length, "Match", "Matches")} eingetragen` : ""}</summary>
+    <p class="small muted" style="margin:6px 0">Bei Rivals Vision unter «Matches» steht rechts der Impact. Erkennen kannst du das Match an Held, Map und K/D/A.</p>
+    ${recent.length ? `<div class="vislist">${recent.map(m => `<label class="visrow">${av(m.hero, "sm")}<span><b>${esc(m.hero)}</b> <span class="small ${m.result === "W" ? "pos" : "neg"}">${m.result === "W" ? "S" : "N"}</span><br><span class="small muted">${esc(fmtDate(m.date))}${m.map ? " · " + esc(m.map) : ""} · ${+m.k || 0}/${+m.d || 0}/${+m.a || 0}</span></span>
+      <input type="text" inputmode="decimal" data-rvm="${esc(m.id)}" value="${typeof m.rvImp === "number" ? esc(numDe(m.rvImp)) : ""}" placeholder="Impact" aria-label="Impact laut Rivals Vision, ${esc(m.hero)} am ${esc(fmtDate(m.date))}" autocomplete="off"></label>`).join("")}</div>
+      <p class="small muted" style="margin:4px 0 0">Ältere Matches: im Match bearbeiten, Feld «Impact laut Rivals Vision».</p>` : empty("Noch keine Matches in diesem Zeitraum.", "list")}
+    <p class="small" style="margin:8px 0 0" id="rvCmp">${withRv.length >= 3 ? `Ø Impact laut Rivals Vision: <b>${rvisFmt(avg(withRv.map(m => m.rvImp)), 2)}</b> in ${plural(withRv.length, "Match", "Matches")}${rvW.length && rvL.length ? ` · in Siegen ${rvisFmt(avg(rvW), 2)}, in Niederlagen ${rvisFmt(avg(rvL), 2)}` : ""}. ` : ""}${esc(cmp)}</p></details>`;
+  return `<div class="card pfimp"><div class="card-head"><h2>${icon("zap")}Rivals Vision</h2><span class="muted small">${s ? `Stand ${esc(fmtDate(s.d))}` : "von dir eingetragen"}</span></div>${rvisAiHtml()}
+    ${s && !rvisUi.edit ? `${typeof s.total === "number" ? `<div class="pfbig"><span class="pfnum ${s.total < 0 ? "neg" : ""}">${rvisFmt(s.total, 2)}</span><span class="small muted">Impact${s.read ? ` · ${plural(s.read, "Spiel", "Spiele")} gelesen` : ""}</span></div>` : ""}
+      <div class="pfareas">${areaRows}</div>${focus}
+      <div class="row" style="margin-top:8px"><button type="button" class="btn small ghost" data-rvedit="1">Neue Werte eintragen</button></div>`
+      : `<p class="small" style="margin:0 0 6px">Rivals Vision wertet Replays aus: wie viel deine Tode den Fight gekostet haben, ob deine Ult einen Fight gedreht hat. An diese Replays kommt die App nicht heran. Lies Screenshots ein oder trag die Werte hier ein, dann macht die App daraus einen Lernfokus.</p>${form}`}
+    ${rvisUltHtml(list)}
+    ${perMatch}
+    <p class="small muted" style="margin:8px 0 0">Werte von rivalsvision.com, von dir abgeschrieben oder aus deinen Screenshots gelesen. Rivals Vision ist in der Beta und schreibt selbst, dass die Auswertung danebenliegen kann. Kleine Änderungen von einer Woche zur nächsten sind noch kein Beleg.</p></div>`;
+}
+function rvisGoalStart() {
+  const s = rvisLast(), weak = rvisWeak(s), ids = rvisGoalTopics(s);
+  if (!ids.length) return;
+  if (rvisGoalOpen(ids)) { showTab("goals"); return; }
+  const g = createGoal(`Lernfokus: ${weak.map(a => a.l).join(" und ")}`, `Rivals Vision: ${weak.map(a => `${a.l} ${rvisFmt(a.v)}`).join(", ")}`, addDays(today(), 6), ids);
+  g.src = "rv"; g.rvBase = Object.assign({}, s.areas); save();
+  showTab("goals"); toast("Wochenziel angelegt");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-rvedit],[data-rvgoal]"); if (!b) return;
+  if (b.hasAttribute("data-rvgoal")) { rvisGoalStart(); return; }
+  rvisUi.edit = b.dataset.rvedit === "1"; renderProfile();
+});
+document.addEventListener("submit", e => {
+  if (!e.target || e.target.id !== "rvForm") return;
+  e.preventDefault();
+  const f = e.target, areas = {};
+  RVIS_AREAS.forEach(([k]) => { const v = rvisParse(f.elements[k].value); if (v !== null) areas[k] = v; });
+  const total = rvisParse(f.elements.total.value), read = rvisParse(f.elements.read.value);
+  if (!Object.keys(areas).length && total === null) { toast("Bitte mindestens einen Wert eintragen."); return; }
+  state.rv = state.rv || {}; state.rv.snaps = rvisSnaps().filter(x => x.d !== today());
+  state.rv.snaps.push({ d: today(), total, read: read !== null && read >= 0 ? Math.round(read) : null, areas });
+  rvisUi.edit = false; save(); renderProfile(); toast("Rivals Vision: gespeichert");
+});
+document.addEventListener("change", e => {
+  const t = e.target; if (!t || !t.dataset || !t.dataset.rvm) return;
+  const m = state.matches.find(x => x.id === t.dataset.rvm); if (!m) return;
+  const v = rvisParse(t.value);
+  if (t.value.trim() && v === null) { toast("Bitte eine Zahl wie −0,73 eintragen."); return; }
+  if (v === null) delete m.rvImp; else m.rvImp = v;
+  save(); toast(v === null ? "Impact gelöscht" : "Impact gespeichert");
+});
+// Screenshots von Rivals Vision einlesen (Wunsch 01.01.2027: «nicht alles per Hand übertragen»). Claude liest die Bilder über die Fähigkeit
+// «sample» der Claude-App (nur in der eigenen Version) und gibt nur Zahlen, Helden und Maps zurück, keine Spielernamen. Die App ordnet die
+// Matches über Held und K/D/A zu. Was noch nicht in der App ist (der Abgleich hinkt oft Stunden hinterher), wartet in state.rv.pending und
+// wird zugeordnet, sobald das Match da ist. Nichts wird gespeichert, bevor die Nutzerin auf «Übernehmen» tippt.
+const rvisAi = { avail: false, busy: false, err: "", res: null, ctl: null };
+if (IN_VIEWER) window.claude.use("sample").then(async x => {
+  try { rvisAi.avail = !!(x && x.limits && (await x.limits()).images); } catch (e) { rvisAi.avail = false; }
+  if (rvisAi.avail && currentTabSafe() === "profile") renderProfile();
+}).catch(() => { rvisAi.avail = false; });
+const rvisHeroKey = h => String(h || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function rvisHero(name) {
+  const k = rvisHeroKey(name); if (!k) return "";
+  const names = [...new Set(allHeroes().map(x => x.name).concat(state.matches.map(m => m.hero)))];
+  return names.find(n => rvisHeroKey(n) === k) || (/^deadpool/.test(k) && /strateg/.test(k) ? names.find(n => /^Deadpool.*Strateg/i.test(n)) : "") || "";
+}
+const rvisInt = v => (Number.isInteger(+v) && +v >= 0 && +v < 200 ? +v : null);
+const rvisNum = v => (typeof v === "number" && isFinite(v) && Math.abs(v) <= 50 ? Math.round(v * 100) / 100 : null);
+// Zuordnung: gleicher Held und gleiche K/D/A in den letzten 60 Tagen; bei mehreren zählt die gleiche Map, dann das neueste Match
+function rvisFind(x) {
+  const since = addDays(today(), -60);
+  let c = state.matches.filter(m => m.date >= since && m.hero === x.hero && +m.k === x.k && +m.d === x.d && +m.a === x.a);
+  if (c.length > 1 && x.map) { const cm = c.filter(m => canonMap(m.map) === canonMap(x.map)); if (cm.length) c = cm; }
+  return c.length ? c[c.length - 1] : null;
+}
+function rvisApplyOne(m, x) {
+  if (typeof x.impact === "number") m.rvImp = x.impact;
+  if (x.ultWon || x.ultLost) m.rvUlt = { won: x.ultWon || 0, lost: x.ultLost || 0 };
+}
+// Wartende Einträge zuordnen, sobald die Matches da sind (höchstens 30, nach 14 Tagen verworfen)
+function rvisPending() {
+  const P = state.rv && Array.isArray(state.rv.pending) ? state.rv.pending : [];
+  if (!P.length) return 0;
+  const keep = []; let hit = 0;
+  P.forEach(x => { const m = rvisFind(x); if (m) { rvisApplyOne(m, x); hit++; } else if (x.at >= addDays(today(), -14)) keep.push(x); });
+  if (hit || keep.length !== P.length) { state.rv.pending = keep.slice(-30); save(); }
+  return hit;
+}
+async function rvisImage(file) {
+  const bmp = await createImageBitmap(file), sc = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+}
+async function rvisRead(files) {
+  const sample = IN_VIEWER ? await window.claude.use("sample") : null;
+  if (!sample) { rvisAi.err = "Einlesen geht nur in deiner Version in der Claude-App."; renderProfile(); return; }
+  const list = [...files].filter(f => /^image\//.test(f.type)).slice(0, 6);
+  if (!list.length) return;
+  rvisAi.busy = true; rvisAi.err = ""; rvisAi.res = null; rvisAi.ctl = new AbortController(); renderProfile();
+  try {
+    const images = []; for (const f of list) images.push(await rvisImage(f));
+    const heroes = [...new Set(allHeroes().map(x => x.name))];
+    const prompt = `Die Bilder sind Screenshots von rivalsvision.com (Statistik-Seite zu Marvel Rivals) aus dem Profil einer Spielerin. Lies nur ihre eigenen Werte ab.
+
+Gib zurück:
+1. snapshot: nur wenn die Karte «Impact» zu sehen ist. total = die grosse Zahl (z. B. +1.06), read = Zahl der gelesenen Spiele aus «X of Y recent games read» (das X), areas = Werte aus «Strongest», «Weakest» und «Areas of play»: aim (Aim), abil (Abilities & utility), surv (Survival), fight (Fight contribution), pos (Positioning), target (Target priority), ult (Ultimates). Fehlt ein Wert, lass ihn weg. Sonst snapshot: null.
+2. matches: jede Match-Zeile ihres Profils (Liste «Matches» oder «Recent matches»), mit hero (Held links im Bild), map, k, d, a (die Zahlen «K / D / A»), impact (die Zahl vor «Impact»), result ("W" wenn ihr Team gewonnen hat, etwa 2:0 oder grün, sonst "L"). Ist ein Match aufgeklappt (Coach's Read), zähle dort ultWon (Einträge «Ult won the fight») und ultLost (Einträge «Ult into a lost fight»). In einer Spieler-Tabelle eines Matches nimm nur die Zeile der Spielerin, deren Profil das ist.
+3. moments: Einträge der Karte «Moments» zu Ults, mit kind ("won" bei «Ult won the fight», "lost" bei «Ult into a lost fight»), hero und map.
+
+Heldennamen genau so wie in dieser Liste: ${JSON.stringify(heroes)}. Deadpool mit dem Symbol der Strategist-Rolle heisst «Deadpool (Strategist)». Negative Zahlen mit Minus. Gib keine Spielernamen zurück, auch nicht ihren.
+
+Antworte nur mit JSON: {"snapshot": {"total": 1.06, "read": 17, "areas": {"aim": 2.8}} oder null, "matches": [{"hero": "Jubilee", "map": "God Quarry", "k": 0, "d": 5, "a": 7, "impact": -6.42, "result": "L", "ultWon": 0, "ultLost": 0}], "moments": [{"kind": "lost", "hero": "Jubilee", "map": "Heart of Heaven"}]}`;
+    const r = await sample.json(prompt, { images, signal: rvisAi.ctl.signal, modelTier: "default" });
+    const sn = r && r.snapshot && typeof r.snapshot === "object" ? r.snapshot : null, areas = {};
+    if (sn && sn.areas) RVIS_AREAS.forEach(([k]) => { const v = rvisNum(sn.areas[k]); if (v !== null) areas[k] = v; });
+    const snap = sn && (Object.keys(areas).length || rvisNum(sn.total) !== null) ? { total: rvisNum(sn.total), read: rvisInt(sn.read), areas } : null;
+    const ms = (r && Array.isArray(r.matches) ? r.matches : []).slice(0, 30).map(x => ({ hero: rvisHero(x.hero), map: canonMap(String(x.map || "").slice(0, 60)), k: rvisInt(x.k), d: rvisInt(x.d), a: rvisInt(x.a),
+      impact: rvisNum(x.impact), result: x.result === "W" ? "W" : "L", ultWon: rvisInt(x.ultWon) || 0, ultLost: rvisInt(x.ultLost) || 0 }))
+      .filter(x => x.hero && x.k !== null && x.d !== null && x.a !== null && (x.impact !== null || x.ultWon || x.ultLost));
+    const uniq = []; ms.forEach(x => { const o = uniq.find(y => y.hero === x.hero && y.k === x.k && y.d === x.d && y.a === x.a);
+      if (o) { if (o.impact === null) o.impact = x.impact; o.ultWon = Math.max(o.ultWon, x.ultWon); o.ultLost = Math.max(o.ultLost, x.ultLost); } else uniq.push(x); });
+    const mo = (r && Array.isArray(r.moments) ? r.moments : []).slice(0, 20).map(x => ({ kind: x.kind === "won" ? "won" : x.kind === "lost" ? "lost" : "", hero: rvisHero(x.hero), map: canonMap(String(x.map || "").slice(0, 60)) })).filter(x => x.kind && x.hero);
+    rvisAi.res = { snap, matches: uniq.map(x => Object.assign(x, { m: rvisFind(x) })), moments: mo };
+    if (!snap && !uniq.length && !mo.length) rvisAi.err = "Auf den Bildern waren keine Werte zu finden. Am besten eignen sich: Karte «Impact» mit «Areas of play» und die Liste «Matches».";
+  } catch (e) {
+    const c = e && e.code;
+    rvisAi.err = c === "cancelled" ? "" : c === "not_granted" || c === "sampling_disabled" || c === "not_declared" ? "Claude ist für diese Seite nicht freigegeben." : c === "rate_limited" ? "Gerade zu viele Anfragen. Versuch es in ein paar Minuten nochmals." : "Das Einlesen hat nicht geklappt. Versuch es mit weniger Bildern nochmals.";
+    if (c === "not_granted" || c === "sampling_disabled" || c === "not_declared") rvisAi.avail = false;
+  } finally { rvisAi.busy = false; rvisAi.ctl = null; renderProfile(); }
+}
+function rvisTake() {
+  const R = rvisAi.res; if (!R) return;
+  state.rv = state.rv || {}; state.rv.snaps = rvisSnaps(); state.rv.pending = Array.isArray(state.rv.pending) ? state.rv.pending : [];
+  let hit = 0, wait = 0;
+  R.matches.forEach(x => { const m = rvisFind(x); if (m) { rvisApplyOne(m, x); hit++; } else { state.rv.pending.push({ hero: x.hero, map: x.map, k: x.k, d: x.d, a: x.a, impact: x.impact, ultWon: x.ultWon, ultLost: x.ultLost, at: today() }); wait++; } });
+  state.rv.pending = state.rv.pending.slice(-30);
+  if (R.snap) { const old = state.rv.snaps.find(x => x.d === today()); state.rv.snaps = state.rv.snaps.filter(x => x.d !== today());
+    state.rv.snaps.push({ d: today(), total: R.snap.total ?? (old ? old.total : null), read: R.snap.read ?? (old ? old.read : null), areas: Object.assign({}, old ? old.areas : {}, R.snap.areas) }); }
+  if (R.moments.length) { state.rv.moments = (Array.isArray(state.rv.moments) ? state.rv.moments : []).concat(R.moments.map(x => Object.assign({ d: today() }, x)));
+    const seen = new Set(); state.rv.moments = state.rv.moments.filter(x => { const k = `${x.kind}|${x.hero}|${x.map}`; if (seen.has(k)) return false; seen.add(k); return true; }).slice(-60); }
+  rvisAi.res = null; save(); renderProfile();
+  toast([R.snap ? "Bereiche übernommen" : "", hit ? `${plural(hit, "Match", "Matches")} eingetragen` : "", wait ? `${wait} warten aufs Match` : ""].filter(Boolean).join(" · ") || "Nichts zu übernehmen");
+}
+function rvisAiHtml() {
+  if (!rvisAi.avail && !rvisAi.err && !rvisAi.res) return "";
+  const R = rvisAi.res;
+  const btn = rvisAi.avail ? `<div class="row" style="gap:8px;align-items:center;margin-top:8px"><button type="button" class="btn small" data-rvisai="pick" ${rvisAi.busy ? "disabled" : ""}>${icon("upload")}${rvisAi.busy ? "Claude liest …" : "Screenshots einlesen"}</button>
+    ${rvisAi.busy ? `<button type="button" class="linkbtn small" data-rvisai="stop">Abbrechen</button>` : ""}<input type="file" accept="image/*" multiple id="rvisFile" hidden></div>
+    <p class="small muted" style="margin:4px 0 0">Bis zu 6 Screenshots von Rivals Vision: die Karte «Impact» mit «Areas of play», die Liste «Matches», aufgeklappte Matches mit «Coach's Read». Claude liest sie über dein Claude-Konto. Die App übernimmt nur Zahlen, Helden und Maps, keine Spielernamen.</p>` : "";
+  const err = rvisAi.err ? `<p class="small" style="margin:6px 0 0">${esc(rvisAi.err)}</p>` : "";
+  if (!R) return btn + err;
+  const rows = R.matches.map(x => `<li>${esc(x.hero)} · ${x.k}/${x.d}/${x.a}${x.map ? " · " + esc(x.map) : ""}: ${x.impact !== null ? `<b>${rvisFmt(x.impact, 2)}</b>` : "–"}${x.ultWon || x.ultLost ? ` · Ult ${x.ultWon}× Fight gewonnen, ${x.ultLost}× in verlorenen Fight` : ""} <span class="muted">${x.m ? `→ Match vom ${esc(fmtDate(x.m.date))}` : "→ noch nicht in der App, wartet"}</span></li>`).join("");
+  return `${btn}<div class="visfocus"><b>Gelesen, bitte kurz prüfen</b>
+    ${R.snap ? `<p class="small" style="margin:6px 0 0">Bereiche: ${[typeof R.snap.total === "number" ? `Impact ${rvisFmt(R.snap.total, 2)}` : ""].concat(RVIS_AREAS.filter(([k]) => k in R.snap.areas).map(([k, l]) => `${esc(l)} ${rvisFmt(R.snap.areas[k])}`)).filter(Boolean).join(" · ")}</p>` : ""}
+    ${rows ? `<ul class="wl small" style="margin:6px 0 0">${rows}</ul>` : ""}
+    ${R.moments.length ? `<p class="small" style="margin:6px 0 0">Ult-Momente: ${R.moments.filter(x => x.kind === "won").length}× Fight gewonnen, ${R.moments.filter(x => x.kind === "lost").length}× in verlorenen Fight</p>` : ""}
+    <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn small" data-rvisai="take">Übernehmen</button><button type="button" class="btn small ghost" data-rvisai="drop">Verwerfen</button></div></div>${err}`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-rvisai]"); if (!b) return;
+  const a = b.dataset.rvisai;
+  if (a === "pick" && !rvisAi.busy) { const f = $("#rvisFile"); if (f) { f.value = ""; f.click(); } }
+  else if (a === "stop" && rvisAi.ctl) rvisAi.ctl.abort();
+  else if (a === "take") rvisTake();
+  else if (a === "drop") { rvisAi.res = null; rvisAi.err = ""; renderProfile(); }
+});
+document.addEventListener("change", e => { if (e.target && e.target.id === "rvisFile" && e.target.files && e.target.files.length) rvisRead(e.target.files); });
+// Ult-Momente laut Rivals Vision: aus aufgeklappten Matches (m.rvUlt) und aus der Karte «Moments»
+function rvisUltHtml(list) {
+  const um = list.filter(m => m.rvUlt), won = um.reduce((s, m) => s + (m.rvUlt.won || 0), 0), lost = um.reduce((s, m) => s + (m.rvUlt.lost || 0), 0);
+  const mo = state.rv && Array.isArray(state.rv.moments) ? state.rv.moments : [], mw = mo.filter(x => x.kind === "won").length, ml = mo.filter(x => x.kind === "lost").length;
+  if (!won && !lost && !mw && !ml) return "";
+  return `<p class="small" style="margin:8px 0 0"><b>Ults laut Rivals Vision:</b> ${won || lost ? `in ${plural(um.length, "aufgeklapptem Match", "aufgeklappten Matches")} ${won}× Fight gewonnen, ${lost}× in einen verlorenen Fight` : ""}${(won || lost) && (mw || ml) ? "; " : ""}${mw || ml ? `in den «Moments» ${mw}× gewonnen, ${ml}× verloren` : ""}. Rivals Vision zeigt nur ausgewählte Momente, nicht jede Ult.</p>`;
+}
 function renderToday() {
   const el = $("#todayBody");
   const ms = state.matches, tdy = today(), tm = ms.filter(m => m.date === tdy), started = planStarted(), cur = planDay();
@@ -11589,6 +11838,7 @@ function startEdit(id) {
   f.mood.value = String(m.mood || 3);
   f.dmg.value = m.dmg ?? ""; f.heal.value = m.heal ?? ""; f.block.value = m.block ?? "";
   f.dur.value = m.dur ?? ""; f.ults.value = m.ults ?? ""; f.ultHit.value = m.ultHit ?? "";
+  f.rvImp.value = typeof m.rvImp === "number" ? numDe(m.rvImp) : "";
   f.swapped.value = m.swapped ? "1" : ""; f.notes.value = m.notes || ""; f.next.value = m.next || "";
   document.querySelectorAll("#enemySlots select").forEach((s, i) => { s.value = m.enemies[i] || ""; });
   document.querySelectorAll("#allySlots select").forEach((s, i) => { s.value = m.allies[i] || ""; });
@@ -11821,7 +12071,7 @@ $("#matchForm").addEventListener("submit", e => {
   const fields = {
     hero: f.get("hero"), mode: f.get("mode"), type: f.get("type"), date: f.get("date") || today(), map: f.get("map") === "__other" ? (f.get("mapOther") || "").trim() : (f.get("map") || ""), result: f.get("result"),
     k: num("k") || 0, d: num("d") || 0, a: num("a") || 0, dmg: num("dmg"), heal: num("heal"), block: num("block"),
-    dur: num("dur"), ults: num("ults"), ultHit: num("ultHit"),
+    dur: num("dur"), ults: num("ults"), ultHit: num("ultHit"), rvImp: rvisParse(f.get("rvImp")),
     mood: num("mood"), notes: f.get("notes").trim(), next: f.get("next").trim(),
     enemies: slotValues("enemySlots").filter(Boolean), allies: slotValues("allySlots").filter(Boolean),
     nemesis: f.get("nemesis") || "", swapped: !!f.get("swapped"),
@@ -12527,6 +12777,9 @@ const GOAL_TOPICS = [
   { id: "comeback", name: "Comeback-Spiel", title: "Rückstände drehen", short: "Rückstand ruhig aufholen", metric: null,
     kw: ["comeback", "ruckstand", "aufholen", "drehen"], mistakes: [], lessons: ["l38"],
     measure: "Zähle im Rückstand, wie viele Ults beim entscheidenden Fight bereit sind und ob alle leben." },
+  { id: "target", name: "Zielwahl", title: "Die richtigen Ziele wählen", short: "Wen zuerst angreifen, wen zuerst heilen", metric: null,
+    kw: ["zielwahl", "target", "priorit"], mistakes: [], lessons: ["l13", "l31", "l11"],
+    measure: "Sag dir vor jedem Fight in einem Satz, wen du zuerst angreifst und wen du zuerst heilst. Notiere nach dem Match, ob du dabei geblieben bist." },
   { id: "teamup", name: "Team-Ups", title: "Team-Ups nutzen", short: "Ein Team-Up pro Match", metric: null,
     kw: ["team up", "teamup"], mistakes: [], lessons: ["l36"],
     measure: "Wenn dein Team-Up eine Taste hat, setze es im Match mindestens einmal bewusst ein und sag es vorher an." }
@@ -12570,6 +12823,10 @@ function goalTasks(g) {
     if (l) out.push({ id: `${t.id}:focus`, kind: "Match-Fokus", text: l.focus, lesson: l.id });
     out.push({ id: `${t.id}:measure`, kind: "Messen", text: t.measure });
   });
+  if (g.src === "rv") {
+    if (goalTopics(g).some(t => t.id === "ult")) out.push({ id: "rv:moments", kind: "Warum-Frage", text: "Lies nach der Session bei Rivals Vision die «Moments». Bei jeder Ult in einen Fight, der schon verloren war: Schreib einen Satz, woran du das vorher hättest sehen können." });
+    out.push({ id: "rv:check", kind: "Rückmeldung", text: "Trag am Ende der Woche die neuen Werte von Rivals Vision ein (Profil › Karte «Rivals Vision»). Unter «So siehst du, ob es klappt» steht dann der Vergleich mit dem Start." });
+  }
   if (out.length) out.push({ id: "review", kind: "Rückblick", text: "Schreib am Ende der Woche zwei Sätze auf: Was hat funktioniert? Was machst du nächste Woche anders?" });
   return out;
 }
@@ -12600,6 +12857,13 @@ function goalProgress(g) {
       if (f) rows.push(`<li><b>Matches als ${t.metric === "tank" ? "Tank" : "DPS"}:</b> ${f.n} von ${flexGoal().n}${f.ready ? " · bereit ✓" : ""}</li>`);
     }
   });
+  if (g.src === "rv" && g.rvBase) {
+    const s = rvisLast(), later = s && s.d > goalCreated(g);
+    RVIS_AREAS.filter(([k]) => typeof g.rvBase[k] === "number" && goalTopics(g).some(t => t.id === RVIS_AREAS.find(a => a[0] === k)[3])).forEach(([k, l]) => {
+      const now = later && typeof s.areas[k] === "number" ? s.areas[k] : null;
+      rows.push(`<li><b>${esc(l)} laut Rivals Vision:</b> Start ${rvisFmt(g.rvBase[k])}${now !== null ? `, jetzt ${rvisFmt(now)} (Stand ${fmtDate(s.d)})` : " · neue Werte im Profil eintragen, dann erscheint hier der Vergleich"}</li>`);
+    });
+  }
   const fs = goalLessonIds(g).map(focusStats), fn = fs.reduce((x, y) => x + y.n, 0);
   if (fn) rows.push(`<li><b>Match-Fokus umgesetzt:</b> ${fs.reduce((x, y) => x + y.yes, 0)} von ${fn} bewerteten Matches</li>`);
   return `<ul class="wl">${rows.join("")}</ul>`;
@@ -12675,6 +12939,7 @@ function goalDayCardHtml(n) {
 function goalSuggestions() {
   const out = [], used = new Set(openGoals().flatMap(g => goalTopics(g).map(t => t.id)));
   const add = (t, why) => { if (t && !used.has(t.id) && !out.some(o => o.t.id === t.id)) out.push({ t, why }); };
+  { const s = rvisLast(); if (s && s.d >= addDays(today(), -30)) rvisWeak(s).forEach(a => add(topicById(a.t), `Rivals Vision: ${a.l} ${rvisFmt(a.v)}`)); }
   mistakeCounts(state.matches.slice(-20)).slice(0, 4).forEach(([m, c]) => add(GOAL_TOPICS.find(x => x.mistakes.includes(m)), `${m}, ${c}× in den letzten 20 Matches`));
   const bad = enemyStats(state.matches.slice(-40)).filter(x => x[1].n >= 3 && x[1].wr < 0.5).sort((a, b) => a[1].wr - b[1].wr)[0];
   if (bad) add(topicById("counter"), `Gegen ${bad[0]} nur ${pct(bad[1].wr)} Siege`);
