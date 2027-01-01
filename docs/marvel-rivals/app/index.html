@@ -801,7 +801,7 @@ details.fade[open] > summary { display: block; margin-bottom: 4px; }
 .note .ni { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 800; color: #fff; margin-top: 1px; }
 .note.good .ni { background: var(--good); }
 .note.bad .ni { background: var(--bad); }
-.note.info .ni { background: var(--accent); }
+.note.info .ni { background: var(--accent);  color: var(--accent-text); }
 
 /* Diagramme */
 .chart { position: relative; }
@@ -2610,6 +2610,18 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .dstage.scur { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .dstage.scur > summary .snum { background: var(--accent); color: #fff; }
 .dstage.sdone > summary .snum { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good-text); }
+/* Fokus-Tage ab Tag 25: drei Schritte, eine Aufgabe */
+.fkstep > .card-head h2 { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; }
+.fkstep .snum { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; flex: none; background: var(--accent); color: var(--accent-text); font-weight: 800; font-size: .85rem; }
+.fkstep.fkdone .snum { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good-text); }
+.fktask { font-size: 1.05rem; font-weight: 700; margin: 0 0 6px; }
+.fkchk { margin: 0; }
+.fkmix { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+.fkms { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.fkm { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--surface-2); min-width: 0; overflow-wrap: anywhere; }
+.fkbar { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.fkbar > span { display: block; height: 100%; background: var(--accent); }
+.fkend .row { gap: 8px; }
 .dstage.sdone > summary h2 { color: var(--text-2); }
 .dstage > .fbody { display: flex; flex-direction: column; gap: 12px; }
 .dstage > .fbody > .card, .dstage > .fbody > .fold { margin: 0; background: var(--surface-2); box-shadow: none; }
@@ -7996,7 +8008,7 @@ function renderToday() {
   const dateTxt = new Date().toLocaleDateString("de-CH", { weekday: "long", day: "numeric", month: "long" });
   // Dein Tagesablauf: immer dieselbe Reihenfolge, passend zu den Abschnitten des Trainingstags. 1 Vorbereiten, 2 Spielen, 3 Auswerten,
   // 4 Extra (freiwillig, zählt nicht mit). Jeder Schritt sagt, wo du ihn machst, und hakt sich wo möglich selbst ab.
-  const trainedToday = PLAN.days.some(d => dayGet(d.n).done === tdy), free = freeToday(), inPlan = started && cur <= PLAN_N && !free, B = blockMatches();
+  const trainedToday = PLAN.days.some(d => dayGet(d.n).done === tdy), free = freeToday(), inPlan = started && cur <= PLAN_N && !free, B = blockMatches(cur);
   const prep = [], play = [], post = [], extra = [];
   // 1) Vorbereiten: dein Start (Review, Aim, Lektion), dann der Trainingstag
   const rs = rvStatus();
@@ -8012,7 +8024,7 @@ function renderToday() {
   else if (cur > PLAN_N) prep.push({ done: true, t: "Trainingsplan abgeschlossen", s: `Alle ${PLAN_N} Tage geschafft.`, a: "" });
   else if (free && !trainedToday) prep.push({ done: true, t: "Heute freies Spiel", s: `Kein Plantag heute · morgen geht es mit Tag ${cur} weiter`, a: `<button class="btn small ghost" type="button" data-reentry="undo">Doch Tag ${cur}</button>` });
   else { const pd = trainedToday || dayStages(cur)[0].done;
-    prep.push({ done: pd, t: `Trainingstag ${cur}: ${esc(PLAN.days[cur - 1].title)}`, s: `Worauf es heute ankommt, Bilder zum Thema, Start · im Trainingstag unter «Vorbereitung»${carryFor(cur).length ? ` · dazu ${plural(carryFor(cur).length, "Nachhol-Block", "Nachhol-Blöcke")}` : ""}`, a: `<button class="btn small ${pd ? "ghost" : ""}" type="button" data-pact="day" data-n="${cur}">${pd ? "Ansehen" : "Tag öffnen"}</button>` }); }
+    prep.push({ done: pd, t: `Trainingstag ${cur}: ${esc(PLAN.days[cur - 1].title)}`, s: fokusOf(cur) ? "Eine Frage aus dem Kopf, dann deine Aufgabe · im Trainingstag" : `Worauf es heute ankommt, Bilder zum Thema, Start · im Trainingstag unter «Vorbereitung»${carryFor(cur).length ? ` · dazu ${plural(carryFor(cur).length, "Nachhol-Block", "Nachhol-Blöcke")}` : ""}`, a: `<button class="btn small ${pd ? "ghost" : ""}" type="button" data-pact="day" data-n="${cur}">${pd ? "Ansehen" : "Tag öffnen"}</button>` }); }
   if (!focusNow()) { const fx = fxChosen(tdy), ok = !!(state.focusSel && state.focusSel.d === tdy);
     prep.push({ done: ok, t: "Fokus fürs Match festlegen", s: `${fx.length ? `Bis zu ${FX_MAX} Punkte: ${esc(fx.map(x => x.tag).join(", "))}` : "Noch nichts gewählt"} · gilt für Notiz, Match loggen und Review`,
       a: `${fx.length && !ok ? `<button class="btn small" type="button" data-fxok="1">Passt so</button> ` : ""}<button class="btn small ${fx.length ? "ghost" : ""}" type="button" data-fxgo="1">${ok ? "Ansehen" : "Ändern"}</button>` }); }
@@ -8020,7 +8032,8 @@ function renderToday() {
   // 2) Spielen
   const withN = tm.filter(m => (m.notes || "").trim() || deathTotal(m.deathCauses) || m.qn).length, waiting = qnToday().filter(q => !q.played).length, pend = qnToday().length;
   if (inPlan && !trainedToday) { const st = dayGet(cur).steps || {}, bd = ["b1", "b2", "b3"].every(k => st[k] || brSkipped(cur, k) || !PLAN.days[cur - 1].steps.some(x => x.key === k));
-    play.push({ done: bd, t: `Block 1 bis 3 spielen`, s: `${tm.length + pend} von ${3 * B} Matches heute${pend ? ` (${pend} noch ohne Abgleich)` : ""} · die Aufgaben stehen im Trainingstag bei den Blöcken`, a: `<button class="btn small ghost" type="button" data-pact="day" data-n="${cur}">Zu den Blöcken</button>` }); }
+    const fk = !!fokusOf(cur), nb = fk ? 1 : 3;
+    play.push({ done: bd, t: fk ? "Deine Aufgabe spielen" : `Block 1 bis 3 spielen`, s: `${tm.length + pend} von ${nb * B} Matches heute${pend ? ` (${pend} noch ohne Abgleich)` : ""} · ${fk ? "nach jedem Match ein Tipp: Ja, Teilweise oder Nein" : "die Aufgaben stehen im Trainingstag bei den Blöcken"}`, a: `<button class="btn small ghost" type="button" data-pact="day" data-n="${cur}">${fk ? "Zur Aufgabe" : "Zu den Blöcken"}</button>` }); }
   else if (!tm.length && !pend) play.push({ done: false, t: "Spielen und festhalten", s: "Spiel deine Matches. Nach jedem Match: kurze Notiz oder «Gespielt».", a: `<button class="btn small ghost" type="button" data-go="log">Match loggen</button>` });
   play.push({ done: tm.length > 0 && withN >= tm.length, t: "Nach jedem Match: Notiz", s: `${tm.length ? `${withN} von ${plural(tm.length, "Match", "Matches")} mit Notiz` : "Noch keine Matches vom Abgleich"}${waiting ? ` · ${plural(waiting, "Notiz wartet", "Notizen warten")} auf ihr Match` : ""} · im Match mit ✓ und ✗ mitzählen, danach bewerten`,
     a: `<button class="btn small ghost" type="button" data-qnopen>${icon("edit")}Notiz</button>` });
@@ -8030,7 +8043,7 @@ function renderToday() {
   // 4) Extra, wenn du noch Lust hast (zählt nicht mit)
   { const nx = rvExtra().length; if (nx) extra.push({ done: false, t: `${plural(nx, "weiteres Match", "weitere Matches")} zum Auswerten`, s: "Mit Notiz zuerst, dann deine Schwächen · im Reiter «Review»", a: `<button class="btn small ghost" type="button" data-go="review">Review</button>` }); }
   { const { F, c } = funCur(), p = funProg(c, F); extra.push({ done: p.done, t: `Challenge der Woche: ${c.em} ${esc(c.t)}`, s: p.done ? "geschafft" : `${esc(p.txt)} · zum Spass`, a: `<button class="btn small ghost" type="button" data-funjump="1">Ansehen</button>` }); }
-  const phases = [["Vorbereiten", "vor dem ersten Match: Review, Aim, Lektion", prep], ["Spielen", inPlan && !trainedToday ? `Block 1 bis 3, ${B} Matches pro Block` : "deine Matches", play], ["Auswerten", "nach dem Spielen", post], ["Wenn du noch Lust hast", "freiwillig, zählt nicht mit", extra]];
+  const phases = [["Vorbereiten", "vor dem ersten Match: Review, Aim, Lektion", prep], ["Spielen", inPlan && !trainedToday ? (fokusOf(cur) ? `eine Aufgabe, ${plural(B, "Match", "Matches")}` : `Block 1 bis 3, ${B} Matches pro Block`) : "deine Matches", play], ["Auswerten", "nach dem Spielen", post], ["Wenn du noch Lust hast", "freiwillig, zählt nicht mit", extra]];
   const items = [...prep, ...play, ...post];
   const doneN = items.filter(x => x.done).length;
   // «Jetzt dran»: der erste offene Schritt gross, darunter der ganze Ablauf
@@ -11608,7 +11621,7 @@ function qpDropStep(q) {
 function qpBlockText(q, m) {
   const fd = focusDay(); if (!fd.n || fd.n > PLAN_N) return "";
   const keys = blockKeysOf(fd.n); if (!keys.length) return "";
-  const B = blockMatches(), S = blockSeq(planItemsToday(fd.n), keys, B, fd.n), hit = S.out.find(o => o.x === q || (m && o.x === m));
+  const B = blockMatches(fd.n), S = blockSeq(planItemsToday(fd.n), keys, B, fd.n), hit = S.out.find(o => o.x === q || (m && o.x === m));
   if (!hit) return "";
   return hit.key === "b4" ? "Zählt als Zusatz-Match nach den Blöcken." : `Zählt für ${focusBlockLabel(hit.key)}, Match ${hit.pos} von ${B}.`;
 }
@@ -14402,6 +14415,157 @@ function planRenumber(t) {
   Object.keys(DAY_LESSONS).forEach(k => delete DAY_LESSONS[k]); Object.assign(DAY_LESSONS, dl);
   PLAN.subtitle = String(PLAN.subtitle).replace(/8 Wochen, 56 Trainingstage/, "16 Wochen, 112 Trainingstage");
 })();
+// ---------- Fokus-Tage ab Tag 25 ----------
+// Wunsch der Nutzerin (01.01.2027): Ab Tag 25 (Rollenmix + Positionierung) fehlte ihr die Lust. Sie nannte: eine andere Rolle spielen, von Hand zählen
+// und rechnen, zu lang und zu viel, unübersichtlich und schlecht zu kontrollieren. Sie wollte zuerst mit ihren Mains lernen. Darum sind die Tage 25 bis 112
+// neu gebaut (ihre Wahl: «Ab Tag 25 neu», alle Tage bis 112, Reihenfolge «zwischen nach Thema und abwechselnd, Tendenz nach Thema»):
+// - Jeder Tag hat eine Aufgabe als Wenn-dann-Satz mit zwei Prüffragen, für einen Main aus dem eigenen Pool (wechselbar), so viele Matches wie ein Block
+//   (blockMatches). Nach jedem Match ein Tipp «Ja / Teilweise / Nein». Der Tag ist fertig, sobald die Matches gespielt sind.
+// - Zahlen rechnet die App: Tode, Heilung oder Schaden pro 10 Minuten aus dem Abgleich, dazu Ult-Momente und Impact aus Rivals Vision, wenn eingelesen.
+// - Themen in Wochen: sechs Tage ein Thema mit drei Stufen, der Main wechselt von Tag zu Tag, am siebten Tag mischt jedes Match eine Aufgabe aus dieser
+//   und früheren Wochen (Mischen und Wiederholen mit Abstand, Rohrer & Taylor 2007, Cepeda et al. 2006; für Spiele nicht eigens belegt).
+// - Die Vertiefen-Tage entfallen: Der Abruf steht als eine Frage am Anfang jedes Tages (antworten, aufdecken, einschätzen), Vertiefen ist freiwillig.
+// Inhalte: allgemeine Regeln aus dem Lexikon (L2 bis L27) und den Stufen-Aufgaben, Heldenwissen nur aus PROF, TU und MAPINFO, mit Stand.
+const FOKUS_FROM = 25, FOKUS_B = 4;
+const FOKUS_TH = {
+  ult: { name: "Eigene Ult mit Plan", sh: "Ult", tr: [3], L: [6, 19], lesson: "l14", src: "ult", show: "ult",
+    heute: "Diese Woche geht es um deine eigene Ult. Du zündest sie nicht, weil sie voll ist, sondern wenn sie etwas bewirkt.",
+    st: [
+      { t: "{ult} mit Plan", w: "Wenn du {ult} zünden willst,", d: "dann prüfst du vorher zwei Dinge.", c: ["Läuft der Fight noch, oder ist er schon verloren?", "Stehst du sicher genug, um sie ganz auszulösen?"] },
+      { t: "{ult} ansagen", w: "Wenn deine Ult bereit ist,", d: "dann sagst oder pingst du es vor dem nächsten Fight.", c: ["Weiss dein Team, dass deine Ult bereit ist?", "Zündest du sie, wenn dein Team mitgeht?"] },
+      { t: "{ult} nicht verschenken", w: "Wenn ein Fight schon verloren ist,", d: "dann hebst du deine Ult für den nächsten Fight auf.", c: ["Kann sie jetzt noch jemanden retten oder den Fight drehen?", "Wenn nicht: zurück zum Team und im nächsten Fight zünden."] }] },
+  heal: { name: "Zielwahl: wen du zuerst heilst", sh: "Heilen", tr: [4], L: [5], lesson: "l31", src: "heal", show: "heal",
+    heute: "Diese Woche übst du, wen du zuerst heilst. So kommt deine Heilung dort an, wo sie einen Tod verhindert.",
+    st: [
+      { t: "Tank zuerst", w: "Wenn mehrere Mitspieler Leben verlieren,", d: "dann heilst du zuerst den Tank, solange er vorne den Fight trägt.", c: ["Trägt dein Tank gerade den Fight?", "Wer verliert sonst am schnellsten Leben?"] },
+      { t: "Wer noch zu retten ist", w: "Wenn ein Mitspieler wenig Leben hat und noch zu retten ist,", d: "dann heilst du ihn vor allen anderen.", c: ["Erreichst du ihn, ohne ungedeckt vorzulaufen?", "Danach gleich wieder zum Tank."] },
+      { t: "Alle voll: Schaden", w: "Wenn alle über etwa 70 % Leben haben,", d: "dann machst du Schaden auf das Ziel deines Teams.", c: ["Sind wirklich alle über 70 %?", "Fällt jemand unter die Hälfte, heilst du sofort wieder."] }],
+    R: { Vanguard: { name: "Zielwahl: wen du schützt", sh: "Schützen", src: "style", heute: "Diese Woche übst du, wen du schützt und wann.",
+        st: [{ t: "Supports schützen", w: "Wenn deine Supports angegriffen werden,", d: "dann gehst du zurück und schützt sie.", c: ["Wo stehen deine Supports gerade?", "Wer greift sie an?"] },
+          { t: "Schutz mit Timing", w: "Wenn wirklich Schaden auf dein Team kommt,", d: "dann nutzt du deine Schutz-Fähigkeit, sonst machst du Schaden.", c: ["Kommt gerade echter Schaden?", "Ist deine Schutz-Fähigkeit bereit?"] },
+          { t: "Nicht zu weit vorne", w: "Wenn dein Team nicht mitkommt,", d: "dann gehst du nicht weiter vor, als es folgen kann.", c: ["Ist dein Team hinter dir?", "Sind deine Supports in der Nähe?"] }] },
+      Duelist: { name: "Zielwahl: wen du angreifst", sh: "Ziel", src: "style", heute: "Diese Woche übst du, wen du angreifst.",
+        st: [{ t: "Ziel des Teams", w: "Wenn ein Fight beginnt,", d: "dann schiesst du auf das Ziel, das dein Team gerade angreift.", c: ["Auf wen schiesst dein Team?", "Triffst du dasselbe Ziel?"] },
+          { t: "Supports zuerst", w: "Wenn dein Team vorne steht,", d: "dann greifst du die gegnerischen Supports an.", c: ["Wo stehen die gegnerischen Supports?", "Bleibst du dabei in Sichtweite deiner Supports?"] },
+          { t: "Ziel ansagen", w: "Wenn du ein Ziel wählst,", d: "dann sagst du an, wen du angreifst.", c: ["Hat dein Team die Ansage gehört?", "Geht jemand mit?"] }] } } },
+  surv: { name: "Überleben: weniger Tode", sh: "Überleben", tr: [2, 1], L: [4, 2], lesson: "l30", src: "safe", show: "deaths",
+    heute: "Diese Woche geht es ums Überleben. Wer tot ist, hilft dem Team nicht, und jeder Tod kostet Zeit bis zum Respawn.",
+    st: [
+      { t: "Fluchtweg vor dem Fight", w: "Wenn ein Fight beginnt,", d: "dann weisst du, wohin du fliehst: Deckung, Team oder Höhe.", c: ["Wo ist dein Fluchtweg?", "Steht dein Team in der Nähe?"] },
+      { t: "Ohne Escape weiter hinten", w: "Wenn dein Escape gerade abklingt,", d: "dann stehst du einen Schritt weiter hinten und näher am Team.", c: ["Ist dein Escape bereit?", "Wenn nicht: Stehst du näher am Team?"] },
+      { t: "Rechtzeitig zurück", w: "Wenn du keinen Fluchtweg mehr hast,", d: "dann gehst du sofort zurück, statt noch schnell etwas zu versuchen.", c: ["Hast du noch einen Weg raus?", "Gehst du zurück, bevor du fast tot bist?"] }] },
+  eult: { name: "Gegnerische Ults", sh: "Gegner-Ults", tr: [3], L: [7, 8], lesson: "l31", src: "uk", show: "ult",
+    heute: "Diese Woche achtest du auf die Ults der Gegner: welche gefährlich ist, wann sie kommt und was sie gegen deine Ult ausrichtet.",
+    st: [
+      { t: "Eine gegnerische Ult im Blick", w: "Wenn ein Match beginnt,", d: "dann suchst du dir die gefährlichste gegnerische Ult aus und merkst dir, wann sie zuletzt kam.", c: ["Welche gegnerische Ult ist die gefährlichste?", "Kam sie im letzten Fight schon?"] },
+      { t: "Sofort in Deckung", w: "Wenn du eine gegnerische Ult hörst oder siehst,", d: "dann gehst du sofort in Deckung oder nutzt deinen Escape.", c: ["Bist du sofort raus oder hinter Deckung?", "Bleibst du dabei nahe am Team?"] },
+      { t: "Erst ihre Ult, dann deine", w: "Wenn ein Gegner deine Ult kontern kann,", d: "dann zündest du deine erst, wenn seine weg ist.", c: ["Hat ein Gegner einen Konter deiner Ult (Liste unten)?", "Hat er ihn schon benutzt?"] }] },
+  dmg: { name: "Zielwahl: wen du angreifst", sh: "Angreifen", tr: [5], L: [9], lesson: "l13", src: "dmg", show: "dmg",
+    heute: "Diese Woche übst du, wen du angreifst, wenn gerade niemand Heilung braucht.",
+    st: [
+      { t: "Ziel des Teams", w: "Wenn alle über etwa 70 % Leben haben,", d: "dann schiesst du auf das Ziel, das dein Team gerade angreift.", c: ["Braucht gerade jemand Heilung?", "Auf wen schiesst dein Team?"] },
+      { t: "Lohnende Ziele", w: "Wenn ein gegnerischer Support oder ein angeschlagener Gegner frei steht,", d: "dann ist er dein Ziel.", c: ["Steht er frei, ohne dass du vorlaufen musst?", "Schiesst du aus deiner sicheren Position?"] },
+      { t: "Keinem Kill nachlaufen", w: "Wenn ein Gegner mit wenig Leben flieht,", d: "dann bleibst du stehen und läufst ihm nicht nach.", c: ["Bleibst du beim Team?", "Braucht jemand Heilung? Dann sofort zurück zum Heilen."] }],
+    R: { X: { st: [{ t: "Ziel des Teams", w: "Wenn dein Team ein Ziel angreift,", d: "dann schiesst du auf dasselbe Ziel.", c: ["Auf wen schiesst dein Team?", "Triffst du dasselbe Ziel?"] }, null,
+      { t: "Keinem Kill nachlaufen", w: "Wenn ein Gegner mit wenig Leben flieht,", d: "dann bleibst du stehen und läufst ihm nicht nach.", c: ["Bleibst du beim Team?", "Bist du danach wieder beim Team?"] }] } } },
+  swap: { name: "Konter und Wechsel", sh: "Wechsel", tr: [6], L: [10, 11], lesson: "l23", src: "counter", show: "result",
+    heute: "Diese Woche lernst du mit deinen Mains, wann ein Wechsel hilft und wann nicht.",
+    st: [
+      { t: "Konter erkennen", w: "Wenn du das Gegnerteam siehst,", d: "dann prüfst du, ob ein Konter deines Helden dabei ist (Liste unten).", c: ["Ist einer davon im Gegnerteam?", "Setzt er dir gerade wirklich zu?"] },
+      { t: "Erst den Grund suchen", w: "Wenn ihr 2 Fights verloren habt,", d: "dann fragst du dich: Liegt es an einem Konter oder an Position und Ults?", c: ["Kommst du an einen Gegner nicht heran, oder überlebst du ihn nicht?", "Liegt es an Position oder Ults: Dann nicht wechseln, sondern das lösen."] },
+      { t: "Wechseln mit Plan", w: "Wenn du wechselst,", d: "dann in einer Pause zwischen zwei Fights, und der neue Held bekommt mindestens zwei Fights.", c: ["Ist deine Ult über 50 %? Dann zuerst einsetzen, dann wechseln.", "Hat der neue Held schon zwei Fights bekommen?"] }] },
+  dive: { name: "Dive überleben", sh: "Dive", tr: [10], L: [14], lesson: "l24", src: "dive", show: "deaths",
+    heute: "Diese Woche geht es um Diver: Gegner, die auf dich oder deine Supports springen.",
+    st: [
+      { t: "Diver sehen", w: "Wenn der Gegner Diver hat,", d: "dann stehst du so, dass ein Diver erst an deinem Tank vorbei muss.", c: ["Welche Gegner sind Diver?", "Steht dein Tank oder ein Mitspieler zwischen dir und ihnen?"] },
+      { t: "Sofort reagieren", w: "Wenn dich ein Diver anspringt,", d: "dann nutzt du sofort deinen Escape und läufst zum Team.", c: ["Sofort, nicht erst bei halbem Leben?", "Richtung Team, nicht weg vom Team?"] },
+      { t: "Dem anderen Support helfen", w: "Wenn dein anderer Support angesprungen wird,", d: "dann pingst du den Diver und hilfst ihm.", c: ["Hast du den Diver gepingt?", "Hast du auf den Diver geschossen oder deinen Support geheilt?"] }],
+    R: { X: { st: [null, null, { t: "Supports schützen", w: "Wenn ein Diver deine Supports anspringt,", d: "dann pingst du ihn und hilfst ihnen.", c: ["Hast du den Diver gepingt?", "Bist du zu deinen Supports gegangen?"] }] } } },
+  tu: { name: "Team-Ups und Ult-Kombos", sh: "Team-Ups", tr: [12], L: [13, 8], lesson: "l36", src: "tu", show: "ult",
+    heute: "Diese Woche holst du mehr aus deinem Team heraus: mit Team-Ups und Ults, die zusammen kommen.",
+    st: [
+      { t: "Partner prüfen", w: "Wenn das Match lädt,", d: "dann prüfst du, ob ein Team-Up-Partner in deinem Team ist (Liste unten).", c: ["Ist ein Partner da?", "Hast du das passende Team-Up gewählt?"] },
+      { t: "Team-Up bewusst nutzen", w: "Wenn ein Partner da ist,", d: "dann setzt du das Team-Up in jedem Fight einmal bewusst ein.", c: ["Hast du es in jedem Fight genutzt?", "Weiss dein Partner, wann du es einsetzt?"] },
+      { t: "Ults zusammen", w: "Wenn deine Ult und die eines Mitspielers bereit sind,", d: "dann sagt ihr es an und zündet im selben Moment.", c: ["Habt ihr es vorher abgemacht?", "Nicht zwei defensive Ults im selben Fight: Eine reicht oft."] }] },
+  maps: { name: "Karten und Modi", sh: "Karten", tr: [13], L: [22, 23], lesson: "l19", src: "map", show: "map",
+    heute: "Diese Woche schaust du auf die Karten: wo du sicher stehst und wie du zurückkommst. Zu jedem Match zeigt die App einen Tipp zur Karte.",
+    st: [
+      { t: "Karte und Modus nennen", w: "Wenn das Match lädt,", d: "dann sagst du dir Karte und Modus und suchst dir eine sichere Position am ersten Punkt.", c: ["Welche Karte, welcher Modus?", "Wo stehst du am ersten Punkt sicher?"] },
+      { t: "Sicher zurück", w: "Wenn du respawnst,", d: "dann nimmst du einen Weg zurück, auf dem du nicht allein in die Gegner läufst.", c: ["Kennst du einen sicheren Weg zurück?", "Kommst du zusammen mit jemandem an?"] },
+      { t: "Deine schwache Karte", w: "Wenn du eine Karte spielst, die bei dir schlecht läuft,", d: "dann liest du vorher ihren Tipp und probierst ihn aus.", c: ["Kennst du den Tipp zur Karte?", "Hast du ihn im Match ausprobiert?"] }] },
+  fight: { name: "Fight-Auswahl und Tempo", sh: "Fights", tr: [14], L: [24], lesson: "l11", src: "style", show: "deaths",
+    heute: "Diese Woche geht es darum, welche Fights ihr nehmt und welche ihr auslasst.",
+    st: [
+      { t: "Nicht allein rein", w: "Wenn ihr in Unterzahl seid,", d: "dann gehst du nicht allein rein, sondern wartest auf dein Team.", c: ["Seid ihr gerade weniger als die Gegner?", "Wartest du, bis ihr wieder zusammen seid?"] },
+      { t: "Rückzug bei Ult-Nachteil", w: "Wenn die gegnerischen Ults bereit sein könnten und eure nicht,", d: "dann zieht ihr euch zusammen zurück, statt einzeln reinzulaufen.", c: ["Haben die Gegner ihre Ults lange nicht benutzt?", "Zieht ihr euch zusammen zurück?"] },
+      { t: "Tempo nach dem Sieg", w: "Wenn ihr einen Fight gewonnen habt,", d: "dann geht ihr sofort vor, bevor die Gegner zurück sind.", c: ["Habt ihr gleich nachgesetzt?", "Seid ihr dabei zusammen geblieben?"] }] },
+  comm: { name: "Ansagen und ruhig bleiben", sh: "Ansagen", tr: [7, 18], L: [15, 17], lesson: "l32", src: "none", show: "streak",
+    heute: "Diese Woche sprichst du mit deinem Team und bleibst ruhig, wenn es nicht läuft.",
+    st: [
+      { t: "Eine Ansage pro Fight", w: "Wenn ein Fight beginnt,", d: "dann sagst oder pingst du eine Sache: das Ziel oder dass deine Ult bereit ist.", c: ["Hast du in jedem Fight etwas angesagt?", "War es kurz?"] },
+      { t: "Ruhig nach dem Fight", w: "Wenn ein Fight verloren ist,", d: "dann sagst du einen ruhigen, kurzen Satz und fragst: «Zurück oder weiter?»", c: ["War es ruhig und ohne Vorwurf?", "Wisst ihr danach, was ihr macht?"] },
+      { t: "Tilt-Stopp", w: "Wenn du 2 Niederlagen in Folge hast,", d: "dann machst du 5 Minuten Pause.", c: ["Hast du die Pause gemacht?", "Nach 3 Niederlagen in Folge: Ranked für heute beenden."] }] },
+  mech: { name: "Bewegen und zielen", sh: "Mechanik", tr: [16, 15], L: [26, 25], lesson: "l04", src: "move", show: "deaths",
+    heute: "Diese Woche geht es um deine Bewegung und dein Zielen.",
+    st: [
+      { t: "Nie stillstehen", w: "Wenn du beschossen wirst,", d: "dann stehst du nie länger als 2 Sekunden still.", c: ["Bewegst du dich auch beim Heilen?", "Wechselst du zwischen Deckung und Höhe?"] },
+      { t: "Cooldowns nacheinander", w: "Wenn ein Diver kommen kann,", d: "dann hebst du deinen Escape auf und setzt deine Fähigkeiten nacheinander ein.", c: ["Ist dein Escape noch da, wenn der Diver kommt?", "Waren nie alle Fähigkeiten gleichzeitig weg?"] },
+      { t: "Ruhig zielen", w: "Wenn du heilst,", d: "dann legst du das Fadenkreuz ruhig auf deinen Mitspieler und hältst bei Bewegung vor.", c: ["Ziehst du das Fadenkreuz ruhig?", "Zielst du dorthin, wo dein Mitspieler gleich ist?"] }],
+    R: { X: { st: [{ t: "Nie stillstehen", w: "Wenn du beschossen wirst,", d: "dann stehst du nie länger als 2 Sekunden still.", c: ["Bewegst du dich auch beim Schiessen?", "Wechselst du zwischen Deckung und Höhe?"] }, null,
+      { t: "Ruhig zielen", w: "Wenn du schiesst,", d: "dann legst du das Fadenkreuz ruhig aufs Ziel und hältst bei Bewegung vor.", c: ["Ziehst du das Fadenkreuz ruhig?", "Zielst du dorthin, wo der Gegner gleich ist?"] }] } } },
+  // Nur für die Misch-Tage: zwei Grundregeln aus den Tagen 1 bis 24 (Stufen-Aufgaben «Positionierung» und «Komposition»)
+  pos: { name: "Position", sh: "Position", tr: [2], L: [2, 3], mix: true, src: "none", show: "deaths",
+    st: [{ t: "Tank und Deckung", w: "Wenn ein Fight beginnt,", d: "dann siehst du deinen Tank und hast eine Deckung einen Schritt neben dir.", c: ["Siehst du deinen Tank?", "Ist Deckung einen Schritt neben dir?"] }] },
+  comp: { name: "Gegnerteam lesen", sh: "Gegnerteam", tr: [6], L: [10], mix: true, src: "counter", show: "result",
+    st: [{ t: "Dive, Poke oder Brawl?", w: "Wenn du das Gegnerteam siehst,", d: "dann sagst du dir: Dive, Poke oder Brawl?", c: ["Was spielt das Gegnerteam?", "Passt dein Held dagegen?"] }] }
+};
+// Reihenfolge der Themen-Wochen (je Tag 1 bis 6: Stufe und Main-Platz, Tag 7: Mischen) und was der Misch-Tag jeder Woche mischt
+const FOKUS_WEEKS = ["ult", "heal", "surv", "eult", "dmg", "swap", "dive", "tu", "maps", "fight", "comm", "mech"];
+const FOKUS_MIX = [["ult.0", "pos.0", "ult.1", "comp.0"], ["heal.0", "ult.2", "heal.2", "pos.0"], ["surv.0", "heal.1", "ult.0", "surv.2"], ["eult.0", "surv.1", "heal.0", "eult.2"],
+  ["dmg.0", "eult.1", "surv.2", "dmg.2"], ["swap.0", "dmg.1", "ult.2", "swap.2"], ["dive.0", "swap.1", "heal.2", "dive.2"], ["tu.0", "dive.1", "eult.2", "tu.2"],
+  ["maps.0", "tu.1", "surv.0", "maps.2"], ["fight.0", "maps.1", "dmg.2", "fight.2"], ["comm.0", "fight.1", "dive.2", "comm.2"], ["mech.0", "comm.1", "swap.2", "mech.2"]];
+const FOKUS_PATTERN = [[0, 0], [0, 1], [1, 0], [1, 2], [2, 1], [2, -1]];   // [Stufe, Main-Platz]; −1 = Main 4, 5 oder 6 (reihum)
+// Die letzten vier Tage: Stufen, die bei dir am wenigsten klappen (aus deinen Tipps), sonst die Standard-Liste
+const FOKUS_END = [
+  { kind: "probe", title: "Generalprobe: lange Session", tr: [18, 3], L: [30, 17], def: ["ult.0", "heal.0", "surv.0", "eult.2"],
+    heute: "Heute spielst du wie an einem langen Turniertag. Jedes Match hat eine andere Aufgabe: aus den Themen, die bei dir bisher am wenigsten geklappt haben." },
+  { kind: "pool", title: "Pool-Check: jeder Main ein Match", tr: [11, 3], L: [6], def: ["ult.0", "ult.0", "ult.0", "ult.0"],
+    heute: "Heute spielst du jedes Match mit einem anderen Main. Die Aufgabe bleibt gleich: deine Ult mit Plan." },
+  { kind: "test", title: "Abschlusstest", tr: [1, 3, 4], L: [1, 5, 6], def: ["ult.0", "heal.2", "dive.1", "fight.0"],
+    heute: "Heute zeigst du, was sitzt. Jedes Match eine Aufgabe aus einem anderen Thema, zuerst die, die bei dir noch wackeln." },
+  { kind: "review", title: "Rückblick: Start gegen jetzt", tr: [1], L: [18], def: ["surv.0", "ult.0", "heal.0", "eult.1"],
+    heute: "Der letzte Tag. Du spielst noch einmal mit deinen wackligsten Aufgaben, und die App vergleicht deinen Start mit jetzt." }
+];
+(function fokusBuild() {
+  if (PLAN.days.length !== 2 * PLAN_OLD_N || PLAN.days[FOKUS_FROM - 1].fokus) return;
+  const days = PLAN.days.slice(0, FOKUS_FROM - 1), phOf = n => n <= 59 ? 2 : n <= 80 ? 3 : n <= 101 ? 4 : 5;
+  const mk = (n, fokus, L, t) => ({ n, base: 100 + n, fokus, phase: phOf(n), mode: "", kennzahlen: false, l: [...new Set(L)], d: [], intro: [], title: t, heute: "",
+    steps: [{ key: "start", label: "Start (1 Min)", t: "Eine Frage aus dem Kopf: zuerst selbst antworten, dann aufdecken." },
+      { key: "b1", label: "Deine Aufgabe", t: "Spiel deine Matches mit der einen Aufgabe. Nach jedem Match tippst du: Ja, Teilweise oder Nein." }] });
+  const refL = r => FOKUS_TH[r.split(".")[0]].L;
+  FOKUS_WEEKS.forEach((th, w) => {
+    const T = FOKUS_TH[th], n0 = FOKUS_FROM + 7 * w;
+    FOKUS_PATTERN.forEach(([s, slot], i) => days.push(mk(n0 + i, { th, st: s, slot: slot < 0 ? 3 + (w % 3) : slot, first: i === 0 }, T.L, T.st[s].t)));
+    days.push(mk(n0 + 6, { mix: FOKUS_MIX[w], slot: 0, week: th }, FOKUS_MIX[w].flatMap(refL), "Mischen"));
+  });
+  FOKUS_END.forEach((e, i) => days.push(mk(FOKUS_FROM + 7 * FOKUS_WEEKS.length + i, { end: e.kind, slot: 0 }, e.L, e.title)));
+  if (days.length !== 2 * PLAN_OLD_N) return;
+  PLAN.days = days;
+  // Themen-Tracker: neu an den ersten Tagen eines Themas, das vorher nicht dran war; wieder an allen übrigen Tagen des Themas und an den Misch-Tagen
+  const trOf = d => d.fokus.th ? FOKUS_TH[d.fokus.th].tr : d.fokus.mix ? d.fokus.mix.flatMap(r => FOKUS_TH[r.split(".")[0]].tr) : FOKUS_END.find(e => e.kind === d.fokus.end).tr;
+  PLAN.tracker.forEach(t => {
+    const had = t.neu.some(x => x < FOKUS_FROM);
+    t.neu = t.neu.filter(x => x < FOKUS_FROM); t.refresh = t.refresh.filter(x => x < FOKUS_FROM);
+    days.slice(FOKUS_FROM - 1).forEach(d => { if (!trOf(d).includes(t.id)) return; if (!had && !t.neu.length && d.fokus.first) t.neu.push(d.n); else t.refresh.push(d.n); });
+    if (!t.neu.length && !had) { const x = t.refresh.shift(); if (x) t.neu.push(x); }
+  });
+  PLAN.phases = [Object.assign({}, PLAN.phases[0], { to: FOKUS_FROM - 1 }),
+    { id: 2, name: "Ults und Zielwahl", from: FOKUS_FROM, to: 59, focus: "Ab hier ist jeder Tag gleich gebaut: eine Frage aus dem Kopf, eine Aufgabe mit deinem Main, nach jedem Match ein Tipp. Zählen und rechnen macht die App.\nDeine eigene Ult mit Plan.\nZielwahl: wen du zuerst heilst und wen du angreifst.\nÜberleben: weniger Tode.\nDie Ults der Gegner." },
+    { id: 3, name: "Konter, Dive und Team-Ups", from: 60, to: 80, focus: "Wann ein Wechsel hilft und wann nicht.\nDiver überleben.\nTeam-Ups und Ults, die zusammen kommen." },
+    { id: 4, name: "Karten, Tempo und Team", from: 81, to: 101, focus: "Karten und Modi.\nWelche Fights ihr nehmt.\nAnsagen und ruhig bleiben." },
+    { id: 5, name: "Mechanik und Generalprobe", from: 102, to: 2 * PLAN_OLD_N, focus: "Bewegen und zielen.\nGeneralprobe, Pool-Check, Abschlusstest und Rückblick." }];
+  for (let n = FOKUS_FROM; n <= 2 * PLAN_OLD_N; n++) DAY_LESSONS[n] = [];
+})();
 const PLAN_N = PLAN.days.length;
 const dayLessons = n => (DAY_LESSONS[n] || []).filter(id => lessonById(id));
 const lessonDays = id => Object.keys(DAY_LESSONS).map(Number).filter(n => DAY_LESSONS[n].includes(id));
@@ -14764,7 +14928,8 @@ function matchLenInfo() {
 // Der Plan ist für einen Block von etwa einer Stunde geschrieben (bei rund 20 Minuten pro Match sind das 3 Matches).
 // Bei kürzeren Matches spielst du mehr Matches pro Block; die Match-Nummern im Tagesplan werden umgerechnet.
 const blockTarget = () => Math.max(15, +state.settings.blockMin || 60);
-function blockMatches() {
+function blockMatches(n) {
+  if (n && fokusOf(n)) return FOKUS_B;   // Fokus-Tage: immer 4 Matches (Wunsch der Nutzerin: kürzer)
   const mi = matchLenInfo();
   return Math.min(15, Math.max(3, Math.round(blockTarget() / ((mi.min + mi.max) / 2))));
 }
@@ -15042,7 +15207,7 @@ planUi.stOpen = {};   // von Hand auf- oder zugeklappt: "Tag:Abschnitt" → offe
 function dayStages(n) {
   const d = PLAN.days[n - 1], st = dayGet(n), on = k => !!(st.steps || {})[k];
   const blocks = d.steps.filter(x => /^b\d$/.test(x.key)), carry = carryFor(n);
-  const out = [{ key: "prep", label: "Vorbereitung", done: !!st.done || !!st.prepOk || on("start") || blocks.some(x => on(x.key)) || (n === planDay() && ritualDone(n)) }];
+  const out = [{ key: "prep", label: "Vorbereitung", done: !!st.done || !!st.prepOk || on("start") || blocks.some(x => on(x.key)) || (d.fokus ? !!nugOf(n, "recall").r : n === planDay() && ritualDone(n)) }];
   blocks.forEach(x => out.push({ key: x.key, label: x.key === "b4" ? "Block 4+" : "Block " + x.key[1], done: on(x.key), step: x }));
   if (carry.length) out.push({ key: "carry", label: "Nachholen", done: carry.every(c => c.done) });
   out.push({ key: "end", label: "Abschluss", done: !!st.done });
@@ -15080,6 +15245,7 @@ function blockSub(n, s) {
   return [par, bm && bm.t, s.key !== "b4" ? blockText() : ""].filter(Boolean).map(esc).join(" · ");
 }
 function planDayHtml(n) {
+  if (PLAN.days[n - 1].fokus) return fokusDayHtml(n);
   const d = PLAN.days[n - 1], st = dayGet(n), ph = phaseOf(n), lv = levelOfDay(n), cur = planDay();
   const readIds = d.l.map(x => "L" + x);
   const seenD = new Set();
@@ -15415,6 +15581,7 @@ function applyPoolToPlan() {
   });
   PLAN.phases.forEach((ph, i) => { const b = PLAN_BASE.phases[i]; ph.focus = tx(b.focus); if (b.intro) ph.intro = tx(b.intro); });
   PLAN.tracker.forEach((t, i) => { t.topic = rp && rp.topics[t.id] ? rp.topics[t.id] : tx(PLAN_BASE.tracker[i]); });
+  fokusRetitle();
   syncFlexRoles();
 }
 const POOL_PER_ROLE = 4;   // pro Rolle bis zu vier Helden; hat jemand schon mehr, bleiben sie alle sichtbar
@@ -15562,7 +15729,7 @@ const brMiss = (n, key, m) => brRules(n, key).filter(r => brCheck(r, m) === fals
 // Stufe «Streng»: Matches mit verpasster Regel zählen nicht. Der Reihe nach, weil ein ausgelassenes Match die Blöcke der späteren verschiebt.
 function brStrictFilter(n, ms) {
   if (!(n >= 1 && n <= PLAN_N) || brLevel(n) < 3) return ms;
-  return blockSeq(ms, blockKeysOf(n), blockMatches(), n, (m, key) => brMiss(n, key, m).length > 0).out.filter(e => !e.dropped).map(e => e.x);
+  return blockSeq(ms, blockKeysOf(n), blockMatches(n), n, (m, key) => brMiss(n, key, m).length > 0).out.filter(e => !e.dropped).map(e => e.x);
 }
 // Matches eines Blocks (wie im Review und bei «Dein nächstes Match» gezählt). Pro Plantag einmal berechnet, bis sich etwas ändert.
 let brMemo = { sig: "", byN: {} };
@@ -15583,13 +15750,13 @@ function brDropped(n, key) {
   const M = brMemo.byN[n];
   if (!M._dropped) {
     const out = [], list = state.matches.filter(m => { const d = matchDay(m); return d && d.n === n && !planSkip(m); }).sort((a, b) => matchTime(a) - matchTime(b));
-    blockSeq(list, blockKeysOf(n), blockMatches(), n, (m, key) => { const miss = brMiss(n, key, m); if (miss.length) out.push({ m, key, miss }); return miss.length > 0; });
+    blockSeq(list, blockKeysOf(n), blockMatches(n), n, (m, key) => { const miss = brMiss(n, key, m); if (miss.length) out.push({ m, key, miss }); return miss.length > 0; });
     M._dropped = out;
   }
   return M._dropped.filter(x => x.key === key);
 }
 function brStatus(n, key) {
-  const rules = brRules(n, key), ms = brBlockMatches(n, key), full = ms.length >= blockMatches();
+  const rules = brRules(n, key), ms = brBlockMatches(n, key), full = ms.length >= blockMatches(n);
   return rules.map(r => {
     const b = brBlockCheck(r, ms, full);
     if (b !== undefined) return { r, block: true, ok: b };
@@ -15633,7 +15800,7 @@ function brBoxHtml(n, key) {
     ${opts.length || alt.length ? brAltRowHtml(n, key) : ""}
     ${alt.length ? brWhatNowHtml(n, key) : ""}
     ${mut ? mutInlineHtml(n, key, ms.length) : ""}
-    ${ms.length >= blockMatches() ? `<p class="brdone">Block gespielt. Er zählt, auch wenn die Aufgabe nicht jedes Mal geklappt hat. Was noch nicht sitzt, kommt an späteren Tagen wieder.</p>` : ""}
+    ${ms.length >= blockMatches(n) ? `<p class="brdone">Block gespielt. Er zählt, auch wenn die Aufgabe nicht jedes Mal geklappt hat. Was noch nicht sitzt, kommt an späteren Tagen wieder.</p>` : ""}
     <details class="small brmore"><summary>Regeln anpassen${mut ? ` · Mut-Leiter Stufe ${mutStage(n)}` : ""} · ${BR_LEVEL_NAME[lvl]}</summary>
       ${unk && ms.length ? `<p class="muted" style="margin:6px 0 0">Ob du solo gespielt hast und mit oder ohne Voice, weiss die App nur aus deiner Notiz oder dem Review.</p>` : ""}
       ${opts.length || alt.length ? `<p class="muted" style="margin:6px 0 0">«Dieser Block heute anders?» oben gilt nur für diesen Block, die anderen bleiben wie geplant. Die Matches zählen dann für den Block, auch wenn die Regeln später streng sind, und du bekommst eine Ersatz-Aufgabe.</p>` : ""}
@@ -15695,6 +15862,7 @@ const ladStage = id => Math.min(LADDER[id] ? LADDER[id].length : 1, Math.max(1, 
 // im Bootcamp eigene Match-Aufgaben.
 function ladTopic(n) {
   const d = n >= 1 && n <= PLAN_N ? PLAN.days[n - 1] : null; if (!d) return 0;
+  if (d.fokus) return 0;   // Fokus-Tage haben ihre eine Aufgabe, keine Stufen-Aufgabe dazu
   const ids = k => PLAN.tracker.filter(t => t.neu.includes(k)).concat(PLAN.tracker.filter(t => t.refresh.includes(k))).map(t => t.id);
   const b1 = d.steps.find(x => x.key === "b1"), pr = b1 && b1.practice ? (b1.practice === "auto" ? practiceAuto(n) : +b1.practice) : 0;
   let c = (pr ? [pr] : []).concat(ids(n));
@@ -16019,7 +16187,7 @@ function prBase() {
   const ms = state.matches.filter(m => m.date < today()).slice(-20), t = ms.filter(m => m.dur > 0 && m.dmg !== null && m.dmg !== undefined), acc = ms.filter(m => m.acc > 0);
   return { d: ms.length >= 5 ? ms.reduce((a, m) => a + (+m.d || 0), 0) / ms.length : null, dmg10: t.length >= 5 ? t.reduce((a, m) => a + m.dmg, 0) / t.reduce((a, m) => a + m.dur, 0) * 10 : null, acc: acc.length >= 5 ? acc.reduce((a, m) => a + m.acc, 0) / acc.length : null };
 }
-const blockMatchesToday = bi => { const B = blockMatches(), n = planDay(), ms = planMatchesToday(n).slice().sort((a, b) => matchTime(a) - matchTime(b));
+const blockMatchesToday = bi => { const n = planDay(), B = blockMatches(n), ms = planMatchesToday(n).slice().sort((a, b) => matchTime(a) - matchTime(b));
   return blockSeq(ms, blockKeysOf(n), B, n).out.filter(e => e.bi === bi).map(e => e.x); };   // ohne eigene Wahl höchstens B, mit Zusatz-Matches auch mehr
 const block3Matches = () => blockMatchesToday(2);
 // Thema für «gezielt üben» am Vertiefen-Tag ohne festes Thema (nach Tests): das gelernte Thema, das am wenigsten von allein läuft
@@ -16269,6 +16437,7 @@ function focusDeep(n, d, plain) {
 function focusPlan(n, plain) {
   const d = n >= 1 && n <= PLAN_N ? PLAN.days[n - 1] : null;
   if (!d) return [];
+  if (d.fokus) return fokusPlan(n, plain);
   const B = blockMatches(), keys = d.steps.filter(x => /^b[1-3]$/.test(x.key)).map(x => x.key), out = [];
   if (d.deep) {
     const F = focusDeep(n, d, plain), live = keys.filter(k => F[k] && !brSkipped(n, k)), ni = (k, bi) => live.includes(k) ? live.indexOf(k) : bi;   // Match-Nummern nach den Blöcken, die heute zählen
@@ -16295,6 +16464,215 @@ function focusPlan(n, plain) {
   if (T.b4) out.push({ key: "b4", bi: keys.length, pre: "", segs: [{ a: live.length * B + 1, b: null, t: BINGO_SEG, bingo: true, plan: focusFmt(T.b4), key: `${n}:b4:0` }] });
   return out;
 }
+// ---------- Fokus-Tage: Aufgabe, Held, Matches (Laufzeit) ----------
+const fokusOf = n => { const d = n >= FOKUS_FROM && n <= PLAN_N ? PLAN.days[n - 1] : null; return d && d.fokus ? d.fokus : null; };
+// Deine Mains: Helden deiner Hauptrolle im Pool, in deiner Reihenfolge (ohne Pool: keine Namen, die Aufgaben gelten allgemein)
+function fokusMains() { const pool = planPool(), main = pool.filter(h => heroRole(h) === myRole()); return main.length ? main : pool; }
+const fokusRoleKey = () => myRole() === "Strategist" ? "" : myRole();
+// Ein Thema mit Rollen-Variante: ganze Stufen ersetzen (null = Support-Fassung gilt auch hier)
+function fokusTheme(th) {
+  const T = FOKUS_TH[th], rk = fokusRoleKey(); if (!T || !rk || !T.R) return T;
+  const V = T.R[rk] || T.R.X; if (!V) return T;
+  return Object.assign({}, T, V, { st: T.st.map((s, i) => (V.st && V.st[i]) || s) });
+}
+function fokusRef(ref) { const [th, i] = String(ref).split("."), T = fokusTheme(th); return T ? { th, i: +i, T, s: T.st[+i] || T.st[0] } : null; }
+const fokusUlt = h => (h && PROF[h] && PROF[h].ult && PROF[h].ult.n) || "";
+const fokusFill = (t, h) => String(t).replace(/\{ult\}/g, fokusUlt(h) || "deine Ult").replace(/^deine Ult/, "Deine Ult");
+function fokusHero(n, i) {
+  const f = fokusOf(n); if (!f) return "";
+  const mains = fokusMains(), st = dayGet(n);
+  if (f.end === "pool") return mains.length ? mains[(i || 0) % mains.length] : "";
+  if (st.hero && heroByName(st.hero)) return st.hero;
+  return mains.length ? mains[f.slot % mains.length] : "";
+}
+// Bewertungen aus deinen Tipps nach dem Match: pro Thema Ja / Teilweise / Nein (nur Themen- und Misch-Tage, damit die letzten Tage stabil bleiben)
+function fokusVotes(upTo) {
+  const out = {};
+  (state.matches || []).forEach(m => {
+    const q = m.qn && m.qn.step; if (!q || !q.k) return;
+    const [nn, bk, ii] = String(q.k).split(":"), n = +nn, f = fokusOf(n);
+    if (!f || f.end || (upTo && n > upTo)) return;
+    const refs = fokusRefs(n), ref = bk === "b1" ? refs[+ii] || refs[0] : refs[0], th = String(ref).split(".")[0];
+    const o = out[th] || (out[th] = { ja: 0, teils: 0, nein: 0, refs: {} });
+    if (q.v in o) { o[q.v]++; const r = o.refs[ref] || (o.refs[ref] = { ja: 0, teils: 0, nein: 0 }); r[q.v]++; }
+  });
+  return out;
+}
+const fokusRate = o => { const t = o.ja + o.teils + o.nein; return t ? (o.ja + o.teils / 2) / t : NaN; };
+function fokusWeakRefs(k) {
+  const v = fokusVotes(FOKUS_FROM + 7 * FOKUS_WEEKS.length - 1), list = [];
+  Object.values(v).forEach(o => Object.entries(o.refs).forEach(([ref, r]) => { if (r.ja + r.teils + r.nein >= 2) list.push({ ref, rate: fokusRate(r) }); }));
+  return list.filter(x => x.rate < 0.75).sort((a, b) => a.rate - b.rate || a.ref.localeCompare(b.ref)).map(x => x.ref).filter(r => !FOKUS_TH[r.split(".")[0]].mix).slice(0, k);
+}
+// Die Aufgaben eines Tages: ein Thema und eine Stufe, beim Mischen vier, an den letzten Tagen aus deinen Tipps (fehlt die Grundlage: die Standard-Liste)
+function fokusRefs(n) {
+  const f = fokusOf(n); if (!f) return [];
+  if (f.th) return [`${f.th}.${f.st}`];
+  if (f.mix) return f.mix.slice();
+  const e = FOKUS_END.find(x => x.kind === f.end);
+  if (f.end === "pool") return e.def.slice();
+  const weak = fokusWeakRefs(f.end === "test" ? 2 : 4), out = [...weak];
+  e.def.forEach(r => { if (out.length < 4 && !out.includes(r)) out.push(r); });
+  return out.slice(0, 4);
+}
+const fokusTask = (R, h) => `${fokusFill(R.s.w, h)} ${fokusFill(R.s.d, h)}`;
+function fokusTitle(n) {
+  const f = fokusOf(n), d = PLAN.days[n - 1]; if (!f) return d.title;
+  if (f.th) { const R = fokusRef(`${f.th}.${f.st}`), h = fokusHero(n); return `${h ? h + ": " : ""}${fokusFill(R.s.t, h).replace(/^deine Ult/, "Ult")}`; }
+  if (f.mix) return "Mischen: " + [...new Set(f.mix.map(r => fokusRef(r).T.sh))].join(", ");
+  return FOKUS_END.find(x => x.kind === f.end).title;
+}
+function fokusHeute(n) {
+  const f = fokusOf(n); if (!f) return "";
+  if (f.th) { const T = fokusTheme(f.th); return `${T.heute} Stufe ${f.st + 1} von 3.`; }
+  if (f.mix) return "Heute mischst du: Jedes Match hat eine andere Aufgabe, aus dieser Woche und aus früheren. So übst du, die passende Regel selbst abzurufen.";
+  return FOKUS_END.find(x => x.kind === f.end).heute;
+}
+function fokusRetitle() { PLAN.days.forEach(d => { if (d.fokus) { d.title = fokusTitle(d.n); d.heute = fokusHeute(d.n); } }); }
+// Block-Aufgaben für «Dein nächstes Match», Notiz und Review: ein Abschnitt pro Aufgabe, Zusatz-Matches (b4) behalten die erste Aufgabe
+function fokusPlan(n, plain) {
+  const B = blockMatches(n), refs = fokusRefs(n), segs = [];
+  const seg = (ref, i, a, b, bk) => { const R = fokusRef(ref), h = fokusHero(n, i);
+    return { a, b, key: `${n}:${bk}:${bk === "b1" ? i : 0}`, t: (fokusOf(n).end === "pool" && h ? `Mit ${h}: ` : "") + fokusTask(R, h), ok: "", chk: R.s.c.slice(), fokus: true, ref, hero: h }; };
+  if (refs.length === 1) segs.push(seg(refs[0], 0, 1, B, "b1"));
+  else refs.forEach((r, i) => { const a = Math.round(i * B / refs.length) + 1, b = Math.round((i + 1) * B / refs.length); if (b >= a) segs.push(seg(r, i, a, b, "b1")); });
+  return [{ key: "b1", bi: 0, pre: "", segs }, { key: "b4", bi: 1, pre: "", segs: [seg(refs[0], 0, B + 1, null, "b4")] }];
+}
+// Was die App zum Helden weiss (nur aus den Profilen, Team-Ups und Karten, mit Stand)
+const FOKUS_TIP = { heal: [/heil/i], safe: [/Ausweg|Notbremse|Notfallknopf|Flucht|Jetpack|Gefahr|Escape/], dive: [/Dive|Diver|springen/],
+  dmg: [/Schadensgeber|Kill-Fenster|Bombard Mode|Explosive Trick/, /Schaden|schaden/], move: [/Bewegung|strafen|stillsteht/, /Treffer|treffen|Ziele auf|Zielst|Wirf/] };
+function fokusTip(h, kind) {
+  const P = PROF[h], tips = (P && P.tipps) || [];
+  for (const re of FOKUS_TIP[kind] || []) { const t = tips.find(x => re.test(x) && !/^Ult:|^Typischer Fehler/.test(x)); if (t) return t; }
+  return "";
+}
+function fokusSrcHtml(R, h, st) {
+  const P = h && PROF[h]; if (!P) return "";
+  const stand = `<p class="small muted" style="margin:6px 0 0">Aus dem Heldenprofil der App, Stand ${fmtDate(P.stand)}. Prüf Details im Spiel nach, Patches ändern Werte.</p>`;
+  const src = R.T.src;
+  if (src === "ult") { const u = P.ue || [], line = u[[0, 1, 3][st]] || u[0] || ""; return line ? `<p style="margin:0"><b>${esc(P.ult.n)}</b> · ${esc(line)}</p>${stand}` : ""; }
+  if (src === "uk") { const l = (P.uk || []).slice(0, 4); return l.length ? `<p style="margin:0 0 4px"><b>Das kann ${esc(P.ult.n)} kontern:</b></p><ul class="wl" style="margin:0">${l.map(x => `<li><b>${esc(x.held)}</b> (${esc(x.was)}): ${esc(x.wie)}</li>`).join("")}</ul>${stand}` : ""; }
+  if (src === "counter") { const l = (P.counter || []).slice(0, 5); return l.length ? `<p style="margin:0 0 4px"><b>Laut den Quellen kontern ${esc(h)}:</b></p><ul class="wl" style="margin:0">${l.map(x => `<li><b>${esc(x.held)}</b>: ${esc(x.warum)}</li>`).join("")}</ul>
+      <div class="row" style="margin-top:6px"><button class="btn small ghost" type="button" data-pact="tab" data-tab="konter">Konter-Bilder: Wann wechsle ich?</button></div>${stand}` : ""; }
+  if (src === "tu") { const own = tuOf(h).own; if (!own.length) return `<p class="small muted" style="margin:0">Für ${esc(h)} stehen keine Team-Ups in der Liste.</p>`;
+    return `<ul class="wl" style="margin:0">${own.map(t => `<li><b>${esc(t.name)}</b>${t.helden.filter(x => x.rolle === "Partner").length ? ` · Partner: ${esc(t.helden.filter(x => x.rolle === "Partner").map(x => x.name).join(", "))}` : ""}. ${esc(tuFirst(t.wirkung))}</li>`).join("")}</ul><p class="small muted" style="margin:6px 0 0">Aus der Team-Up-Liste der App, Stand ${fmtDate(TU.stand)}.</p>`; }
+  if (src === "style") return P.spielstil ? `<p style="margin:0">${esc(P.spielstil)}</p>${stand}` : "";
+  if (src === "map") { const w = fokusWeakMap(); return w ? `<p style="margin:0">Bei dir läuft <b>${esc(w.map)}</b> bisher am schlechtesten: ${w.w} von ${plural(w.n, "Match", "Matches")} gewonnen. Den Tipp zur Karte zeigt die App bei jedem Match unten.</p>` : `<p class="small muted" style="margin:0">Den Tipp zur Karte zeigt die App bei jedem Match unten.</p>`; }
+  const t = fokusTip(h, src); return t ? `<p style="margin:0">${esc(t)}</p>${stand}` : "";
+}
+// Karte mit der niedrigsten Siegquote (mindestens 3 Matches)
+function fokusWeakMap() {
+  const c = {};
+  (state.matches || []).forEach(m => { const k = m.map ? canonMap(m.map) : ""; if (!k || !MAPINFO[k]) return; const o = c[k] || (c[k] = { map: k, n: 0, w: 0 }); o.n++; if (m.result === "W") o.w++; });
+  return Object.values(c).filter(o => o.n >= 3).sort((a, b) => a.w / a.n - b.w / b.n || b.n - a.n)[0] || null;
+}
+// Vergleichswert: deine letzten 30 Matches vor diesem Trainingstag, mit demselben Helden, wenn es genug davon gibt
+function fokusBase(ms, hero) {
+  const t0 = ms.length ? Math.min(...ms.map(matchTime)) : Date.now(), ids = new Set(ms.map(m => m.id));
+  const before = (state.matches || []).filter(m => matchTime(m) < t0 && !ids.has(m.id));
+  const same = before.filter(m => m.hero === hero), list = (same.length >= 5 ? same : before).slice().sort((a, b) => matchTime(b) - matchTime(a)).slice(0, 30);
+  return { s: summary(list), n: list.length, hero: same.length >= 5 ? hero : "" };
+}
+const fokusPer10 = (m, f) => m.dur > 0 && typeof m[f] === "number" ? m[f] / m.dur * 10 : NaN;
+function fokusMatchFacts(m, show) {
+  const out = [];
+  if (typeof m.d === "number") out.push(`${plural(m.d, "Tod", "Tode")}`);
+  if (show === "heal" && isFinite(fokusPer10(m, "heal"))) out.push(`Heilung ${fmtNum(fokusPer10(m, "heal"))} pro 10 Min.`);
+  if (show === "dmg" && isFinite(fokusPer10(m, "dmg"))) out.push(`Schaden ${fmtNum(fokusPer10(m, "dmg"))} pro 10 Min.`);
+  if (typeof m.rvImp === "number") out.push(`Impact ${rvisFmt(m.rvImp, 2)}`);
+  const u = m.rvUlt; if (u) { const t = rvisUltTxt(u.won, u.lost, u.died, u.save); if (t) out.push(`Ult laut Rivals Vision: ${t}`); }
+  return out.join(" · ");
+}
+function fokusSummaryHtml(ms, show, hero) {
+  if (!ms.length) return "";
+  const b = fokusBase(ms, hero), s = summary(ms), who = b.hero ? `mit ${esc(b.hero)}` : "";
+  const rows = [];
+  if (isFinite(s.d) && b.n >= 5) rows.push(`Tode: heute im Schnitt <b>${numDe(s.d.toFixed(1))}</b>, davor <b>${numDe(b.s.d.toFixed(1))}</b>`);
+  if (show === "heal" && s.timedN && b.s.timedN) rows.push(`Heilung pro 10 Min.: heute <b>${fmtNum(s.heal10)}</b>, davor <b>${fmtNum(b.s.heal10)}</b>`);
+  if (show === "dmg" && s.timedN && b.s.timedN) rows.push(`Schaden pro 10 Min.: heute <b>${fmtNum(s.dmg10)}</b>, davor <b>${fmtNum(b.s.dmg10)}</b>`);
+  const rv = ms.filter(m => m.rvUlt), sum = k => rv.reduce((a, m) => a + (m.rvUlt[k] || 0), 0), ut = rv.length ? rvisUltTxt(sum("won"), sum("lost"), sum("died"), sum("save")) : "";
+  if (ut) rows.push(`Ults laut Rivals Vision: ${ut}`);
+  if (show === "streak") { let k = 0; for (let i = ms.length - 1; i >= 0 && ms[i].result === "L"; i--) k++; if (k >= 2) rows.push(`<b>${k} Niederlagen in Folge.</b> ${k >= 3 ? "Ranked für heute beenden, wenn du magst ungewertet weiter." : "Zeit für 5 Minuten Pause: aufstehen, etwas trinken."}`); }
+  if (!rows.length) return "";
+  return `<div class="note info" style="margin:8px 0 0"><span class="ni" aria-hidden="true">i</span><div><ul class="wl" style="margin:0">${rows.map(r => `<li>${r}</li>`).join("")}</ul>
+    <p class="small muted" style="margin:4px 0 0">«Davor»: deine letzten ${b.n} Matches vor diesem Tag${who ? " " + who : ""}. Bei wenigen Matches schwanken die Zahlen stark: ein Hinweis, kein Beweis.</p></div></div>`;
+}
+// Die Tagesseite: Start-Frage, Aufgabe, Matches, freiwillig, Abschluss
+function fokusRecallHtml(n) {
+  const nug = nugOf(n, "recall");
+  let q = nug.q && WQ.find(x => x.id === nug.q);
+  if (!q) { q = nugQuestion(n); if (!q) return `<p class="small muted" style="margin:0">Heute gibt es keine Frage.</p>`; nugSet(n, "recall", { q: q.id }); }
+  const rated = !!nug.r, shown = rated || nug.shown, st = dayGet(n);
+  return `<p class="nug-q" style="margin:0 0 6px">${esc(q.q)}</p>
+    ${shown ? `<div class="nug-ans"><b>Richtig:</b> ${esc(q.opts[q.a])}${q.why ? `<div class="nug-why">${whyHtml(q.why, new Set())}</div>` : ""}</div>`
+      : `<textarea class="pfield" rows="2" data-nf="${n}|recall|a" placeholder="Deine Antwort in eigenen Worten (optional, nur für dich)">${esc(nug.a || "")}</textarea>
+      <div class="row mt"><button type="button" class="btn small" data-pact="nug-show" data-n="${n}" data-slot="recall">Antwort zeigen</button>${st.prepOk ? "" : `<button type="button" class="btn small ghost" data-pact="prep-ok" data-n="${n}">Überspringen</button>`}</div>`}
+    ${shown && !rated ? `<p class="small muted" style="margin:8px 0 4px">Wie gut hattest du es im Kopf?</p>${nugRate(n, "recall", [[3, "Wusste ich"], [2, "Teilweise"], [1, "Nicht gewusst"]])}` : ""}
+    ${rated ? `<p class="small nug-done" style="margin:6px 0 0">✓ Notiert. Die Frage kommt in ${plural(nug.days || 1, "Tag", "Tagen")} wieder.</p>` : ""}`;
+}
+function fokusDayHtml(n) {
+  const d = PLAN.days[n - 1], f = d.fokus, st = dayGet(n), ph = phaseOf(n), cur = planDay(), B = blockMatches(n);
+  const plan = fokusPlan(n), segs = plan[0].segs, hero = fokusHero(n), mains = fokusMains();
+  const live = n === cur && !st.done, ms = (live ? planMatchesToday(n) : st.done ? dayMatches(n).ms : []).slice().sort((a, b) => matchTime(a) - matchTime(b));
+  const cnt = live ? planItemsToday(n).length : ms.length, played = Math.min(cnt, B), fin = cnt >= B, recallDone = !!nugOf(n, "recall").r || !!st.prepOk;
+  const inMine = planCustomOn() && planPos(n) < Infinity, pv = inMine ? planPrev(n) : n - 1, nx = inMine ? planNext(n) : n + 1;
+  const head = `<div class="daynav"><button class="btn ghost small" type="button" data-pact="home">← Alle Tage</button>
+      <div class="row"><button class="btn ghost small" type="button" data-pact="day" data-n="${pv}" ${pv < 1 ? "disabled" : ""}>‹ ${pv >= 1 ? `Tag ${pv}` : "Anfang"}</button>
+      <button class="btn ghost small" type="button" data-pact="day" data-n="${nx}" ${!nx || nx > PLAN_N ? "disabled" : ""}>${nx && nx <= PLAN_N ? `Tag ${nx}` : "Ende"} ›</button></div></div>
+    <div class="card dayhead fkhead"><div class="muted small">Tag ${n} von ${PLAN_N} · Woche ${Math.ceil(n / 7)} · Phase ${ph.id}: ${esc(ph.name)}</div><h2 style="font-size:1.3rem">${esc(d.title)}</h2>
+      <div class="row">${st.done ? `<span class="badge ok">✓ erledigt ${fmtDate(st.done)}</span>` : n === cur ? '<span class="badge">heute dran</span>' : ""}<span class="tag">${plural(B, "Match", "Matches")}</span></div>
+      <div class="heute"><b>Worum geht es?</b> ${esc(d.heute)}</div>
+      <p class="small muted" style="margin:6px 0 0">So läuft jeder Tag: 1 · eine Frage aus dem Kopf, 2 · deine Aufgabe, 3 · nach jedem Match ein Tipp. Fertig, sobald ${plural(B, "Match", "Matches")} gespielt ${B === 1 ? "ist" : "sind"}.</p></div>`;
+  const step = (num, title, body, done, sub) => `<div class="card fkstep${done ? " fkdone" : ""}"><div class="card-head"><h2><span class="snum" aria-hidden="true">${done ? "✓" : num}</span>${title}</h2>${sub ? `<span class="small muted">${sub}</span>` : ""}</div>${body}</div>`;
+  const s1 = step(1, "Start: eine Frage aus dem Kopf", fokusRecallHtml(n), recallDone, "1 Minute");
+  const heroRow = f.end === "pool" || mains.length < 2 ? "" : `<div class="row fkheroes" style="gap:6px;margin:0 0 8px"><span class="small"><b>Heute mit:</b></span>${mains.slice(0, 6).map(h => `<button type="button" class="chip ${h === hero ? "on" : ""}" data-pact="fk-hero" data-n="${n}" data-h="${esc(h)}" aria-pressed="${h === hero}">${esc(h)}</button>`).join("")}</div>`;
+  const one = segs.length === 1;
+  const taskBody = one ? (() => { const s = segs[0]; return `<p class="nmfocus fktask">${esc(s.t)}</p><ul class="wl fkchk">${s.chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`; })()
+    : `<ol class="fkmix">${segs.map(s => `<li><span class="small muted">${s.a === s.b ? `Match ${s.a}` : `Match ${s.a} bis ${s.b}`}${f.end === "pool" ? "" : ` · ${esc(fokusRef(s.ref).T.sh)}`}</span><br><b>${esc(s.t)}</b><ul class="wl fkchk">${s.chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul></li>`).join("")}</ol>`;
+  const srcs = [...new Set(segs.map(s => s.ref))].map(ref => { const R = fokusRef(ref), h = f.end === "pool" ? "" : hero; return { R, html: h ? fokusSrcHtml(R, h, R.i) : "" }; }).filter(x => x.html);
+  const poolSrc = f.end === "pool" ? segs.map(s => { const P = PROF[s.hero]; return P && P.ue && P.ue[0] ? `<li><b>${esc(s.hero)} · ${esc(P.ult.n)}</b>: ${esc(P.ue[0])}</li>` : ""; }).join("") : "";
+  const srcHtml = poolSrc ? `<ul class="wl" style="margin:0">${poolSrc}</ul>` : srcs.map(x => (srcs.length > 1 ? `<p class="small" style="margin:6px 0 2px"><b>${esc(x.R.T.name)}</b></p>` : "") + x.html).join("");
+  const s2 = step(2, "Deine Aufgabe", heroRow + taskBody + (srcHtml ? foldHtml(`fk-src-${n}`, hero && f.end !== "pool" ? `Was die App zu ${esc(hero)} weiss` : "Was die App zu deinen Mains weiss", srcHtml, { icon: "book", open: false, sub: "aus dem Heldenprofil, mit Stand" }) : ""), fin, one ? "" : "jedes Match eine andere");
+  const show = one ? fokusRef(segs[0].ref).T.show : "deaths";
+  const rows = ms.map((m, i) => {
+    const it = fxForMatch(m).find(x => x.src === "step"), v = it ? fxGet(m, it) : undefined, seg = it && it.seg, sh = seg && seg.ref ? fokusRef(seg.ref).T.show : show;
+    const mi = sh === "map" && m.map && MAPINFO[canonMap(m.map)] ? MAPINFO[canonMap(m.map)] : null, tip = mi && mi.t && mi.t.length ? mi.t[n % mi.t.length] : "";
+    return `<li class="fkm"><div><b>Match ${i + 1}</b> · ${esc(m.hero || "?")} · ${m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "?"}${m.map ? ` · ${esc(m.map)}` : ""}${m.date !== today() ? ` · ${fmtDate(m.date)}` : ""}</div>
+      <div class="small">${esc(fokusMatchFacts(m, sh))}</div>${i >= B ? `<div class="small muted">Zusatz-Match (freiwillig)</div>` : ""}
+      ${!one && seg ? `<div class="small muted">Aufgabe: ${esc(seg.t)}</div>` : ""}${tip ? `<div class="small"><b>Tipp zu ${esc(canonMap(m.map))}:</b> ${esc(tip)}</div>` : ""}
+      ${it ? `<div class="chips" style="margin-top:4px"><span class="small">Hat es geklappt?</span>${TASK_V.map(([k, l]) => `<button type="button" class="chip ${v === k ? "on" : ""}" data-pact="fk-rate" data-id="${esc(m.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div>` : ""}</li>`;
+  }).join("");
+  const bar = `<div class="fkbar" role="progressbar" aria-valuemin="0" aria-valuemax="${B}" aria-valuenow="${played}"><span style="width:${Math.round(played / B * 100)}%"></span></div>`;
+  const s3 = step(3, "Deine Matches", `${bar}<p class="small" style="margin:6px 0">${fin ? `<b>Alle ${B} Matches gespielt.</b> Du kannst den Tag abschliessen, egal ob alles geklappt hat.` : `${played} von ${B} Matches gespielt. Die Matches kommen über den Abgleich von selbst.`}</p>
+    ${rows ? `<ol class="fkms">${rows}</ol>` : `<p class="small muted" style="margin:0">Noch keine Matches für diesen Tag. Sobald der Abgleich ein Match bringt, steht es hier, mit deinen Zahlen. Kein Abgleich? Trag es in «Match loggen» ein.</p>`}
+    ${fokusSummaryHtml(ms.slice(0, Math.max(B, ms.length)), show, hero)}`, fin, `${played} von ${B}`);
+  const T0 = one ? fokusRef(segs[0].ref).T : null, lesson = T0 && T0.lesson ? lessonById(T0.lesson) : null, done = lessonsDone();
+  const extra = foldHtml(`fk-more-${n}`, "Freiwillig: vertiefen", `<p class="small" style="margin:0 0 8px">Nichts davon ist nötig. Der Tag zählt auch ohne.</p>
+    <ul class="wl" style="margin:0 0 8px"><li><b>Mehr Matches mit derselben Aufgabe:</b> einfach weiterspielen. Zusatz-Matches bekommen dieselbe Aufgabe und zählen als freiwillig.</li>
+      <li><b>Wissens-Check:</b> bis zu fünf Fragen zum Thema, gemischt mit früheren. <button class="btn small ghost" type="button" data-pact="check-day" data-n="${n}">Starten</button></li>
+      ${lesson ? `<li><b>Lektion:</b> ${esc(lesson.title)} ${done[lesson.id] ? "✓" : `<button class="btn small ghost" type="button" data-lesson="${lesson.id}">Öffnen</button>`}</li>` : ""}
+      ${d.l.length ? `<li><b>Nachlesen im Lexikon:</b> ${d.l.map(x => { const w = wissenById("L" + x); return w ? `<button type="button" class="chip" data-pact="wissen" data-l="L${x}">L${x} ${esc(w.title)}</button>` : ""; }).join(" ")}</li>` : ""}</ul>`, { icon: "book", open: false, sub: "Zusatz-Matches, Wissens-Check, Lektion" });
+  const lock = st.done ? "" : rvDayLock(n), rs = lock ? rvStatus() : null;
+  const endBox = `<div class="card fkend">${f.end === "review" ? fokusReviewHtml() : ""}
+    ${lock ? `<div class="note info" style="margin:0 0 8px"><span class="ni" aria-hidden="true">i</span><div><b>Vor dem Abschluss: dein Review</b>, ${rs.done} von ${plural(rs.need, "Match", "Matches")} ausgewertet. Das gehört wie bisher zu jedem Trainingstag. <button class="btn small ghost" type="button" data-go="review">Zum Review</button></div></div>` : ""}
+    <div class="row">${st.done ? `<button class="btn ghost" type="button" data-pact="reopen" data-n="${n}">Tag wieder öffnen</button>${nx && nx <= PLAN_N ? `<button class="btn" type="button" data-pact="day" data-n="${nx}">Weiter zu Tag ${nx} →</button>` : ""}`
+      : `<button class="btn ${fin ? "" : "ghost"}" type="button" data-pact="complete" data-n="${n}">${icon("check")}Tag ${n} abschliessen</button>`}</div>
+    ${st.done ? "" : `<p class="small muted" style="margin:6px 0 0">${fin ? "Was nicht geklappt hat, kommt an einem späteren Tag und beim Mischen wieder." : `Fertig ist der Tag nach ${plural(B, "Match", "Matches")}. Du kannst ihn aber jederzeit abschliessen.`}</p>`}</div>`;
+  return head + s1 + s2 + s3 + extra + endBox;
+}
+// Rückblick am letzten Tag: Tode pro 10 Minuten vor und in den Fokus-Tagen, deine Tipps pro Thema, Rivals Vision von der ersten zur letzten Eintragung
+function fokusReviewHtml() {
+  const all = state.matches || [], dayOf = m => { const w = matchDay(m); return w && w.n ? w.n : 0; };
+  const pre = summary(all.filter(m => { const k = dayOf(m); return k >= 1 && k < FOKUS_FROM; })), fk = summary(all.filter(m => dayOf(m) >= FOKUS_FROM));
+  const v = fokusVotes(), rows = FOKUS_WEEKS.filter(th => v[th]).map(th => { const o = v[th], r = fokusRate(o); return `<li><b>${esc(fokusTheme(th).name)}:</b> ${o.ja} × Ja, ${o.teils} × Teilweise, ${o.nein} × Nein${isFinite(r) ? ` (${pct(r)})` : ""}</li>`; }).join("");
+  const sn = typeof rvisSnaps === "function" ? rvisSnaps() : [], a = sn[0], b = sn[sn.length - 1];
+  const lines = [];
+  if (pre.timedN >= 5 && fk.timedN >= 5) lines.push(`<li>Tode pro 10 Minuten: Tag 1 bis ${FOKUS_FROM - 1} <b>${numDe(pre.d10.toFixed(1))}</b>, ab Tag ${FOKUS_FROM} <b>${numDe(fk.d10.toFixed(1))}</b>.</li>`);
+  if (a && b && a !== b && typeof a.total === "number" && typeof b.total === "number") lines.push(`<li>Impact laut Rivals Vision: ${fmtDate(a.d)} <b>${rvisFmt(a.total, 2)}</b>, ${fmtDate(b.d)} <b>${rvisFmt(b.total, 2)}</b>.</li>`);
+  return `<h3 style="margin:0 0 6px">Start gegen jetzt</h3>${lines.length ? `<ul class="wl">${lines.join("")}</ul>` : `<p class="small muted">Für einen Zahlen-Vergleich fehlen noch Matches mit Dauer oder Rivals-Vision-Werte.</p>`}
+    ${rows ? `<p class="small" style="margin:8px 0 2px"><b>Deine Tipps pro Thema</b> (Selbstauskunft, keine Messung):</p><ul class="wl">${rows}</ul>` : ""}
+    <p class="small muted" style="margin:6px 0 10px">Viele Dinge ändern sich gleichzeitig: Gegner, Team, Patches. Ein Unterschied zeigt nicht sicher, dass es am Training lag.</p>`;
+}
 // ---------- Ein Trainingstag über mehrere Spieltage ----------
 // Ein Trainingstag läuft, bis du ihn abschliesst («Tag abschliessen» merkt den Zeitpunkt doneAt). Matches danach gehören zum nächsten Tag, auch über
 // Mitternacht hinweg: Wer Tag 15 heute zur Hälfte und morgen zu Ende spielt, macht morgen beim richtigen Match weiter. Mitgezählt werden höchstens
@@ -16320,7 +16698,9 @@ function planWinList(n, w, date) {
   if (!w.dateOnly) {
     const last = ms.reduce((a, x) => x.date > a ? x.date : a, ""), end = until === Infinity && today() > last ? today() : last;
     const prev = ms.reduce((a, x) => x.date < end && x.date > a ? x.date : a, "");
-    ms = ms.filter(x => x.date === end || x.date === prev);
+    // Fokus-Tag: Der letzte Spieltag davor zählt nur, wenn du dort schon für diesen Tag getippt hast (sonst wären es Matches ohne die Aufgabe)
+    const carry = !fokusOf(n) || ms.some(x => x.date === prev && x.qn && x.qn.step && String(x.qn.step.k).startsWith(n + ":"));
+    ms = ms.filter(x => x.date === end || (carry && x.date === prev));
   }
   return brStrictFilter(n, ms.filter(x => !planDayManual(x.date) || state.plan.dayByDate[x.date] === n).sort((a, b) => matchTime(a) - matchTime(b)));
 }
@@ -16367,7 +16747,7 @@ function focusNow(force) {
   const plan = focusPlan(n);
   if (!plan.length) return null;
   if (force === undefined) force = qnForce;
-  const B = blockMatches(), st = dayGet(n).steps || {}, blocks = focusLive(n, plan), keys = blocks.map(x => x.key);
+  const B = blockMatches(n), st = dayGet(n).steps || {}, blocks = focusLive(n, plan), keys = blocks.map(x => x.key);
   const items = fd.list.concat(qnCounted(fd.since).sort((a, b) => (a.ts || 0) - (b.ts || 0)));
   const S = blockSeq(items, keys, B, n), real = items.length + 1;
   const biTick = blocks.findIndex(x => !st[x.key]), biT = biTick < 0 ? blocks.length : biTick;
@@ -16380,7 +16760,7 @@ function focusNow(force) {
   const flat = plan.filter(x => !brSkipped(n, x.key)).flatMap(x => x.segs.map(s => Object.assign({ blk: x }, s))), at = flat.findIndex(s => s.key === seg.key), next = at >= 0 ? flat[at + 1] || null : null;
   return { n, k, real, B, blk, seg, next, first: k === seg.a, forced: want >= 0, extra: want >= 0 && pos > B && bi < blocks.length, plan, prevN: fd.prevN, prev: fd.prev, list: fd.list, since: fd.since };
 }
-const focusBlockLabel = key => key === "b4" ? "Block 4+" : "Block " + key[1];
+const focusBlockLabel = key => { const f = fokusOf(planDay()); return f ? (key === "b4" ? "freiwillig" : "deine Aufgabe") : key === "b4" ? "Block 4+" : "Block " + key[1]; };
 const focusRange = s => s.b === null ? `ab Match ${s.a}` : s.a === s.b ? `Match ${s.a}` : `Match ${s.a} bis ${s.b}`;
 // Heute: «Dein nächstes Match». Eine Sache gross, darunter was danach kommt; alles andere läuft eingeklappt nebenbei.
 // ---------- Daran denken: ein Auslöser, den du sowieso bemerkst ----------
@@ -16445,7 +16825,8 @@ function nmCardHtml() {
     ${blk.pre && f.first ? `<p class="small nmpre"><b>Vorher:</b> ${linkify(esc(blk.pre), new Set())}</p>` : ""}
     <div class="nmlbl">${seg.rep ? "Wiederholung · achte nur auf eins" : "Achte nur auf eins"}</div>
     <p class="nmfocus">${linkify(esc(seg.t), new Set())}</p>
-    ${seg.bingo || seg.mini ? "" : nmCueHtml(seg)}
+    ${seg.chk ? `<ul class="wl fkchk">${seg.chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+    ${seg.bingo || seg.mini || seg.fokus ? "" : nmCueHtml(seg)}
     ${ladNowHtml(f)}
     ${seg.rep ? `<p class="small" style="margin:0 0 4px">${esc(seg.rep)}${seg.plan ? ` <span class="muted">(Plan: ${esc(seg.plan)})</span>` : ""}</p>` : ""}
     ${seg.ex ? `<p class="small nmex"><b>Zum Beispiel:</b> ${esc(seg.ex)}</p>` : ""}
@@ -16469,7 +16850,7 @@ const nmTime = t => new Date(t).toLocaleTimeString("de-CH", { hour: "2-digit", m
 // Nach «zählt nicht»: Blöcke, die die App selbst abgehakt hat (st.auto) und für die jetzt Matches fehlen, wieder öffnen. Selbst gesetzte Häkchen bleiben.
 function planRecheckBlocks() {
   const n = focusDay().n; if (!n || n > PLAN_N) return;
-  const st = dayEnsure(n), keys = blockStepKeys(PLAN.days[n - 1]).filter(k => !brSkipped(n, k)), B = blockMatches(), S = blockSeq(planItemsToday(n), keys, B, n);
+  const st = dayEnsure(n), keys = blockStepKeys(PLAN.days[n - 1]).filter(k => !brSkipped(n, k)), B = blockMatches(n), S = blockSeq(planItemsToday(n), keys, B, n);
   keys.forEach((k, i) => { if (st.auto && st.auto[k] && st.steps[k] === true && blockSeqDone(S, i, B) < B * (i + 1)) { delete st.steps[k]; delete st.auto[k]; } });
 }
 function nmPrepHtml(f) {
@@ -16555,7 +16936,7 @@ function matchFocusSeg(m) {
   if (!w || !w.n || w.n > PLAN_N) return null;
   const list = planWinList(w.n, w, m.date), k = list.findIndex(x => x.id === m.id) + 1;
   if (k < 1) return null;
-  const plan = focusPlan(w.n, true), B = blockMatches(), blocks = focusLive(w.n, plan), e = blockSeq(list, blocks.map(x => x.key), B, w.n).out[k - 1], bi = e.bi;
+  const plan = focusPlan(w.n, true), B = blockMatches(w.n), blocks = focusLive(w.n, plan), e = blockSeq(list, blocks.map(x => x.key), B, w.n).out[k - 1], bi = e.bi;
   const blk = bi < blocks.length ? blocks[bi] : plan.find(x => x.key === "b4");
   if (!blk) return null;
   const kk = bi < blocks.length ? bi * B + Math.min(e.pos, B) : blocks.length * B + e.pos;   // Abschnitt nach der Stelle im Block (ein Zusatz-Match bleibt im letzten)
@@ -16957,7 +17338,7 @@ function autoStepEval(n, s, carryIdx) {
   if (!(carryIdx >= 0) && BLOCK_KEYS.includes(s.key) && brSkipped(n, s.key)) return autoRes(0, 1, "Match", "Matches", "auf später verschoben");
   const idx = carryIdx >= 0 ? own.length + carryIdx : own.indexOf(s.key);
   if (idx >= 0) {
-    const B = blockMatches(), all = planItemsToday(n), since = focusDay().prev;
+    const B = blockMatches(n), all = planItemsToday(n), since = focusDay().prev;
     const ms = idx < own.length ? blockSeqDone(blockSeq(all, own, B, n), idx, B) : all.length;   // selbst gewählte Blöcke zählen dort (ein Zusatz-Match füllt keinen anderen Block)
     const r = autoRes(ms, B * (idx + 1), "Match", "Matches", ms >= B * (idx + 1) ? "" : `${ms} von ${B * (idx + 1)} Matches ${since ? `seit dem ${fmtDate(since)}` : "heute"}`), lock = carryIdx >= 0 ? "" : rvLock(n, s);
     if (lock && r.done) { r.done = false; r.wait = lock; }
@@ -20784,10 +21165,12 @@ document.addEventListener("click", e => {
 // ---------- Offene Blöcke nachholen ----------
 const BLOCK_KEYS = ["b1", "b2", "b3"];
 const planCarry = () => state.plan.carry || (state.plan.carry = []);
-const carryFor = n => planCarry().filter(c => c.to === n && !c.done);
+const carryFor = n => fokusOf(n) ? [] : planCarry().filter(c => c.to === n && !c.done);   // Fokus-Tage bekommen keine Nachhol-Blöcke (zu viel auf einmal)
 // Beim Abschluss eines Tages: nicht geschaffte Blöcke gehen nicht verloren, sie wandern (höchstens einer pro Tag) in die nächsten Tage
 function scheduleCarry(n) {
   const d = PLAN.days[n - 1], st = dayGet(n);
+  // Fokus-Tage: keine Nachhol-Blöcke. Was offen ist, kommt im Plan wieder (Themen kehren zurück, Misch-Tage). Alte Nachhol-Blöcke auf diesem Tag wandern still zu «Noch offene Blöcke».
+  if (fokusOf(n)) { planCarry().forEach(c => { if (c.to === n && !c.done) c.to = 0; }); return []; }
   state.plan.carry = planCarry().filter(c => !(c.from === n && !c.done && st.steps[c.key]));
   const list = state.plan.carry, moved = [];
   list.filter(c => c.to === n && !c.done).forEach(c => { c.to = -1; });
@@ -20795,7 +21178,7 @@ function scheduleCarry(n) {
     if (!list.some(c => c.from === n && c.key === x.key && !c.done)) list.push({ id: `${n}-${x.key}-${list.length}`, from: n, key: x.key, to: -1, done: null });
   });
   const load = day => list.filter(c => c.to === day && !c.done).length;
-  const o = planOrder(), after = o.slice(o.indexOf(n) + 1);
+  const o = planOrder(), after = o.slice(o.indexOf(n) + 1).filter(x => !fokusOf(x));
   list.filter(c => c.to === -1).forEach(c => {
     const day = after.find(x => !dayGet(x).done && load(x) < 1);
     c.to = day || 0; moved.push(c);
@@ -20807,9 +21190,9 @@ function carryStepHtml(c) {
   return s ? stepHtml(c.from, s, new Set(), { carry: c, label: `${s.label.replace(/\s*\(.*\)/, "")} von Tag ${c.from}: ${src.title}` }) : "";
 }
 function carryOverflowHtml() {
-  const items = planCarry().filter(c => c.to === 0 && !c.done);
+  const items = planCarry().filter(c => (c.to === 0 || fokusOf(c.to)) && !c.done);
   if (!items.length) return "";
-  return foldHtml("carry-over", "Noch offene Blöcke", `<p class="lead">Diese Blöcke fanden in den ${PLAN_N} Tagen keinen Platz mehr. Hol sie nach, wann du magst.</p>${items.map(carryStepHtml).join("")}`, { icon: "clock", open: true, sub: `${plural(items.length, "Block", "Blöcke")}, der Plan ist damit länger als 56 Tage`, right: `<span class="badge">${items.length}</span>` });
+  return foldHtml("carry-over", "Noch offene Blöcke", `<p class="lead">Diese Blöcke von früheren Tagen sind offen. Ab Tag ${FOKUS_FROM} hat jeder Tag nur noch eine Aufgabe, deshalb kommen sie nicht mehr dazu. Hol sie nach, wann du magst, oder lass sie liegen: Die Themen kommen im Plan wieder.</p>${items.map(carryStepHtml).join("")}`, { icon: "clock", open: true, sub: `${plural(items.length, "Block", "Blöcke")}, der Plan ist damit länger als 56 Tage`, right: `<span class="badge">${items.length}</span>` });
 }
 
 function startPlan() {
@@ -20901,6 +21284,9 @@ function planAction(act, b) {
     case "reopen": { const n = +b.dataset.n; dayEnsure(n).done = null; delete dayEnsure(n).doneAt; delete dayEnsure(n).live; save(); stageResetOpen(n); renderPlan(); renderLevelChip(); break; }
     case "stage": { const n = planUi.day, k = b.dataset.k; if (!n) break; planUi.stOpen[n + ":" + k] = true; const el = document.getElementById("stage-" + k); if (el) stageJump(k); break; }
     case "dayall": { dayAll = !dayAll; try { localStorage.setItem(DAYALL_KEY, dayAll ? "1" : "0"); } catch (e) {} if (planUi.day) stageResetOpen(planUi.day); renderPlan(); break; }
+    case "fk-hero": { const n = +b.dataset.n, st = dayEnsure(n); st.hero = b.dataset.h; save(); fokusRetitle(); renderPlan(); break; }
+    case "fk-rate": { const m = state.matches.find(x => String(x.id) === b.dataset.id), it = m && fxForMatch(m).find(x => x.src === "step"); if (!it) break;
+      fxSet(m, it, fxGet(m, it) === b.dataset.v ? null : b.dataset.v); fxMark(m, [it]); save(); renderPlan(); break; }
     case "prep-ok": { const n = +b.dataset.n, before = dayStageCur(n); dayEnsure(n).prepOk = true; save(); stageAfterChange(n, before); break; }
     case "weekly": copyText(weeklyPackageText(), "Wochenpaket kopiert – schick es Claude"); break;
     case "reset": askConfirm("Trainingsplan zurücksetzen? Deine abgehakten Tage und Notizen im Plan werden gelöscht.", "Zurücksetzen", true).then(ok => { if (!ok) return; state.plan = { start: null, days: {}, topics: {}, level: 0 }; save(); renderPlan(); renderLevelChip(); toast("Plan zurückgesetzt"); }); break;
