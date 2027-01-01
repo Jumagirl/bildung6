@@ -2636,8 +2636,9 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .fkmix li > b { font-weight: 600; font-size: .92rem; line-height: 1.35; }
 .fkmix li > em { font-style: normal; font-size: .8rem; color: var(--muted); }
 .fkdots { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; }
-.fkdot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--fk) 70%, var(--border)); flex: none; transition: background .2s; }
-.fkdot.on { background: var(--fk); border-color: var(--fk); }
+.fkdots { --fkd: color-mix(in srgb, var(--fkh, var(--fk)) 62%, var(--muted)); }
+.fkdot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--fkd) 70%, transparent); flex: none; transition: background .2s; }
+.fkdot.on { background: var(--fkd); border-color: var(--fkd); }
 .fkdot.v-ja { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--good); }
 .fkdot.v-teils { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--warn); }
 .fkdot.v-nein { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--bad); }
@@ -16710,8 +16711,11 @@ function fokusRecallHtml(n) {
 // Wunsch der Nutzerin (01.01.2027): «fein, aber modern». Oben der Held (Bild, Farbe, Aufgabe, 4 Match-Kreise), darunter die Schritte als feiner Weg.
 const fokusRole = h => { const r = String(heroRole(h) || "").toLowerCase(); return ["vanguard", "duelist", "strategist"].includes(r) ? r : ""; };
 // Akzent wie im Rest der App (Wunsch der Nutzerin 01.01.2027: «Pink bitte auch etwas ruhiger, weiss wie der Rest»). Die Heldenfarbe wird nicht mehr benutzt.
-const fkTintAttr = () => ` style="--fk: var(--accent)"`;
-function fkTintApply() {}
+// Nur die Match-Kreise behalten die Heldenfarbe, gedämpft (Nachtrag: «Das hätte ruhig pink bleiben können, nur etwas ruhigeres pink»)
+const fkTintAttr = h => ` style="--fk: var(--accent)"${h ? ` data-fktint="${esc(h)}"` : ""}`;
+function fkTintApply(root) {
+  (root || document).querySelectorAll("[data-fktint]").forEach(el => heroHue(el.dataset.fktint, v => { if (v) el.style.setProperty("--fkh", `rgb(${v.join(",")})`); }));
+}
 // Kreise für die Matches des Tages: gefüllt = gespielt, die Farbe am Rand zeigt deinen Tipp (grün ja, gelb teilweise, rot nein)
 function fokusDotsHtml(n, ms, B) {
   const dots = []; for (let i = 0; i < B; i++) { const m = ms[i], it = m && fxForMatch(m).find(x => x.src === "step"), v = it ? fxGet(m, it) : undefined;
