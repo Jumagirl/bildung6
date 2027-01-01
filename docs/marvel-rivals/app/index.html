@@ -2686,6 +2686,88 @@ button.crewh { cursor: pointer; } button.crewh:hover { background: var(--surface
 .fktoday.hasart > :is(.fktask, .fkchk) { max-width: 64%; }
 .fktoday.hasart .fktask { margin-top: 12px; }
 .fktoday .fkact .fknow { font-size: .8rem; color: var(--muted); flex: 1 1 100%; }
+/* Fokus-Blöcke (01.01.2027): Gruppen-Kreise, Punkte, Fragen vor den Blöcken, Challenge */
+.fkrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.fkdg { display: inline-flex; gap: 5px; }
+.fkdg + .fkdg { margin-left: 6px; }
+.fkpts { display: inline-flex; align-items: baseline; gap: 6px; font-size: .82rem; font-variant-numeric: tabular-nums; }
+.fkpts b { font-weight: 700; color: var(--text); }
+.fkpts em { font-style: normal; color: var(--good-text); font-size: .75rem; }
+.fkhid { font-size: .85rem; color: var(--muted); margin: 0 0 12px; font-style: italic; }
+.fkchal-l { font-size: .85rem; margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--text); }
+.fkqhint { font-size: .82rem; color: var(--text-2); margin: 10px 0 0; }
+.fkbs { font-size: .82rem; color: var(--text-2); margin: 4px 0 0; line-height: 1.45; }
+.fkbsum { font-size: .82rem; color: var(--muted); margin: 4px 0 0; }
+.fkbt { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+.fkbt .fkchk { margin-bottom: 0; }
+.fkbt .fktask { font-size: .95rem; }
+.fkdet > summary, .fkpeek > summary { cursor: pointer; font-size: .8rem; color: var(--muted); list-style: none; }
+.fkdet > summary::before, .fkpeek > summary::before { content: "›"; display: inline-block; margin-right: 6px; transition: transform .2s; }
+.fkdet[open] > summary::before, .fkpeek[open] > summary::before { transform: rotate(90deg); }
+.fkdet[open] > :not(summary) { margin-top: 10px; }
+.fkpeek { margin-top: 6px; } .fkpeek .fkchk { margin: 8px 0 0; }
+.fkn:not(.now):not(.done).fkblk .fkn-b { opacity: .82; }
+/* Fragen */
+.fkq { padding: 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent) 6%, color-mix(in srgb, var(--text) 4%, transparent)); display: grid; gap: 10px; animation: fkIn .35s ease both; }
+.fkq-off { padding: 8px 12px; opacity: .6; }
+.fkq-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.fkq-t { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--text); }
+.fkq-sub { font-size: .78rem; color: var(--muted); flex: 1; }
+.fkq-pts { font-size: .75rem; font-weight: 700; color: var(--good-text); }
+.fkq-s { margin: 0; font-size: .95rem; line-height: 1.45; }
+.fkq-os, .fkq-ord { display: grid; gap: 8px; }
+.fkq-o, .fkq-st, .fkq-n { font: inherit; border: 0; cursor: pointer; color: var(--text); background: var(--surface); border-radius: 12px; padding: 11px 14px; text-align: left; font-size: .9rem; line-height: 1.35;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent); transition: transform .12s, background .2s, opacity .2s; }
+.fkq-o:active, .fkq-st:active, .fkq-n:active { transform: scale(.98); }
+.fkq-o.ok { background: color-mix(in srgb, var(--good) 22%, var(--surface)); }
+.fkq-o.no { background: color-mix(in srgb, var(--bad) 18%, var(--surface)); }
+.fkq-o.dim { opacity: .5; }
+.fkq-o:disabled, .fkq-st:disabled, .fkq-n:disabled { cursor: default; }
+.fkq-fb { font-size: .85rem; line-height: 1.45; padding: 10px 12px; border-radius: 12px; animation: fkIn .3s ease both; }
+.fkq-fb.ok { background: color-mix(in srgb, var(--good) 13%, transparent); }
+.fkq-fb.no { background: color-mix(in srgb, var(--warn) 15%, transparent); }
+.fkq-rule { font-size: .8rem; color: var(--text-2); margin: 0; }
+.fkq-tf { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fkq-tf li { display: grid; gap: 8px; animation: fkIn .3s ease both; }
+.fkq-tf li p { margin: 0; font-size: .95rem; line-height: 1.4; }
+.fkq-tfb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fkq-tfb .fkq-o { text-align: center; font-weight: 600; }
+.fkq-st { display: flex; align-items: center; gap: 10px; }
+.fkq-st.on { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); opacity: .75; }
+.fkq-num { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 700; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.fkq-st.on .fkq-num { background: var(--accent); color: var(--accent-text); animation: fkPop .25s ease both; }
+.fkq-ordr { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fkq-ordr li { display: flex; align-items: center; gap: 10px; font-size: .88rem; padding: 6px 10px; border-radius: 10px; }
+.fkq-ordr li.ok { background: color-mix(in srgb, var(--good) 12%, transparent); }
+.fkq-ordr li.no { background: color-mix(in srgb, var(--warn) 13%, transparent); }
+.fkq-tip { display: flex; gap: 8px; flex-wrap: wrap; }
+.fkq-n { width: 46px; height: 46px; padding: 0; text-align: center; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fkq-n.on { background: var(--accent); color: var(--accent-text); animation: fkPop .25s ease both; }
+.fkq-skip { justify-self: start; color: var(--muted); }
+/* Challenge */
+.fkch { padding: 14px; border-radius: 16px; display: grid; gap: 8px; background: linear-gradient(135deg, color-mix(in srgb, var(--warn) 16%, transparent), color-mix(in srgb, var(--fkh, var(--accent)) 10%, transparent)); }
+.fkch.boss { background: linear-gradient(135deg, color-mix(in srgb, var(--bad) 16%, transparent), color-mix(in srgb, var(--warn) 18%, transparent)); }
+.fkch-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.fkch-t { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+.fkch-p { font-size: .78rem; font-weight: 700; color: var(--good-text); }
+.fkch-g { margin: 0; font-size: .92rem; line-height: 1.4; font-weight: 600; }
+.fkch-bar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.fkch-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--warn), var(--good)); transition: width .5s ease; }
+.fkch-s, .fkch-l { margin: 0; font-size: .78rem; color: var(--muted); }
+.fkch-pick { display: grid; gap: 8px; }
+.fkch-o { font: inherit; border: 0; cursor: pointer; text-align: left; display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent); }
+.fkch-o b { font-size: .88rem; } .fkch-o span { font-size: .8rem; color: var(--text-2); line-height: 1.35; } .fkch-o em { font-style: normal; font-size: .72rem; color: var(--muted); }
+.fkch-o.on { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fkwin { position: relative; font-size: .95rem; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--good) 20%, transparent); animation: fkPop .45s cubic-bezier(.2, 1.6, .4, 1) both; overflow: hidden; }
+.fkwin::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, color-mix(in srgb, #fff 45%, transparent) 50%, transparent 70%); transform: translateX(-100%); animation: fkShine 1.6s .3s ease both; }
+.fkbingo { margin-top: 6px; }
+.fkptl { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.fkptl span { font-size: .75rem; padding: 4px 9px; border-radius: 99px; background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text-2); }
+.fkptl b { color: var(--good-text); }
+@keyframes fkIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes fkPop { 0% { transform: scale(.85); opacity: .4; } 100% { transform: none; opacity: 1; } }
+@keyframes fkShine { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .fkq, .fkq-fb, .fkq-tf li, .fkwin, .fkq-n.on, .fkq-st.on .fkq-num { animation: none; } .fkwin::after { display: none; } }
 .dstage.sdone > summary h2 { color: var(--text-2); }
 .dstage > .fbody { display: flex; flex-direction: column; gap: 12px; }
 .dstage > .fbody > .card, .dstage > .fbody > .fold { margin: 0; background: var(--surface-2); box-shadow: none; }
@@ -5910,6 +5992,7 @@ function save() {
 }
 function saveCore() {
   if (typeof rvCache !== "undefined") rvCache = null;
+  if (typeof FK_MEMO !== "undefined" && FK_MEMO) FK_MEMO.clear();
   state.updatedAt = Date.now();
   saveLocal();
   if (!IN_VIEWER && !Keep.asked) keepAsk();
@@ -8118,7 +8201,7 @@ function renderToday() {
   else if (cur > PLAN_N) prep.push({ done: true, t: "Trainingsplan abgeschlossen", s: `Alle ${PLAN_N} Tage geschafft.`, a: "" });
   else if (free && !trainedToday) prep.push({ done: true, t: "Heute freies Spiel", s: `Kein Plantag heute · morgen geht es mit Tag ${cur} weiter`, a: `<button class="btn small ghost" type="button" data-reentry="undo">Doch Tag ${cur}</button>` });
   else { const pd = trainedToday || dayStages(cur)[0].done;
-    prep.push({ done: pd, t: `Trainingstag ${cur}: ${esc(PLAN.days[cur - 1].title)}`, s: fokusOf(cur) ? "Eine Frage aus dem Kopf, dann deine Aufgabe · im Trainingstag" : `Worauf es heute ankommt, Bilder zum Thema, Start · im Trainingstag unter «Vorbereitung»${carryFor(cur).length ? ` · dazu ${plural(carryFor(cur).length, "Nachhol-Block", "Nachhol-Blöcke")}` : ""}`, a: `<button class="btn small ${pd ? "ghost" : ""}" type="button" data-pact="day" data-n="${cur}">${pd ? "Ansehen" : "Tag öffnen"}</button>` }); }
+    prep.push({ done: pd, t: `Trainingstag ${cur}: ${esc(PLAN.days[cur - 1].title)}`, s: fokusOf(cur) ? "Eine Frage aus dem Kopf, dann drei Blöcke · im Trainingstag" : `Worauf es heute ankommt, Bilder zum Thema, Start · im Trainingstag unter «Vorbereitung»${carryFor(cur).length ? ` · dazu ${plural(carryFor(cur).length, "Nachhol-Block", "Nachhol-Blöcke")}` : ""}`, a: `<button class="btn small ${pd ? "ghost" : ""}" type="button" data-pact="day" data-n="${cur}">${pd ? "Ansehen" : "Tag öffnen"}</button>` }); }
   if (!focusNow()) { const fx = fxChosen(tdy), ok = !!(state.focusSel && state.focusSel.d === tdy);
     prep.push({ done: ok, t: "Fokus fürs Match festlegen", s: `${fx.length ? `Bis zu ${FX_MAX} Punkte: ${esc(fx.map(x => x.tag).join(", "))}` : "Noch nichts gewählt"} · gilt für Notiz, Match loggen und Review`,
       a: `${fx.length && !ok ? `<button class="btn small" type="button" data-fxok="1">Passt so</button> ` : ""}<button class="btn small ${fx.length ? "ghost" : ""}" type="button" data-fxgo="1">${ok ? "Ansehen" : "Ändern"}</button>` }); }
@@ -8126,8 +8209,8 @@ function renderToday() {
   // 2) Spielen
   const withN = tm.filter(m => (m.notes || "").trim() || deathTotal(m.deathCauses) || m.qn).length, waiting = qnToday().filter(q => !q.played).length, pend = qnToday().length;
   if (inPlan && !trainedToday) { const st = dayGet(cur).steps || {}, bd = ["b1", "b2", "b3"].every(k => st[k] || brSkipped(cur, k) || !PLAN.days[cur - 1].steps.some(x => x.key === k));
-    const fk = !!fokusOf(cur), nb = fk ? 1 : 3;
-    play.push({ done: bd, t: fk ? "Deine Aufgabe spielen" : `Block 1 bis 3 spielen`, s: `${tm.length + pend} von ${nb * B} Matches heute${pend ? ` (${pend} noch ohne Abgleich)` : ""} · ${fk ? "nach jedem Match ein Tipp: Ja, Teilweise oder Nein" : "die Aufgaben stehen im Trainingstag bei den Blöcken"}`, a: `<button class="btn small ghost" type="button" data-pact="day" data-n="${cur}">${fk ? "Zur Aufgabe" : "Zu den Blöcken"}</button>` }); }
+    const fk = !!fokusOf(cur), nb = fk ? 1 : 3, tot = fk ? fokusSizes(cur).total : 3 * B;
+    play.push({ done: bd, t: `Block 1 bis 3 spielen`, s: `${tm.length + pend} von ${tot} Matches heute${pend ? ` (${pend} noch ohne Abgleich)` : ""} · ${fk ? "nach jedem Match ein Tipp: Ja, Teilweise oder Nein" : "die Aufgaben stehen im Trainingstag bei den Blöcken"}`, a: `<button class="btn small ghost" type="button" data-pact="day" data-n="${cur}">${fk ? "Zur Aufgabe" : "Zu den Blöcken"}</button>` }); }
   else if (!tm.length && !pend) play.push({ done: false, t: "Spielen und festhalten", s: "Spiel deine Matches. Nach jedem Match: kurze Notiz oder «Gespielt».", a: `<button class="btn small ghost" type="button" data-go="log">Match loggen</button>` });
   play.push({ done: tm.length > 0 && withN >= tm.length, t: "Nach jedem Match: Notiz", s: `${tm.length ? `${withN} von ${plural(tm.length, "Match", "Matches")} mit Notiz` : "Noch keine Matches vom Abgleich"}${waiting ? ` · ${plural(waiting, "Notiz wartet", "Notizen warten")} auf ihr Match` : ""} · im Match mit ✓ und ✗ mitzählen, danach bewerten`,
     a: `<button class="btn small ghost" type="button" data-qnopen>${icon("edit")}Notiz</button>` });
@@ -8137,7 +8220,7 @@ function renderToday() {
   // 4) Extra, wenn du noch Lust hast (zählt nicht mit)
   { const nx = rvExtra().length; if (nx) extra.push({ done: false, t: `${plural(nx, "weiteres Match", "weitere Matches")} zum Auswerten`, s: "Mit Notiz zuerst, dann deine Schwächen · im Reiter «Review»", a: `<button class="btn small ghost" type="button" data-go="review">Review</button>` }); }
   { const { F, c } = funCur(), p = funProg(c, F); extra.push({ done: p.done, t: `Challenge der Woche: ${c.em} ${esc(c.t)}`, s: p.done ? "geschafft" : `${esc(p.txt)} · zum Spass`, a: `<button class="btn small ghost" type="button" data-funjump="1">Ansehen</button>` }); }
-  const phases = [["Vorbereiten", "vor dem ersten Match: Review, Aim, Lektion", prep], ["Spielen", inPlan && !trainedToday ? (fokusOf(cur) ? `eine Aufgabe, ${plural(B, "Match", "Matches")}` : `Block 1 bis 3, ${B} Matches pro Block`) : "deine Matches", play], ["Auswerten", "nach dem Spielen", post], ["Wenn du noch Lust hast", "freiwillig, zählt nicht mit", extra]];
+  const phases = [["Vorbereiten", "vor dem ersten Match: Review, Aim, Lektion", prep], ["Spielen", inPlan && !trainedToday ? (fokusOf(cur) ? `Block 1 bis 3, je 3 bis 5 Matches` : `Block 1 bis 3, ${B} Matches pro Block`) : "deine Matches", play], ["Auswerten", "nach dem Spielen", post], ["Wenn du noch Lust hast", "freiwillig, zählt nicht mit", extra]];
   const items = [...prep, ...play, ...post];
   const doneN = items.filter(x => x.done).length;
   // «Jetzt dran»: der erste offene Schritt gross, darunter der ganze Ablauf
@@ -11058,7 +11141,7 @@ function fxMiniText(n) {
 function fxAll(date, hero) {
   const n = planStarted() ? planDayOf(date || today()) : 0, out = [];
   const fn = (date || today()) === today() ? focusNow() : null;
-  if (fn && !fn.done) out.push({ key: "step:" + fn.seg.key, src: "step", tag: "Dein Fokus", t: fn.seg.t });
+  if (fn && !fn.done) out.push({ key: "step:" + fn.seg.key, src: "step", tag: "Dein Fokus", t: fn.seg.t, seg: fn.seg });
   const mini = fn && !fn.done ? "" : fxMiniText(n);   // das Mini-Ziel ist in Block 3 schon die eine Sache
   if (mini) out.push({ key: "mini", src: "mini", tag: "Mini-Ziel", t: mini });
   const l = state.lessons.activeFocus && lessonById(state.lessons.activeFocus);
@@ -11100,7 +11183,7 @@ function fxSet(m, it, v) {
   if (it.src === "mini") m.qn.mini = on ? v : "";
   else if (it.src === "goal") { if (on) m.qn.goal = { id, t: it.t, v }; else delete m.qn.goal; }
   else if (it.src === "own") { if (on) m.qn.own = { t: it.t, v }; else delete m.qn.own; }
-  else if (it.src === "step") { if (on) m.qn.step = { k: id, t: it.t, v }; else delete m.qn.step; }
+  else if (it.src === "step") { if (on) m.qn.step = Object.assign({ k: id, t: it.t, v }, it.seg && it.seg.ref ? { ref: it.seg.ref } : {}); else delete m.qn.step; }
 }
 const fxVals = (m, items) => Object.fromEntries(items.map(it => [it.key, fxGet(m, it)]).filter(([, v]) => v !== undefined && v !== ""));
 // Merkt am Match, welche Punkte dazugehörten (damit Review und Bearbeiten später dieselben zeigen)
@@ -11718,9 +11801,9 @@ function qpDropStep(q) {
 function qpBlockText(q, m) {
   const fd = focusDay(); if (!fd.n || fd.n > PLAN_N) return "";
   const keys = blockKeysOf(fd.n); if (!keys.length) return "";
-  const B = blockMatches(fd.n), S = blockSeq(planItemsToday(fd.n), keys, B, fd.n), hit = S.out.find(o => o.x === q || (m && o.x === m));
+  const B = blockSizes(fd.n), S = blockSeq(planItemsToday(fd.n), keys, B, fd.n), hit = S.out.find(o => o.x === q || (m && o.x === m));
   if (!hit) return "";
-  return hit.key === "b4" ? "Zählt als Zusatz-Match nach den Blöcken." : `Zählt für ${focusBlockLabel(hit.key)}, Match ${hit.pos} von ${B}.`;
+  return hit.key === "b4" ? "Zählt als Zusatz-Match nach den Blöcken." : `Zählt für ${focusBlockLabel(hit.key)}, Match ${hit.pos} von ${bSz(B, hit.bi)}.`;
 }
 // Bestätigung nach dem Tipp: Zweck ändern, doch eine Notiz schreiben oder rückgängig machen
 let qpRef = null, qpOpener = null;
@@ -14612,7 +14695,9 @@ const FOKUS_TH = {
       { t: "Ruhig zielen", w: "Wenn du schiesst,", d: "dann legst du das Fadenkreuz ruhig aufs Ziel und hältst bei Bewegung vor.", c: ["Ziehst du das Fadenkreuz ruhig?", "Zielst du dorthin, wo der Gegner gleich ist?"] }] } } },
   // Nur für die Misch-Tage: zwei Grundregeln aus den Tagen 1 bis 24 (Stufen-Aufgaben «Positionierung» und «Komposition»)
   pos: { name: "Position", sh: "Position", tr: [2], L: [2, 3], mix: true, src: "none", show: "deaths",
-    st: [{ t: "Tank und Deckung", w: "Wenn ein Fight beginnt,", d: "dann siehst du deinen Tank und hast eine Deckung einen Schritt neben dir.", c: ["Siehst du deinen Tank?", "Ist Deckung einen Schritt neben dir?"] }] },
+    st: [{ t: "Tank und Deckung", w: "Wenn ein Fight beginnt,", d: "dann siehst du deinen Tank und hast eine Deckung einen Schritt neben dir.", c: ["Siehst du deinen Tank?", "Ist Deckung einen Schritt neben dir?"] }],
+    R: { Vanguard: { st: [{ t: "Vorne mit Deckung", w: "Wenn ein Fight beginnt,", d: "dann stehst du vor deinem Team und hast eine Deckung in der Nähe.", c: ["Steht dein Team hinter dir?", "Ist Deckung in der Nähe?"] }] },
+      X: { st: [{ t: "Nah am Team, mit Deckung", w: "Wenn ein Fight beginnt,", d: "dann bleibst du in Sichtweite deines Teams und hast eine Deckung einen Schritt neben dir.", c: ["Siehst du dein Team?", "Ist Deckung einen Schritt neben dir?"] }] } } },
   comp: { name: "Gegnerteam lesen", sh: "Gegnerteam", tr: [6], L: [10], mix: true, src: "counter", show: "result",
     st: [{ t: "Dive, Poke oder Brawl?", w: "Wenn du das Gegnerteam siehst,", d: "dann sagst du dir: Dive, Poke oder Brawl?", c: ["Was spielt das Gegnerteam?", "Passt dein Held dagegen?"] }] }
 };
@@ -14633,12 +14718,136 @@ const FOKUS_END = [
   { kind: "review", title: "Rückblick: Start gegen jetzt", tr: [1], L: [18], def: ["surv.0", "ult.0", "heal.0", "eult.1"],
     heute: "Der letzte Tag. Du spielst noch einmal mit deinen wackligsten Aufgaben, und die App vergleicht deinen Start mit jetzt." }
 ];
+// Fragen vor den Blöcken (Wunsch der Nutzerin 01.01.2027: nicht immer Multiple Choice, «finde ich meistens langweilig»). Vier Arten, abwechselnd:
+// Situation (was tust du?), Richtig oder falsch, Reihenfolge legen, Tipp abgeben (Selbsteinschätzung, nach dem Block mit deinen Tipps verglichen).
+// Inhalt nur aus den Regeln der Fokus-Tage oben (FOKUS_TH), keine neuen Spielfakten. Schlüssel wie fokusRef, Rollen-Varianten mit «@Rolle».
+// sit: { s: Situation, o: [[Antwort, richtig?] …], why }, tf: [[Aussage, stimmt?, Begründung] …]
+const FOKUS_Q = {
+  "ult.0": { sit: { s: "Deine Ult ist voll. Der Fight hat gerade begonnen. Du stehst frei, und ein Gegner schiesst schon auf dich.", o: [["Sofort zünden, sie ist ja voll", false], ["Kurz in Deckung, dann zünden, wenn du sicher stehst", true], ["Bis zum Ende des Matches aufheben", false]], why: "Prüffrage 2: Stehst du sicher genug, um sie ganz auszulösen? Wirst du dabei unterbrochen, ist die Ult verschenkt." },
+    tf: [["Sobald deine Ult voll ist, zündest du sie.", false, "Voll heisst nur bereit. Du zündest sie, wenn sie etwas bewirkt: Der Fight läuft noch, und du stehst sicher."], ["Vor der Ult prüfst du, ob der Fight noch läuft.", true, "Das ist Prüffrage 1. In einem verlorenen Fight bewirkt die Ult oft nichts mehr."]] },
+  "ult.1": { sit: { s: "Deine Ult ist schon eine Weile bereit. Dein Team weiss es nicht. Der nächste Fight beginnt gleich.", o: [["Ansagen oder pingen: «Ult bereit»", true], ["Nichts sagen und allein entscheiden", false], ["Warten, bis jemand fragt", false]], why: "Weiss dein Team davon, kann es mitgehen. Dann wirkt die Ult mehr." },
+    tf: [["Du sagst deine Ult vor dem Fight an, nicht erst beim Zünden.", true, "Dann kann dein Team planen und mitgehen."], ["Ansagen lohnt sich nur mit Sprachchat.", false, "Ein Ping reicht auch. Wichtig ist, dass dein Team es weiss."]] },
+  "ult.2": { sit: { s: "Der Fight ist fast verloren: Drei Mitspieler sind tot. Deine Ult ist voll.", o: [["Jetzt zünden, vielleicht klappt es noch", false], ["Prüfen: Rettet sie noch jemanden? Wenn nicht: zurück und aufheben", true]], why: "Kann die Ult den Fight nicht mehr drehen, hebst du sie für den nächsten auf. Dann habt ihr dort einen Vorteil." },
+    tf: [["Wenn ein Fight schon verloren ist, hebst du deine Ult für den nächsten auf.", true, "Das ist die Regel dieser Stufe. Ausnahme: Sie rettet jetzt noch jemanden oder dreht den Fight."], ["Eine Ult, die du aufhebst, ist verschwendet.", false, "Du hast sie im nächsten Fight. Verschwendet ist sie, wenn sie in einem verlorenen Fight verpufft."]] },
+  "heal.0": { sit: { s: "Dein Tank trägt vorne den Fight und verliert Leben. Hinten hat dein DPS ein wenig Schaden genommen.", o: [["Zuerst den Tank heilen", true], ["Zuerst den DPS, er steht näher", false], ["Schaden machen", false]], why: "Solange der Tank den Fight trägt, hält er dein Team zusammen. Prüffrage: Wer verliert sonst am schnellsten Leben?" },
+    tf: [["Solange der Tank vorne den Fight trägt, heilst du ihn zuerst.", true, "Das ist die Regel dieser Stufe."], ["Du heilst immer den, der dir am nächsten steht.", false, "Wichtig ist, wer den Fight trägt oder am schnellsten Leben verliert, nicht wer nahe steht."]] },
+  "heal.1": { sit: { s: "Ein Mitspieler hat sehr wenig Leben. Er steht nicht weit weg, hinter Deckung. Dein Tank hat noch viel Leben.", o: [["Den Mitspieler mit wenig Leben zuerst heilen", true], ["Beim Tank bleiben", false], ["Ungedeckt nach vorne laufen, um näher zu sein", false]], why: "Er ist noch zu retten, und du erreichst ihn, ohne ungedeckt vorzulaufen. Danach gleich wieder zum Tank." },
+    tf: [["Einen Mitspieler mit wenig Leben rettest du auch, wenn du dafür ungedeckt vorlaufen musst.", false, "Prüffrage 1: Erreichst du ihn, ohne ungedeckt vorzulaufen? Sonst stirbst du vielleicht mit."], ["Nach der Rettung gehst du gleich wieder zum Tank.", true, "Das ist Prüffrage 2."]] },
+  "heal.2": { sit: { s: "Alle in deinem Team haben mehr als 70 % Leben. Dein Team greift einen Gegner an.", o: [["Weiter heilen, sicher ist sicher", false], ["Schaden auf das Ziel deines Teams", true], ["Allein einen anderen Gegner suchen", false]], why: "Wenn alle über etwa 70 % haben, hilft dein Schaden mehr. Fällt jemand unter die Hälfte, heilst du sofort wieder." },
+    tf: [["Wenn alle über etwa 70 % Leben haben, heilst du trotzdem weiter.", false, "Dann machst du Schaden auf das Ziel deines Teams."], ["Fällt jemand unter die Hälfte, heilst du sofort wieder.", true, "Das ist Prüffrage 2."]] },
+  "heal@Vanguard.0": { sit: { s: "Ein Gegner springt hinten auf deine Supports. Du stehst vorne.", o: [["Zurückgehen und die Supports schützen", true], ["Vorne weiterdrücken", false]], why: "Werden deine Supports angegriffen, gehst du zurück und schützt sie. Ohne Heilung hält dein Team nicht lange." },
+    tf: [["Werden deine Supports angegriffen, gehst du zurück und schützt sie.", true, "Das ist die Regel dieser Stufe."], ["Als Tank bleibst du immer ganz vorne.", false, "Werden deine Supports angegriffen, gehst du zurück zu ihnen."]] },
+  "heal@Vanguard.1": { sit: { s: "Gerade kommt kaum Schaden auf dein Team. Deine Schutz-Fähigkeit ist bereit.", o: [["Sie trotzdem gleich einsetzen", false], ["Aufheben und Schaden machen", true]], why: "Die Schutz-Fähigkeit nutzt du, wenn wirklich Schaden kommt. Sonst machst du Schaden." },
+    tf: [["Deine Schutz-Fähigkeit setzt du ein, sobald sie bereit ist.", false, "Nur wenn wirklich Schaden auf dein Team kommt."], ["Kommt echter Schaden auf dein Team, nutzt du deine Schutz-Fähigkeit.", true, "Das ist die Regel dieser Stufe."]] },
+  "heal@Vanguard.2": { sit: { s: "Du drückst nach vorne. Dein Team bleibt hinten stehen.", o: [["Weiter vorgehen, sie kommen schon", false], ["Nicht weiter vor, als dein Team folgen kann", true]], why: "Allein vorne bist du schnell weg. Prüffrage: Ist dein Team hinter dir?" },
+    tf: [["Du gehst nur so weit vor, wie dein Team folgen kann.", true, "Das ist die Regel dieser Stufe."], ["Je weiter vorne der Tank steht, desto besser.", false, "Nur so weit, wie dein Team mitkommt."]] },
+  "heal@Duelist.0": { sit: { s: "Ein Fight beginnt. Dein Team schiesst auf einen Gegner. Du siehst einen anderen Gegner weiter hinten.", o: [["Auf das Ziel deines Teams schiessen", true], ["Den Gegner hinten allein angreifen", false]], why: "Zusammen fällt ein Ziel schneller. Prüffrage: Triffst du dasselbe Ziel?" },
+    tf: [["Im Fight schiesst du auf das Ziel, das dein Team gerade angreift.", true, "Das ist die Regel dieser Stufe."], ["Am meisten hilfst du, wenn du dir ein eigenes Ziel suchst.", false, "Zusammen fällt ein Ziel schneller."]] },
+  "heal@Duelist.1": { sit: { s: "Dein Team steht vorne. Die gegnerischen Supports stehen frei.", o: [["Die gegnerischen Supports angreifen", true], ["Weiter auf den Tank schiessen", false]], why: "Ohne Heilung fällt das Gegnerteam leichter. Prüffrage: Bleibst du in Sichtweite deiner Supports?" },
+    tf: [["Für die gegnerischen Supports darfst du dich weit von deinen Supports entfernen.", false, "Prüffrage 2: Bleibst du dabei in Sichtweite deiner Supports?"], ["Steht dein Team vorne, greifst du die gegnerischen Supports an.", true, "Das ist die Regel dieser Stufe."]] },
+  "heal@Duelist.2": { sit: { s: "Du willst einen bestimmten Gegner angreifen.", o: [["Ansagen, wen du angreifst", true], ["Still angreifen, das Team merkt es schon", false]], why: "Sagst du dein Ziel an, kann jemand mitgehen." },
+    tf: [["Wenn du ein Ziel wählst, sagst du an, wen du angreifst.", true, "Dann kann jemand mitgehen."], ["Ansagen kostet nur Zeit.", false, "Eine kurze Ansage hilft deinem Team, dasselbe Ziel zu treffen."]] },
+  "surv.0": { sit: { s: "Gleich beginnt ein Fight. Du stehst auf einer offenen Fläche, ohne Deckung in der Nähe.", o: [["Einfach mitkämpfen", false], ["Zuerst einen Fluchtweg suchen: Deckung, Team oder Höhe", true]], why: "Wer weiss, wohin er flieht, reagiert schneller." },
+    tf: [["Deinen Fluchtweg suchst du erst, wenn du angegriffen wirst.", false, "Vor dem Fight. Dann reagierst du schneller."], ["Ein Fluchtweg kann Deckung, dein Team oder Höhe sein.", true, "So steht es in der Regel."]] },
+  "surv.1": { sit: { s: "Du hast gerade deinen Escape benutzt. Er klingt ab, der Fight läuft weiter.", o: [["Gleich weit vorne bleiben", false], ["Einen Schritt zurück, näher ans Team", true]], why: "Ohne Escape kannst du schlechter fliehen. Näher am Team bist du sicherer." },
+    tf: [["Während dein Escape abklingt, stehst du näher am Team.", true, "Das ist die Regel dieser Stufe."], ["Ohne Escape ist es egal, wo du stehst.", false, "Gerade dann: einen Schritt weiter hinten und näher am Team."]] },
+  "surv.2": { sit: { s: "Du hast keinen Escape mehr und wenig Leben. Ein Gegner vor dir ist fast tot.", o: [["Noch schnell den Kill holen", false], ["Sofort zurückgehen", true]], why: "Ohne Fluchtweg gehst du sofort zurück, statt noch schnell etwas zu versuchen." },
+    tf: [["Du gehst zurück, bevor du fast tot bist.", true, "Das ist Prüffrage 2."], ["Ist ein Gegner fast tot, lohnt sich jedes Risiko.", false, "Ohne Fluchtweg gehst du sofort zurück."]] },
+  "eult.0": { sit: { s: "Das Match beginnt. Im Gegnerteam sind mehrere Helden mit starken Ults.", o: [["Auf alle gleichzeitig achten", false], ["Die gefährlichste aussuchen und merken, wann sie zuletzt kam", true]], why: "Eine Ult im Blick schaffst du. Auf alle gleichzeitig zu achten, überfordert." },
+    tf: [["Du merkst dir, wann die gefährlichste gegnerische Ult zuletzt kam.", true, "Das ist die Regel dieser Stufe."], ["Auf gegnerische Ults reagierst du erst, wenn sie kommen.", false, "Wer weiss, dass sie bald kommen kann, ist vorbereitet."]] },
+  "eult.1": { sit: { s: "Du hörst die Ult eines Gegners.", o: [["Erst fertig heilen, dann schauen", false], ["Sofort in Deckung oder Escape", true]], why: "Sofort raus, dabei nahe am Team bleiben." },
+    tf: [["Bei einer gegnerischen Ult gehst du in Deckung, auch weit weg vom Team.", false, "In Deckung ja, aber nahe am Team bleiben."], ["Hörst oder siehst du eine gegnerische Ult, reagierst du sofort.", true, "Das ist die Regel dieser Stufe."]] },
+  "eult.2": { sit: { s: "Deine Ult ist bereit. Ein Gegner kann sie kontern und hat seinen Konter noch nicht benutzt.", o: [["Jetzt zünden", false], ["Warten, bis sein Konter weg ist", true]], why: "Sonst kontert er deine Ult, und sie ist verschenkt." },
+    tf: [["Kann ein Gegner deine Ult kontern, zündest du deine erst, wenn seine weg ist.", true, "Das ist die Regel dieser Stufe."], ["Wer zuerst zündet, gewinnt den Fight.", false, "Nicht, wenn ein Gegner deine Ult kontern kann. Dann zuerst seine abwarten."]] },
+  "dmg.0": { sit: { s: "Alle haben über 70 % Leben. Dein Team schiesst auf einen Gegner. Ein anderer Gegner steht hinter Deckung.", o: [["Auf das Ziel deines Teams", true], ["Auf den Gegner hinter Deckung", false], ["Weiter heilen", false]], why: "Braucht niemand Heilung, triffst du mit deinem Team dasselbe Ziel. So fällt es schneller." },
+    tf: [["Braucht niemand Heilung, schiesst du auf das Ziel deines Teams.", true, "Das ist die Regel dieser Stufe."], ["Als Support machst du nie Schaden.", false, "Wenn alle über etwa 70 % haben, hilft dein Schaden dem Team."]] },
+  "dmg.1": { sit: { s: "Ein gegnerischer Support steht frei. Du triffst ihn von deiner Position aus.", o: [["Ihn angreifen", true], ["Vorlaufen, um näher zu sein", false], ["Ihn nicht beachten", false]], why: "Er ist ein lohnendes Ziel. Prüffrage: Schiesst du aus deiner sicheren Position?" },
+    tf: [["Für ein lohnendes Ziel läufst du vor.", false, "Nur wenn du es aus deiner sicheren Position triffst."], ["Ein angeschlagener Gegner, der frei steht, ist ein gutes Ziel.", true, "Das ist die Regel dieser Stufe."]] },
+  "dmg.2": { sit: { s: "Ein Gegner mit wenig Leben flieht um die Ecke.", o: [["Hinterher, er ist fast tot", false], ["Stehen bleiben und beim Team bleiben", true]], why: "Wer nachläuft, steht schnell allein bei den Gegnern." },
+    tf: [["Einem fliehenden Gegner läufst du nicht nach.", true, "Das ist die Regel dieser Stufe."], ["Ein fast toter Gegner ist jedes Risiko wert.", false, "Du bleibst beim Team. Allein bei den Gegnern bist du selbst schnell weg."]] },
+  "swap.0": { sit: { s: "Im Gegnerteam ist ein Held, der laut der Liste deinen Helden kontert. Bisher hat er dich aber kaum erwischt.", o: [["Sofort wechseln", false], ["Bleiben und prüfen, ob er dir wirklich zusetzt", true]], why: "Prüffrage 2: Setzt er dir gerade wirklich zu? Ein Konter auf dem Papier ist noch kein Grund zu wechseln." },
+    tf: [["Ist ein Konter im Gegnerteam, musst du sofort wechseln.", false, "Zuerst prüfst du, ob er dir wirklich zusetzt."], ["Siehst du das Gegnerteam, prüfst du, ob ein Konter deines Helden dabei ist.", true, "Das ist die Regel dieser Stufe."]] },
+  "swap.1": { sit: { s: "Ihr habt zwei Fights verloren. Du bist beide Male allein vorne gestorben.", o: [["Den Helden wechseln", false], ["Die Position ändern, nicht den Helden", true]], why: "Liegt es an Position oder Ults, löst ein Wechsel das nicht." },
+    tf: [["Nach zwei verlorenen Fights fragst du dich zuerst nach dem Grund.", true, "Das ist die Regel dieser Stufe."], ["Ein Wechsel löst jedes Problem.", false, "Liegt es an Position oder Ults, hilft ein Wechsel nicht."]] },
+  "swap.2": { sit: { s: "Du willst wechseln. Deine Ult ist über 50 % geladen, gerade läuft ein Fight.", o: [["Mitten im Fight wechseln", false], ["Fight fertig spielen, Ult nutzen, in der Pause wechseln", true]], why: "Du wechselst in einer Pause zwischen zwei Fights. Ist die Ult über 50 %, setzt du sie vorher ein." },
+    tf: [["Ein neuer Held bekommt mindestens zwei Fights.", true, "Das ist Prüffrage 2."], ["Du wechselst am besten mitten im Fight.", false, "In einer Pause zwischen zwei Fights."]] },
+  "dive.0": { sit: { s: "Das Gegnerteam hat einen Diver. Du stehst seitlich, weit weg von deinem Tank.", o: [["So bleiben", false], ["Hinter den Tank stellen, damit der Diver erst an ihm vorbei muss", true]], why: "Steht dein Tank oder ein Mitspieler zwischen dir und dem Diver, kommt er schlechter an dich heran." },
+    tf: [["Gegen Diver stehst du so, dass sie erst an deinem Tank vorbei müssen.", true, "Das ist die Regel dieser Stufe."], ["Gegen Diver stehst du am besten allein ganz hinten.", false, "Allein bist du ein leichtes Ziel. Zwischen dir und dem Diver soll dein Tank oder ein Mitspieler stehen."]] },
+  "dive.1": { sit: { s: "Ein Diver springt dich an. Du hast noch viel Leben.", o: [["Erst mal weiter heilen", false], ["Sofort Escape und zum Team", true]], why: "Sofort, nicht erst bei halbem Leben, und Richtung Team." },
+    tf: [["Deinen Escape nutzt du erst bei halbem Leben.", false, "Sofort, wenn der Diver dich anspringt."], ["Nach dem Escape läufst du Richtung Team.", true, "Das ist Prüffrage 2."]] },
+  "dive.2": { sit: { s: "Dein anderer Support wird von einem Diver angesprungen.", o: [["Weiter den Tank heilen", false], ["Den Diver pingen und dem Support helfen", true]], why: "Zu zweit wehrt ihr den Diver eher ab." },
+    tf: [["Wird dein anderer Support angesprungen, pingst du den Diver und hilfst.", true, "Das ist die Regel dieser Stufe."], ["Dein anderer Support muss sich allein wehren.", false, "Zu zweit wehrt ihr den Diver eher ab."]] },
+  "dive@X.2": { sit: { s: "Ein Diver springt hinten deine Supports an.", o: [["Den Diver pingen und zu deinen Supports gehen", true], ["Vorne weiterspielen", false]], why: "Ohne Supports hält dein Team nicht lange." },
+    tf: [["Springt ein Diver deine Supports an, pingst du ihn und hilfst ihnen.", true, "Das ist die Regel dieser Stufe."], ["Um Diver hinten kümmern sich die Supports selbst.", false, "Du gehst zu ihnen und hilfst."]] },
+  "tu.0": { sit: { s: "Das Match lädt. Ein Held in deinem Team ist ein Team-Up-Partner deines Helden.", o: [["Gleich losspielen", false], ["Prüfen, ob das passende Team-Up gewählt ist", true]], why: "Prüffrage 2: Hast du das passende Team-Up gewählt?" },
+    tf: [["Beim Laden prüfst du, ob ein Team-Up-Partner in deinem Team ist.", true, "Das ist die Regel dieser Stufe."], ["Ob ein Partner im Team ist, schaust du erst im Fight nach.", false, "Du prüfst es schon beim Laden, in der Liste unten."]] },
+  "tu.1": { sit: { s: "Dein Partner ist im Team. Ein neuer Fight beginnt.", o: [["Das Team-Up bewusst einsetzen", true], ["Es für den letzten Fight aufheben", false]], why: "Du setzt es in jedem Fight einmal bewusst ein." },
+    tf: [["Du setzt das Team-Up in jedem Fight einmal bewusst ein.", true, "Das ist die Regel dieser Stufe."], ["Dein Partner muss nicht wissen, wann du es einsetzt.", false, "Prüffrage 2: Weiss dein Partner, wann du es einsetzt?"]] },
+  "tu.2": { sit: { s: "Deine Ult und die eines Mitspielers sind beide bereit.", o: [["Ansagen und im selben Moment zünden", true], ["Jeder zündet, wann er will", false]], why: "Zusammen gezündet wirken Ults stärker. Aber: Zwei defensive Ults im selben Fight braucht es oft nicht." },
+    tf: [["Zwei defensive Ults im selben Fight sind immer besser als eine.", false, "Eine reicht oft. Die zweite hebt ihr für den nächsten Fight auf."], ["Ults, die ihr zusammen zündet, sagt ihr vorher an.", true, "Prüffrage 1: Habt ihr es vorher abgemacht?"]] },
+  "maps.0": { sit: { s: "Das Match lädt.", o: [["Gleich loslaufen", false], ["Karte und Modus nennen und eine sichere Position am ersten Punkt suchen", true]], why: "Wer die Karte kennt, steht am ersten Punkt schneller richtig." },
+    tf: [["Beim Laden sagst du dir Karte und Modus.", true, "Das ist die Regel dieser Stufe."], ["Deine Position am ersten Punkt suchst du erst, wenn der Fight läuft.", false, "Vorher, beim Laden."]] },
+  "maps.1": { sit: { s: "Du respawnst. Der schnellste Weg führt allein an den Gegnern vorbei.", o: [["Den schnellsten Weg nehmen", false], ["Einen sicheren Weg nehmen und mit jemandem zusammen ankommen", true]], why: "Allein in die Gegner zu laufen, kostet oft gleich das nächste Leben." },
+    tf: [["Nach dem Respawn nimmst du immer den kürzesten Weg.", false, "Einen Weg, auf dem du nicht allein in die Gegner läufst."], ["Am besten kommst du zusammen mit jemandem an.", true, "Das ist Prüffrage 2."]] },
+  "maps.2": { sit: { s: "Die nächste Karte läuft bei dir bisher schlecht.", o: [["Spielen wie immer", false], ["Vorher ihren Tipp lesen und ausprobieren", true]], why: "Mit dem Tipp zur Karte probierst du etwas Neues aus." },
+    tf: [["Auf einer schwachen Karte liest du vorher ihren Tipp.", true, "Das ist die Regel dieser Stufe."], ["Eine schwache Karte ist Pech, da kann man nichts machen.", false, "Mit dem Tipp zur Karte probierst du etwas Neues aus."]] },
+  "fight.0": { sit: { s: "Zwei Mitspieler sind tot. Ihr seid in Unterzahl.", o: [["Allein reingehen und helfen", false], ["Warten, bis ihr wieder zusammen seid", true]], why: "Allein reinzugehen heisst oft: noch einer weniger." },
+    tf: [["In Unterzahl wartest du auf dein Team.", true, "Das ist die Regel dieser Stufe."], ["In Unterzahl musst du schnell allein rein, um zu helfen.", false, "Allein reinzugehen heisst oft: noch einer weniger."]] },
+  "fight.1": { sit: { s: "Die Gegner haben ihre Ults lange nicht benutzt. Eure Ults sind leer.", o: [["Trotzdem angreifen", false], ["Zusammen zurückziehen", true]], why: "Mit einem Ult-Nachteil lauft ihr sonst in ihre Ults." },
+    tf: [["Haben die Gegner wohl ihre Ults und ihr nicht, zieht ihr euch zusammen zurück.", true, "Das ist die Regel dieser Stufe."], ["Beim Rückzug läuft jeder für sich.", false, "Zusammen zurück, nicht einzeln."]] },
+  "fight.2": { sit: { s: "Ihr habt einen Fight gewonnen. Die Gegner sind noch nicht zurück.", o: [["Stehen bleiben und abwarten", false], ["Sofort zusammen vorgehen", true]], why: "Jetzt seid ihr mehr. Wartet ihr, ist der Vorteil weg." },
+    tf: [["Nach einem gewonnenen Fight geht ihr sofort vor.", true, "Das ist die Regel dieser Stufe."], ["Nach einem Sieg wartet ihr, bis die Gegner zurück sind.", false, "Dann ist euer Vorteil weg."]] },
+  "comm.0": { sit: { s: "Ein Fight beginnt. Deine Ult ist bereit.", o: [["Nichts sagen", false], ["Kurz ansagen: «Ult bereit»", true], ["Lang erklären, was alle tun sollen", false]], why: "Eine kurze Ansage pro Fight reicht." },
+    tf: [["Pro Fight sagst du eine Sache, kurz.", true, "Das ist die Regel dieser Stufe."], ["Je mehr du ansagst, desto besser.", false, "Eine kurze Ansage reicht. Zu viel lenkt ab."]] },
+  "comm.1": { sit: { s: "Ein Fight ist verloren. Jemand im Team ist sauer.", o: [["Sagen, wer schuld war", false], ["Ruhig fragen: «Zurück oder weiter?»", true]], why: "Ein ruhiger, kurzer Satz ohne Vorwurf bringt euch zum nächsten Plan." },
+    tf: [["Nach einem verlorenen Fight sagst du, wer den Fehler gemacht hat.", false, "Ein ruhiger, kurzer Satz ohne Vorwurf hilft mehr."], ["Nach dem Fight fragst du: «Zurück oder weiter?»", true, "Das ist die Regel dieser Stufe."]] },
+  "comm.2": { sit: { s: "Du hast zwei Niederlagen in Folge.", o: [["Sofort das nächste Ranked", false], ["5 Minuten Pause", true]], why: "Eine kurze Pause unterbricht den Ärger." },
+    tf: [["Nach zwei Niederlagen in Folge machst du 5 Minuten Pause.", true, "Das ist die Regel dieser Stufe."], ["Nach drei Niederlagen in Folge spielst du Ranked weiter, bis du gewinnst.", false, "Nach drei Niederlagen in Folge beendest du Ranked für heute."]] },
+  "mech.0": { sit: { s: "Du heilst gerade und wirst beschossen.", o: [["Stehen bleiben, damit du besser triffst", false], ["In Bewegung bleiben, auch beim Heilen", true]], why: "Wer stillsteht, ist leicht zu treffen. Nie länger als 2 Sekunden stillstehen." },
+    tf: [["Wirst du beschossen, stehst du nie länger als 2 Sekunden still.", true, "Das ist die Regel dieser Stufe."], ["Beim Heilen darfst du stillstehen.", false, "Auch beim Heilen bleibst du in Bewegung."]] },
+  "mech.1": { sit: { s: "Ein Diver kann jederzeit kommen. Deine Fähigkeiten sind alle bereit.", o: [["Alle gleich einsetzen", false], ["Nacheinander einsetzen und den Escape aufheben", true]], why: "Kommt der Diver, brauchst du deinen Escape noch." },
+    tf: [["Deinen Escape hebst du auf, wenn ein Diver kommen kann.", true, "Das ist die Regel dieser Stufe."], ["Am besten setzt du alle Fähigkeiten gleichzeitig ein.", false, "Dann hast du keine mehr, wenn der Diver kommt."]] },
+  "mech.2": { sit: { s: "Dein Mitspieler läuft seitlich. Du willst ihn heilen.", o: [["Genau dorthin zielen, wo er jetzt ist", false], ["Dorthin zielen, wo er gleich ist", true]], why: "Bei Bewegung hältst du vor." },
+    tf: [["Bei einem Mitspieler in Bewegung hältst du vor.", true, "Das ist die Regel dieser Stufe."], ["Schnelles Hin- und Herreissen des Fadenkreuzes trifft am besten.", false, "Die Regel sagt: das Fadenkreuz ruhig ziehen."]] },
+  "mech@X.0": { sit: { s: "Du schiesst und wirst selbst beschossen.", o: [["Stehen bleiben, damit du besser triffst", false], ["In Bewegung bleiben, auch beim Schiessen", true]], why: "Wer stillsteht, ist leicht zu treffen. Nie länger als 2 Sekunden stillstehen." },
+    tf: [["Wirst du beschossen, stehst du nie länger als 2 Sekunden still.", true, "Das ist die Regel dieser Stufe."], ["Beim Schiessen darfst du stillstehen.", false, "Auch beim Schiessen bleibst du in Bewegung."]] },
+  "mech@X.2": { sit: { s: "Ein Gegner läuft seitlich vor dir.", o: [["Genau dorthin zielen, wo er jetzt ist", false], ["Dorthin zielen, wo er gleich ist", true]], why: "Bei Bewegung hältst du vor." },
+    tf: [["Bei einem Gegner in Bewegung hältst du vor.", true, "Das ist die Regel dieser Stufe."], ["Schnelles Hin- und Herreissen des Fadenkreuzes trifft am besten.", false, "Die Regel sagt: das Fadenkreuz ruhig ziehen."]] },
+  "pos.0": { sit: { s: "Ein Fight beginnt. Du siehst deinen Tank nicht mehr.", o: [["Einfach weiterspielen", false], ["So stellen, dass du den Tank siehst und Deckung neben dir hast", true]], why: "Siehst du deinen Tank, weisst du, wo der Fight ist. Deckung einen Schritt neben dir rettet dich, wenn es eng wird." },
+    tf: [["Im Fight siehst du deinen Tank und hast Deckung einen Schritt neben dir.", true, "Das ist die Grundregel aus den ersten Tagen."], ["Deckung suchst du erst, wenn du angegriffen wirst.", false, "Sie soll schon vorher einen Schritt neben dir sein."]] },
+  "pos@Vanguard.0": { sit: { s: "Ein Fight beginnt. Dein Team ist noch hinter der Ecke, du stehst allein vorne.", o: [["Allein weiter nach vorne gehen", false], ["Kurz warten, bis dein Team hinter dir ist, nahe an Deckung", true]], why: "Vorne bist du Schutz für dein Team. Allein vorne bist du nur ein Ziel. Deckung in der Nähe gibt dir eine Pause, wenn dein Schild oder deine Leben knapp werden." },
+    tf: [["Als Tank stehst du vor deinem Team und hast Deckung in der Nähe.", true, "So schützt du dein Team und kannst dich trotzdem kurz zurückziehen."], ["Deckung brauchst du als Tank nicht, du hast ja viel Leben.", false, "Auch viel Leben ist irgendwann weg. Deckung in der Nähe rettet dich."]] },
+  "pos@X.0": { sit: { s: "Ein Fight beginnt. Du suchst dir einen Winkel und verlierst dein Team aus den Augen.", o: [["Weiter um die Gegner herumlaufen", false], ["Zurück in Sichtweite deines Teams, mit Deckung neben dir", true]], why: "Siehst du dein Team, kann es dir helfen, und deine Supports erreichen dich. Deckung einen Schritt neben dir rettet dich, wenn es eng wird." },
+    tf: [["Im Fight bleibst du in Sichtweite deines Teams und hast Deckung neben dir.", true, "So kommen Hilfe und Heilung bei dir an."], ["Einen guten Winkel suchst du, auch wenn du dein Team dabei nicht mehr siehst.", false, "Ohne Sicht zum Team bist du allein, und allein fällst du schnell."]] },
+  "comp.0": { sit: { s: "Im Gegnerteam sind mehrere Helden, die schnell auf deine hinteren Mitspieler springen.", o: [["Dive", true], ["Poke", false], ["Brawl", false]], why: "Springen Gegner auf die hinteren Mitspieler, nennt man das Dive (Lexikon L10)." },
+    tf: [["Siehst du das Gegnerteam, fragst du dich: Dive, Poke oder Brawl?", true, "Das ist die Grundregel aus den ersten Tagen."], ["Welchen Stil das Gegnerteam spielt, ist egal.", false, "Der Stil sagt dir, wie du stehen und welchen Helden du spielen solltest."]] }
+};
+FOKUS_Q["dmg@X.0"] = FOKUS_Q["heal@Duelist.0"];
+FOKUS_Q["dmg@X.2"] = { sit: FOKUS_Q["dmg.2"].sit, tf: [FOKUS_Q["dmg.2"].tf[0], ["Ein fast toter Gegner ist jedes Risiko wert.", false, "Du bleibst beim Team. Allein bei den Gegnern bist du selbst schnell weg."]] };
+// Reihenfolge legen: pro Thema die Schritte in der richtigen Reihenfolge (aus den drei Stufen des Themas)
+const FOKUS_ORD = {
+  ult: { q: "Deine Ult von Anfang bis Ende:", s: ["Ult ist bereit", "Ansagen oder pingen", "Prüfen: Läuft der Fight noch? Stehst du sicher?", "Zünden, wenn dein Team mitgeht"], why: "Erst ansagen, damit dein Team planen kann. Dann prüfen, dann zünden." },
+  heal: { q: "Mehrere Mitspieler verlieren Leben. Was prüfst du der Reihe nach?", s: ["Ist jemand fast tot und noch zu retten? Dann ihn.", "Sonst: Trägt der Tank den Fight? Dann den Tank.", "Sind alle über etwa 70 %? Dann Schaden."], why: "Wer noch zu retten ist, kommt vor allen anderen. Danach der Tank. Braucht niemand Heilung, machst du Schaden." },
+  surv: { q: "Überleben im Fight, der Reihe nach:", s: ["Vor dem Fight: Fluchtweg suchen", "Escape benutzt: einen Schritt zurück, näher ans Team", "Kein Weg mehr raus: sofort zurück"], why: "Zuerst kennst du deinen Weg raus. Ohne Escape stehst du näher am Team. Ist kein Weg mehr da, gehst du sofort." },
+  eult: { q: "Gegnerische Ults, der Reihe nach:", s: ["Match beginnt: die gefährlichste Gegner-Ult aussuchen", "Ihre Ult kommt: sofort in Deckung", "Ihre Ult ist weg: jetzt deine zünden"], why: "Erst im Blick haben, dann ausweichen, dann deine Ult, wenn ihr Konter weg ist." },
+  dmg: { q: "Wen du angreifst, der Reihe nach:", s: ["Braucht jemand Heilung? Dann zuerst heilen.", "Sonst: auf das Ziel deines Teams", "Steht ein Support frei? Dann ihn", "Er flieht: nicht nachlaufen"], why: "Heilen geht vor. Danach Schaden auf das Ziel des Teams oder ein lohnendes Ziel, aber ohne ihm nachzulaufen." },
+  swap: { q: "Wechseln mit Plan, der Reihe nach:", s: ["Gegnerteam ansehen: Ist ein Konter dabei?", "Zwei Fights verloren: den Grund suchen", "Wechseln: in der Pause, Ult vorher nutzen", "Neuer Held: mindestens zwei Fights"], why: "Erst erkennen, dann den Grund suchen. Gewechselt wird in der Pause, und der neue Held bekommt Zeit." },
+  dive: { q: "Gegen Diver, der Reihe nach:", s: ["Match: Welche Gegner sind Diver?", "Hinter den Tank stellen", "Angesprungen: sofort Escape", "Zum Team laufen"], why: "Wer die Diver kennt, steht richtig. Springt einer trotzdem, reagierst du sofort und läufst zum Team." },
+  tu: { q: "Team-Ups und Ult-Kombos, der Reihe nach:", s: ["Match lädt: Partner prüfen", "Jeder Fight: Team-Up einmal bewusst", "Beide Ults bereit: ansagen", "Im selben Moment zünden"], why: "Erst den Partner kennen, dann das Team-Up nutzen. Ults zusammen klappen nur mit Ansage." },
+  maps: { q: "Karte und Modus, der Reihe nach:", s: ["Match lädt: Karte und Modus nennen", "Sichere Position am ersten Punkt", "Nach dem Respawn: sicherer Weg zurück"], why: "Wer die Karte kennt, steht am ersten Punkt richtig und kommt nach dem Respawn sicher zurück." },
+  fight: { q: "Ein Fight von Anfang bis Ende:", s: ["Ihr seid weniger: warten, bis alle da sind", "Alle da: zusammen rein", "Fight gewonnen: sofort vor", "Gegner kommen mit Ults zurück: zusammen zurück"], why: "Ihr kämpft zusammen, nutzt den Vorteil nach dem Sieg und zieht euch bei einem Ult-Nachteil zusammen zurück." },
+  comm: { q: "Ansagen und ruhig bleiben, der Reihe nach:", s: ["Fight beginnt: eine kurze Ansage", "Fight verloren: ruhig «Zurück oder weiter?»", "Zwei Niederlagen in Folge: 5 Minuten Pause", "Drei Niederlagen in Folge: Ranked für heute beenden"], why: "Im Fight kurz ansagen, danach ruhig bleiben. Läuft es länger nicht, hilft eine Pause." }
+};
+// Brücke: was ein Thema vom Stoff davor braucht. Sitzt das noch nicht (weniger als 75 % «Ja» oder zu wenig Tipps), kommt es am ersten Tag des Themas in Block 3.
+const FOKUS_PRE = { ult: "pos.0", heal: "pos.0", surv: "heal.1", eult: "ult.0", dmg: "heal.2", swap: "comp.0", dive: "surv.0", tu: "ult.1", maps: "pos.0", fight: "eult.0", comm: "tu.2", mech: "dive.1" };
 (function fokusBuild() {
   if (PLAN.days.length !== 2 * PLAN_OLD_N || PLAN.days[FOKUS_FROM - 1].fokus) return;
   const days = PLAN.days.slice(0, FOKUS_FROM - 1), phOf = n => n <= 59 ? 2 : n <= 80 ? 3 : n <= 101 ? 4 : 5;
   const mk = (n, fokus, L, t) => ({ n, base: 100 + n, fokus, phase: phOf(n), mode: "", kennzahlen: false, l: [...new Set(L)], d: [], intro: [], title: t, heute: "",
     steps: [{ key: "start", label: "Start (1 Min)", t: "Eine Frage aus dem Kopf: zuerst selbst antworten, dann aufdecken." },
-      { key: "b1", label: "Deine Aufgabe", t: "Spiel deine Matches mit der einen Aufgabe. Nach jedem Match tippst du: Ja, Teilweise oder Nein." }] });
+      { key: "b1", label: "Block 1", t: "Hauptthema: deine Aufgabe. Nach jedem Match tippst du: Ja, Teilweise oder Nein." },
+      { key: "b2", label: "Block 2", t: "Gleiches Thema, neuer Dreh: ohne Hilfe, mit einem anderen Main oder zusammen mit der Stufe davor." },
+      { key: "b3", label: "Block 3", t: "Challenge, Wiederholung, Brücke oder Mischen." }] });
   const refL = r => FOKUS_TH[r.split(".")[0]].L;
   FOKUS_WEEKS.forEach((th, w) => {
     const T = FOKUS_TH[th], n0 = FOKUS_FROM + 7 * w;
@@ -15826,7 +16035,7 @@ function brBlockCheck(rule, ms, full) {
 const brMiss = (n, key, m) => brRules(n, key).filter(r => brCheck(r, m) === false);
 // Stufe «Streng»: Matches mit verpasster Regel zählen nicht. Der Reihe nach, weil ein ausgelassenes Match die Blöcke der späteren verschiebt.
 function brStrictFilter(n, ms) {
-  if (!(n >= 1 && n <= PLAN_N) || brLevel(n) < 3) return ms;
+  if (!(n >= 1 && n <= PLAN_N) || brLevel(n) < 3 || fokusOf(n)) return ms;   // Fokus-Tage haben keine Block-Regeln
   return blockSeq(ms, blockKeysOf(n), blockMatches(n), n, (m, key) => brMiss(n, key, m).length > 0).out.filter(e => !e.dropped).map(e => e.x);
 }
 // Matches eines Blocks (wie im Review und bei «Dein nächstes Match» gezählt). Pro Plantag einmal berechnet, bis sich etwas ändert.
@@ -15843,7 +16052,7 @@ function brBlockMatches(n, key) {
 }
 // Stufe «Streng»: Matches des Tages, die wegen einer verpassten Regel nicht zählen, mit dem Block, in dem sie gezählt hätten
 function brDropped(n, key) {
-  if (brLevel(n) < 3) return [];
+  if (brLevel(n) < 3 || fokusOf(n)) return [];
   brBlockMatches(n, key);
   const M = brMemo.byN[n];
   if (!M._dropped) {
@@ -15854,7 +16063,7 @@ function brDropped(n, key) {
   return M._dropped.filter(x => x.key === key);
 }
 function brStatus(n, key) {
-  const rules = brRules(n, key), ms = brBlockMatches(n, key), full = ms.length >= blockMatches(n);
+  const rules = brRules(n, key), ms = brBlockMatches(n, key), full = ms.length >= bSz(blockSizes(n), Math.max(0, blockKeysOf(n).indexOf(key)));
   return rules.map(r => {
     const b = brBlockCheck(r, ms, full);
     if (b !== undefined) return { r, block: true, ok: b };
@@ -16583,19 +16792,6 @@ function fokusHero(n, i) {
   if (st.hero && heroByName(st.hero)) return st.hero;
   return mains.length ? mains[f.slot % mains.length] : "";
 }
-// Bewertungen aus deinen Tipps nach dem Match: pro Thema Ja / Teilweise / Nein (nur Themen- und Misch-Tage, damit die letzten Tage stabil bleiben)
-function fokusVotes(upTo) {
-  const out = {};
-  (state.matches || []).forEach(m => {
-    const q = m.qn && m.qn.step; if (!q || !q.k) return;
-    const [nn, bk, ii] = String(q.k).split(":"), n = +nn, f = fokusOf(n);
-    if (!f || f.end || (upTo && n > upTo)) return;
-    const refs = fokusRefs(n), ref = bk === "b1" ? refs[+ii] || refs[0] : refs[0], th = String(ref).split(".")[0];
-    const o = out[th] || (out[th] = { ja: 0, teils: 0, nein: 0, refs: {} });
-    if (q.v in o) { o[q.v]++; const r = o.refs[ref] || (o.refs[ref] = { ja: 0, teils: 0, nein: 0 }); r[q.v]++; }
-  });
-  return out;
-}
 const fokusRate = o => { const t = o.ja + o.teils + o.nein; return t ? (o.ja + o.teils / 2) / t : NaN; };
 function fokusWeakRefs(k) {
   const v = fokusVotes(FOKUS_FROM + 7 * FOKUS_WEEKS.length - 1), list = [];
@@ -16627,14 +16823,338 @@ function fokusHeute(n) {
   return FOKUS_END.find(x => x.kind === f.end).heute;
 }
 function fokusRetitle() { PLAN.days.forEach(d => { if (d.fokus) { d.title = fokusTitle(d.n); d.heute = fokusHeute(d.n); } }); }
-// Block-Aufgaben für «Dein nächstes Match», Notiz und Review: ein Abschnitt pro Aufgabe, Zusatz-Matches (b4) behalten die erste Aufgabe
+// ---------- Fokus-Blöcke: 3 Blöcke mit 3 bis 5 Matches, Fragen, Challenges, Punkte ----------
+// Wunsch der Nutzerin (01.01.2027): 4 Matches pro Tag waren ihr zu wenig, «3 Blöcke waren gut, aber pro Block nur 5 Matches maximal». Je nachdem, wie es
+// läuft, mehr oder weniger Matches; das Hauptthema bleibt, aber Abwechslung in den Blöcken (Wiederholung, Challenge, kreative Ideen); alles baut aufeinander
+// auf; interaktiv, mit Spass, «nicht etwas 100 Mal durchlaufen». Darum:
+// - Block 1 Hauptthema. Block 2 gleiches Thema mit neuem Dreh: ohne Hilfe (Hilfen ausblenden, Jiménez-Díaz et al. 2020), anderer Main (Übertragen) oder
+//   zusammen mit der Stufe davor. Block 3 wechselt: Brücke (was das Thema vom Stoff davor braucht, nur wenn es noch wackelt), Wiederholung (nur was bei dir
+//   wackelt), Mischen oder Challenge.
+// - Länge nach deinen Tipps: neu 4; oft «Nein» 5; oft «Ja» 3. Block 2 und 3 richten sich nach dem Block davor. Die App sagt dazu, warum.
+// - Vor jedem Block eine Frage, nie zweimal dieselbe Art hintereinander: Situation, Richtig oder falsch, Reihenfolge legen, Tipp abgeben.
+// - Challenges (du wählst aus drei): nur mit Zahlen, die die App kennt (Abgleich, deine Tipps, Rivals Vision), sonst deine Tipps oder Bingo.
+// - Punkte gibt es fürs Spielen, für Tipps, Fragen und Challenges, nie nur für perfekte Matches. Einen Tag zu wiederholen bringt nichts.
+// Das alles ist Selbstauskunft plus Zahlen aus dem Abgleich, keine Messung. Dass es für Marvel Rivals wirkt, ist nicht belegt.
+var FK_MEMO = new Map(), fkMemoOn = false;
+function fkM(key, fn) {
+  if (!fkMemoOn) { fkMemoOn = true; setTimeout(() => { FK_MEMO.clear(); fkMemoOn = false; }, 0); }
+  if (FK_MEMO.has(key)) return FK_MEMO.get(key);
+  const v = fn(); FK_MEMO.set(key, v); return v;
+}
+const FK_MIN = 3, FK_DEF = 4, FK_MAX = 5;
+const fkSizeFrom = rate => !isFinite(rate) ? FK_DEF : rate < 0.5 ? FK_MAX : rate >= 0.75 ? FK_MIN : FK_DEF;
+const bSz = (B, i) => Array.isArray(B) ? B[Math.max(0, Math.min(i, B.length - 1))] : B;
+const bCum = (B, i) => { let s = 0; for (let j = 0; j < i; j++) s += bSz(B, j); return s; };
+function blockSizes(n) { return n && fokusOf(n) ? fokusSizes(n).s : blockMatches(n); }
+// Tipp eines Matches oder einer Notiz: «ja», «teils», «nein» oder leer
+const fkV = x => { if (!x) return ""; const q = (x.qn && x.qn.step) || x.step; if (q && q.v) return q.v; const fx = x.fx; if (fx) { const k = Object.keys(fx).find(k => k.startsWith("step:")); if (k) return fx[k] || ""; } return ""; };
+function fkRate(list) { const o = { ja: 0, teils: 0, nein: 0 }; list.forEach(x => { const v = fkV(x); if (v in o) o[v]++; }); const n = o.ja + o.teils + o.nein; return Object.assign(o, { n, rate: n ? (o.ja + o.teils / 2) / n : NaN }); }
+// Matches und Notizen eines Fokus-Tages, nach Zeit: am laufenden Tag wie «Dein nächstes Match», sonst die Matches mit einem Tipp für diesen Tag
+function fkItems(n) {
+  return fkM("it:" + n, () => {
+    const st = dayGet(n);
+    if (n === planDay() && !st.done) return planItemsToday(n);
+    const mine = (state.matches || []).filter(m => m.qn && m.qn.step && String(m.qn.step.k).startsWith(n + ":"));
+    return (mine.length ? mine : st.done ? dayMatches(n).ms : []).slice().sort((a, b) => matchTime(a) - matchTime(b));
+  });
+}
+const fkIsMatch = x => !!x && (state.matches || []).includes(x);
+const fkDayIdx = n => (n - FOKUS_FROM) % 7, fkWeekIdx = n => Math.floor((n - FOKUS_FROM) / 7);
+// Zu welcher Aufgabe ein Tipp gehört: gemerkt beim Tipp (ref), sonst aus dem Tagesaufbau ohne Tipps (der ändert sich nicht)
+function fkRefOfStep(q) {
+  if (q.ref) return q.ref;
+  const [nn, bk, ii] = String(q.k).split(":"), bl = fokusBlocks(+nn, true), b = bl.find(x => x.key === bk) || bl[0];
+  return b ? b.refs[(+ii || 0) % b.refs.length] || b.refs[0] : "";
+}
+// Bewertungen aus deinen Tipps nach dem Match: pro Thema und Aufgabe Ja / Teilweise / Nein (ohne die letzten vier Tage, damit sie stabil bleiben)
+function fokusVotes(upTo, excl) {
+  return fkM(`v:${upTo || 0}:${excl || 0}`, () => {
+    const out = {};
+    (state.matches || []).forEach(m => {
+      const q = m.qn && m.qn.step; if (!q || !q.k) return;
+      const n = +String(q.k).split(":")[0], f = fokusOf(n);
+      if (!f || f.end || (upTo && n > upTo) || n === excl) return;
+      const ref = fkRefOfStep(q), th = String(ref).split(".")[0]; if (!th || !FOKUS_TH[th]) return;
+      const o = out[th] || (out[th] = { ja: 0, teils: 0, nein: 0, refs: {} });
+      if (q.v in o) { o[q.v]++; const r = o.refs[ref] || (o.refs[ref] = { ja: 0, teils: 0, nein: 0 }); r[q.v]++; }
+    });
+    return out;
+  });
+}
+function fkRefStat(ref, upTo, excl) {
+  const v = fokusVotes(upTo, excl), th = String(ref).split(".")[0], r = (v[th] && v[th].refs[ref]) || { ja: 0, teils: 0, nein: 0 }, c = r.ja + r.teils + r.nein;
+  return { ja: r.ja, teils: r.teils, nein: r.nein, n: c, rate: c ? (r.ja + r.teils / 2) / c : NaN };
+}
+// Was bei dir am meisten wackelt (mindestens 2 Tipps, unter 75 % «Ja»), ohne das Thema von heute
+function fkWeakest(n, th) {
+  const v = fokusVotes(n - 1), list = [];
+  Object.entries(v).forEach(([t, o]) => { if (t === th) return; Object.entries(o.refs).forEach(([ref, r]) => { const c = r.ja + r.teils + r.nein; if (c >= 2) list.push({ ref, c, ja: r.ja, rate: (r.ja + r.teils / 2) / c }); }); });
+  return list.filter(x => x.rate < 0.75).sort((a, b) => a.rate - b.rate || b.c - a.c || a.ref.localeCompare(b.ref))[0] || null;
+}
+const FK_TWIST = ["solo", "swap", "combo", "solo", "combo", "swap"];
+const FK_VAR = ["bridge", "chal", "repeat", "chal", "mix", "chal"];
+// Aufbau eines Fokus-Tages: drei Blöcke mit Art, Aufgaben (refs) und Held. stat = ohne Tipps (nur fürs Zuordnen alter Tipps).
+// Am laufenden Tag wird der Aufbau gemerkt (dayGet(n).fk.bl), damit er sich nicht mehr ändert, wenn du später alte Matches bewertest.
+function fokusBlocks(n, stat) {
+  return fkM(`bl:${n}:${stat ? 1 : 0}`, () => {
+    const f = fokusOf(n); if (!f) return [];
+    const mains = fokusMains(), h = fokusHero(n), fr = dayGet(n).fk || {};
+    const other = () => { const i = mains.indexOf(h); return mains.length > 1 ? mains[(i + 1) % mains.length] : ""; };
+    const blk = (key, kind, refs, o) => Object.assign({ key, kind, refs, hero: h, help: true }, o || {});
+    if (!stat && fr.bl && fr.bl.length === 3) return fr.bl.map((x, i) => Object.assign(blk("b" + (i + 1), x.kind, x.refs.slice()), x, { key: "b" + (i + 1), hero: x.kind === "swap" ? other() || h : h }));
+    if (f.th) {
+      const main = `${f.th}.${f.st}`, i = fkDayIdx(n);
+      let tw = FK_TWIST[i]; if (tw === "swap" && !other()) tw = "solo"; if (tw === "combo" && !f.st) tw = "solo";
+      const b2 = tw === "solo" ? blk("b2", "solo", [main], { help: false }) : tw === "swap" ? blk("b2", "swap", [main], { hero: other() }) : blk("b2", "combo", [main], { prev: `${f.th}.${f.st - 1}` });
+      return [blk("b1", "main", [main]), b2, fkVarBlock(n, FK_VAR[i], main, stat)];
+    }
+    if (f.mix) {
+      const th = f.week, own = [0, 1, 2].map(s => `${th}.${s}`), rest = f.mix.filter(r => !r.startsWith(th + "."));
+      return [blk("b1", "mixw", own), blk("b2", "mix", rest.length ? rest : own), fkChalBlock(n, own[0], true)];
+    }
+    const refs = stat ? FOKUS_END.find(x => x.kind === f.end).def.slice() : fokusRefs(n);
+    if (f.end === "pool") return [blk("b1", "pool", ["ult.0"]), blk("b2", "pool", ["ult.0"], { help: false }), fkChalBlock(n, "ult.0", false)];
+    if (f.end === "test") return [blk("b1", "mix", refs), blk("b2", "mix", refs.slice().reverse(), { help: false }), fkChalBlock(n, refs[0], true)];
+    return [blk("b1", "mix", refs.slice(0, 2)), blk("b2", "mix", refs.slice(2).length ? refs.slice(2) : refs), fkChalBlock(n, refs[0], false)];
+  });
+}
+function fkVarBlock(n, kind, main, stat) {
+  const th = main.split(".")[0], h = fokusHero(n), base = { key: "b3", hero: h, help: true };
+  if (kind === "bridge") {
+    const pre = FOKUS_PRE[th], r = pre && !stat ? fkRefStat(pre, n - 1) : null;
+    if (pre && (stat || !(r.n >= 3 && r.rate >= 0.75))) return Object.assign(base, { kind: "bridge", refs: [pre], why: r && r.n ? `bisher ${r.ja} von ${r.n} Mal «Ja»` : "" });
+    kind = "chal";
+  }
+  if (kind === "repeat") {
+    if (stat) return Object.assign(base, { kind: "repeat", refs: [main] });
+    const w = fkWeakest(n, th); if (w) return Object.assign(base, { kind: "repeat", refs: [w.ref], why: `bisher ${w.ja} von ${w.c} Mal «Ja»` });
+    kind = "chal";
+  }
+  if (kind === "mix") { const pool = FOKUS_MIX[fkWeekIdx(n)].filter(r => !r.startsWith(th + ".")); return Object.assign(base, { kind: "mix", refs: [main, ...pool.slice(0, 2)] }); }
+  return fkChalBlock(n, main, false);
+}
+const fkChalBlock = (n, ref, boss) => ({ key: "b3", kind: "chal", refs: [ref], hero: fokusHero(n), help: true, boss: !!boss });
+// Aufbau am laufenden Tag merken
+function fkFreeze(n) {
+  const st = dayGet(n); if (!fokusOf(n) || (st.fk && st.fk.bl)) return;
+  const bl = fokusBlocks(n); if (bl.length !== 3) return;
+  const d = dayEnsure(n); d.fk = Object.assign({}, d.fk, { bl: bl.map(b => { const o = { kind: b.kind, refs: b.refs.slice(), help: b.help }; ["prev", "why", "boss"].forEach(k => { if (b[k] !== undefined) o[k] = b[k]; }); return o; }) });
+  FK_MEMO.clear();
+}
+// ---------- Challenges ----------
+// Nur Ziele, die die App selbst prüfen kann: Tode, Heilung und Schaden aus dem Abgleich, deine Tipps, Bingo (du tippst an), Ult-Momente aus Rivals Vision.
+// Die Schwelle kommt aus deinen eigenen Matches davor (fokusBase: die letzten 30 vor dem Tag, mit demselben Helden, wenn es genug gibt).
+const FK_CHAL = {
+  tod: { name: "Tod-Challenge", size: 4, av: c => c.base.n >= 5 && isFinite(c.base.s.d) && c.base.s.d >= 1,
+    set: c => { const X = Math.max(1, Math.floor(c.base.s.d) - (c.boss ? 1 : 0)); return { X, need: c.size - 1 }; },
+    goal: (c, p) => `In ${p.need} von ${c.size} Matches höchstens ${plural(p.X, "Tod", "Tode")}. Dein Schnitt davor: ${numDe(c.base.s.d.toFixed(1))}.`,
+    mark: (m, p) => typeof m.d !== "number" ? "" : m.d <= p.X ? "ok" : "no" },
+  heal: { name: "Heil-Challenge", size: 4, av: c => c.th === "heal" && myRole() === "Strategist" && c.base.s.timedN >= 5 && c.base.s.heal10 > 0,
+    set: c => ({ X: c.base.s.heal10 * (c.boss ? 1.1 : 1), need: c.size - 1 }),
+    goal: (c, p) => `In ${p.need} von ${c.size} Matches mehr als ${fmtNum(p.X)} Heilung pro 10 Minuten. Das ist ${c.boss ? "etwas über " : ""}dein Schnitt davor.`,
+    mark: (m, p) => { const v = fokusPer10(m, "heal"); return !isFinite(v) ? "" : v > p.X ? "ok" : "no"; } },
+  dmg: { name: "Schaden-Challenge", size: 4, av: c => c.th === "dmg" && c.base.s.timedN >= 5 && c.base.s.dmg10 > 0,
+    set: c => ({ X: c.base.s.dmg10 * (c.boss ? 1.1 : 1), need: c.size - 1 }),
+    goal: (c, p) => `In ${p.need} von ${c.size} Matches mehr als ${fmtNum(p.X)} Schaden pro 10 Minuten. Das ist ${c.boss ? "etwas über " : ""}dein Schnitt davor.`,
+    mark: (m, p) => { const v = fokusPer10(m, "dmg"); return !isFinite(v) ? "" : v > p.X ? "ok" : "no"; } },
+  serie: { name: "Serie", size: 5, av: () => true, set: c => ({ need: c.boss ? 4 : 3 }),
+    goal: (c, p) => `${p.need} Matches hintereinander «Ja» bei der Aufgabe.`, mark: m => { const v = fkV(m); return !v ? "" : v === "ja" ? "ok" : "no"; }, run: true },
+  bingo: { name: "Bingo", size: 4, av: () => true, set: c => ({ need: c.boss ? 2 : 1 }),
+    goal: (c, p) => `Pro Match drei kleine Dinge zum Antippen. Schaffst du ${p.need === 1 ? "in einem Match alle drei" : `in ${p.need} Matches alle drei`}?`, bingo: true },
+  best: { name: "Gegen deine Bestleistung", size: 4, av: c => !!c.best,
+    set: c => ({ need: Math.min(c.size, Math.floor(c.best.ja / c.best.n * c.size) + (c.best.ja >= c.best.n ? 0 : 1)) }),
+    goal: (c, p) => `Dein bester Block in «${fokusTheme(c.th).sh}»: ${c.best.ja} von ${c.best.n} Mal «Ja». ${p.need >= c.size && c.best.ja >= c.best.n ? "Hältst du den Rekord" : `Schaffst du ${p.need} von ${c.size}`}?`,
+    mark: m => { const v = fkV(m); return !v ? "" : v === "ja" ? "ok" : "no"; } },
+  ult: { name: "Ult-Challenge", size: 4, av: c => ["ult", "tu", "eult"].includes(c.th) && (state.matches || []).filter(m => m.rvUlt).length >= 3, set: c => ({ need: c.boss ? 3 : 2 }),
+    goal: (c, p) => `${p.need} Fights, die deine Ult laut Rivals Vision gewinnt. Zählt, sobald du die Screenshots einliest.`, ult: true }
+};
+const FK_CHAL_PREF = { heal: ["heal", "best", "serie"], dmg: ["dmg", "best", "tod"], ult: ["ult", "serie", "best"], tu: ["ult", "bingo", "serie"], eult: ["tod", "ult", "serie"],
+  surv: ["tod", "serie", "best"], dive: ["tod", "bingo", "best"], fight: ["tod", "serie", "bingo"], mech: ["tod", "best", "serie"], comm: ["bingo", "serie", "best"], maps: ["tod", "bingo", "serie"], swap: ["best", "serie", "bingo"] };
+// Bester früherer Block eines Themas (mindestens 3 Tipps)
+function fkBestBlock(n, th) {
+  const g = {};
+  (state.matches || []).forEach(m => { const q = m.qn && m.qn.step; if (!q || !q.k) return; const [nn, bk] = String(q.k).split(":"); if (+nn >= n || !fokusOf(+nn)) return;
+    if (String(fkRefOfStep(q)).split(".")[0] !== th) return; const k = nn + ":" + bk, o = g[k] || (g[k] = { ja: 0, n: 0 }); if (q.v) { o.n++; if (q.v === "ja") o.ja++; } });
+  return Object.values(g).filter(o => o.n >= 3).sort((a, b) => b.ja / b.n - a.ja / a.n || b.n - a.n)[0] || null;
+}
+function fkChalCtx(n, b) {
+  return fkM("cc:" + n, () => {
+    const th = String(b.refs[0]).split(".")[0], items = fkItems(n).filter(fkIsMatch), hero = b.hero || fokusHero(n);
+    const c = { n, th, hero, boss: !!b.boss, base: fokusBase(items, hero), best: fkBestBlock(n, th) };
+    const rot = Object.keys(FK_CHAL), pref = FK_CHAL_PREF[th] || [], order = [...pref, ...rot.slice(n % rot.length), ...rot].filter((x, i, a) => a.indexOf(x) === i);
+    c.offer = order.filter(id => FK_CHAL[id].av(Object.assign({}, c, { size: FK_CHAL[id].size }))).slice(0, 3);
+    const fr = dayGet(n).fk || {};
+    c.id = fr.chal && c.offer.includes(fr.chal) ? fr.chal : c.offer[0];
+    const D = FK_CHAL[c.id]; c.size = Math.min(FK_MAX, D.size + (c.boss && D.size < FK_MAX ? 1 : 0)); c.p = D.set(c); c.name = c.boss ? "Wochen-Boss: " + D.name : D.name; c.goal = D.goal(c, c.p);
+    return c;
+  });
+}
+const fkBingoOf = (n, id) => ((dayGet(n).bingo || {})[id] || []);
+// Stand einer Challenge: have (geschafft), open (noch offen), ok, fail, marks pro Match
+function fkChalEval(n, c, ms) {
+  const D = FK_CHAL[c.id], p = c.p, left = Math.max(0, c.size - ms.length);
+  if (D.bingo) { const full = ms.filter(m => fkBingoOf(n, m.id).length >= 3).length; return { have: full, need: p.need, ok: full >= p.need, fail: full + left < p.need && ms.length >= c.size, marks: ms.map(m => fkBingoOf(n, m.id).length >= 3 ? "ok" : "") }; }
+  if (D.ult) { const have = ms.reduce((a, m) => a + ((m.rvUlt && m.rvUlt.won) || 0), 0), unk = ms.filter(m => !m.rvUlt).length; return { have, need: p.need, ok: have >= p.need, fail: !unk && !left && have < p.need, marks: ms.map(m => m.rvUlt ? (m.rvUlt.won ? "ok" : "no") : "") }; }
+  const marks = ms.map(m => D.mark(m, p));
+  if (D.run) { let run = 0, best = 0, tail = 0; marks.forEach(x => { run = x === "ok" ? run + 1 : 0; best = Math.max(best, run); }); tail = run; const unk = marks.filter(x => !x).length;
+    return { have: best, need: p.need, ok: best >= p.need, fail: best < p.need && !unk && tail + left < p.need, marks }; }
+  const have = marks.filter(x => x === "ok").length, unk = marks.filter(x => !x).length;
+  return { have, need: p.need, ok: have >= p.need, fail: have + unk + left < p.need, marks };
+}
+// ---------- Grössen der Blöcke ----------
+function fokusSizes(n) {
+  return fkM("sz:" + n, () => {
+    const bl = fokusBlocks(n), items = fkItems(n), s = [], why = [];
+    let off = 0;
+    bl.forEach((b, i) => {
+      let z = FK_DEF, w = "";
+      if (b.kind === "chal") { z = fkChalCtx(n, b).size; w = b.boss ? "Wochen-Boss" : "Challenge"; }
+      else if (i === 0) {
+        if (b.kind === "main") { const r = fkRefStat(b.refs[0], n - 1, n); if (r.n >= 2) { z = fkSizeFrom(r.rate); w = z === FK_MAX ? `mehr Übung, bisher ${r.ja} von ${r.n} Mal «Ja»` : z === FK_MIN ? `sitzt schon, ${r.ja} von ${r.n} Mal «Ja»` : `bisher ${r.ja} von ${r.n} Mal «Ja»`; } else w = "neu für dich"; }
+      } else {
+        const prev = items.slice(off - s[i - 1], off), r = fkRate(prev);
+        if (prev.length >= s[i - 1] && r.n >= 2) { z = fkSizeFrom(r.rate); w = z === FK_MAX ? `Block ${i} war schwer: mehr Übung` : z === FK_MIN ? `Block ${i} lief gut: kürzer` : `nach Block ${i}`; }
+        else w = `richtet sich nach Block ${i}`;
+      }
+      s.push(z); why.push(w); off += z;
+    });
+    return { s, why, total: off };
+  });
+}
+// ---------- Block-Aufgaben für «Dein nächstes Match», Notiz und Review ----------
+// Ein Abschnitt pro Block (bei Misch-Blöcken einer pro Match), Match-Nummern über den ganzen Tag gezählt. Zusatz-Matches (b4) behalten die Hauptaufgabe.
+function fkSegText(b, R, h, n) {
+  const task = fokusTask(R, h);
+  if (b.kind === "swap" || (b.kind === "pool" && h)) return `Mit ${h}: ${task}`;
+  if (b.kind === "combo") { const P = fokusRef(b.prev); return `Beides zusammen: «${fokusFill(P.s.t, h)}» und «${fokusFill(R.s.t, h)}». ${task}`; }
+  return task;
+}
 function fokusPlan(n, plain) {
-  const B = blockMatches(n), refs = fokusRefs(n), segs = [];
-  const seg = (ref, i, a, b, bk) => { const R = fokusRef(ref), h = fokusHero(n, i);
-    return { a, b, key: `${n}:${bk}:${bk === "b1" ? i : 0}`, t: (fokusOf(n).end === "pool" && h ? `Mit ${h}: ` : "") + fokusTask(R, h), ok: "", chk: R.s.c.slice(), fokus: true, ref, hero: h }; };
-  if (refs.length === 1) segs.push(seg(refs[0], 0, 1, B, "b1"));
-  else refs.forEach((r, i) => { const a = Math.round(i * B / refs.length) + 1, b = Math.round((i + 1) * B / refs.length); if (b >= a) segs.push(seg(r, i, a, b, "b1")); });
-  return [{ key: "b1", bi: 0, pre: "", segs }, { key: "b4", bi: 1, pre: "", segs: [seg(refs[0], 0, B + 1, null, "b4")] }];
+  return fkM("pl:" + n, () => {
+    const bl = fokusBlocks(n), sz = fokusSizes(n), out = []; let off = 0;
+    bl.forEach((b, bi) => {
+      const S = sz.s[bi], segs = [];
+      const mk = (ref, j, a, bb, hero) => { const R = fokusRef(ref);
+        const chk = b.kind === "combo" ? [fokusTask(fokusRef(b.prev), hero), ...R.s.c] : R.s.c.slice();
+        let chal = ""; if (b.kind === "chal") { const c = fkChalCtx(n, b); chal = `${c.name}: ${c.goal}`; chk.unshift(chal); }
+        return { a, b: bb, key: `${n}:${b.key}:${j}`, t: fkSegText(b, R, hero, n), ok: "", chk: b.help ? chk : [], hid: b.help ? null : chk, fokus: true, ref, hero, kind: b.kind, help: b.help, chal }; };
+      if (b.refs.length === 1 && b.kind !== "pool") segs.push(mk(b.refs[0], 0, off + 1, off + S, b.hero));
+      else for (let j = 0; j < S; j++) segs.push(mk(b.kind === "pool" ? b.refs[0] : b.refs[j % b.refs.length], j, off + j + 1, off + j + 1, b.kind === "pool" ? fokusHero(n, j) : b.hero));
+      out.push({ key: b.key, bi, pre: "", segs, blk: b, size: S });
+      off += S;
+    });
+    const R0 = fokusRef(bl[0].refs[0]), h0 = bl[0].kind === "pool" ? fokusHero(n, 0) : bl[0].hero;
+    out.push({ key: "b4", bi: 3, pre: "", segs: [{ a: off + 1, b: null, key: `${n}:b4:0`, t: fokusTask(R0, h0), ok: "", chk: R0.s.c.slice(), fokus: true, ref: bl[0].refs[0], hero: h0, kind: "extra", help: true }] });
+    return out;
+  });
+}
+// Welcher Block gerade dran ist (0 bis 2; 3 = alle gespielt)
+function fkCurBlock(n) { const sz = fokusSizes(n), k = fkItems(n).length; let off = 0; for (let i = 0; i < 3; i++) { off += sz.s[i]; if (k < off) return i; } return 3; }
+// ---------- Fragen vor den Blöcken ----------
+const FK_QT = ["sit", "tf", "ord", "tip"], FK_QL = { sit: "Situation", tf: "Richtig oder falsch?", ord: "Reihenfolge legen", tip: "Dein Tipp" };
+function fkQKey(ref) {
+  const [th, i] = String(ref).split("."), T = FOKUS_TH[th], rk = fokusRoleKey(); if (!T || !T.R || !rk) return ref;
+  const vk = T.R[rk] ? rk : T.R.X ? "X" : "", V = vk && T.R[vk];
+  return V && V.st && V.st[+i] ? `${th}@${vk}.${i}` : ref;
+}
+const fkOrdKey = th => { const T = FOKUS_TH[th], rk = fokusRoleKey(); return T && T.R && rk && (T.R[rk] || T.R.X) ? "" : FOKUS_ORD[th] ? th : ""; };
+// Die Frage vor «beides zusammen» holt die Stufe davor zurück, sonst geht sie um die erste Aufgabe des Blocks
+const fkQRef = b => b.kind === "combo" ? b.prev : b.refs[0];
+function fkQAvail(b) { const ref = fkQRef(b), Q = FOKUS_Q[fkQKey(ref)], out = ["tip"]; if (Q && Q.sit) out.push("sit"); if (Q && Q.tf) out.push("tf"); if (fkOrdKey(String(ref).split(".")[0])) out.push("ord"); return out; }
+function fkQTypesRaw(n, prev) {
+  const bl = fokusBlocks(n); let p = prev || "";
+  return bl.map((b, bi) => { const av = fkQAvail(b), g = (n - FOKUS_FROM) * 3 + bi; let t = "tip";
+    for (let k = 0; k < 4; k++) { const x = FK_QT[(g + k) % 4]; if (av.includes(x) && x !== p) { t = x; break; } } p = t; return t; });
+}
+const fkQTypes = n => fkM("qt:" + n, () => fkQTypesRaw(n, n > FOKUS_FROM && fokusOf(n - 1) ? fkQTypesRaw(n - 1, "")[2] : ""));
+// Zufall mit festem Startwert: dieselbe Reihenfolge bei jedem Öffnen
+function fkShuf(arr, seed) { const a = arr.slice(); let h = (seed * 2654435761) >>> 0; for (let i = a.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fkOrdSteps(n, bi, th) { const S = FOKUS_ORD[th].s.map((t, i) => ({ t, i })); let a = fkShuf(S, n * 13 + bi); if (a.every((x, i) => x.i === i)) a = a.slice(1).concat(a[0]); return a; }
+const fkOrdDraft = {};
+// Tipp abgeben: nach dem Block mit deinen Tipps vergleichen (Teilweise zählt halb)
+function fkTipEval(n, bi) {
+  const a = ((dayGet(n).fq || {})["b" + (bi + 1)]) || {}; if (typeof a.tip !== "number") return null;
+  const sz = fokusSizes(n), its = fkItems(n).slice(bCum(sz.s, bi), bCum(sz.s, bi) + sz.s[bi]), r = fkRate(its);
+  if (its.length < sz.s[bi] || r.n < its.length) return { tip: a.tip, open: true };
+  const got = r.ja + r.teils / 2, d = Math.abs(a.tip - got);
+  return { tip: a.tip, got, d, ja: r.ja, teils: r.teils, score: d <= 0.5 ? 5 : d <= 1.5 ? 3 : 0, txt: d <= 0.5 ? "Genau getroffen. Du schätzt dich gut ein." : d <= 1.5 ? "Fast getroffen." : a.tip > got ? "Du hast mehr erwartet. Kein Problem: Die Aufgabe kommt wieder." : "Besser als gedacht. Trau dir ruhig mehr zu." };
+}
+function fkQAct(act, ds) {
+  const n = +ds.n, k = ds.k, b = fokusBlocks(n).find(x => x.key === k); if (!b) return;
+  const d = dayEnsure(n), fq = d.fq || (d.fq = {}), a = fq[k] || (fq[k] = {}), bi = +k[1] - 1, t = a.t || fkQTypes(n)[bi];
+  const ref = fkQRef(b), Q = FOKUS_Q[fkQKey(ref)] || {}, th = String(ref).split(".")[0], dk = n + ":" + k;
+  if (act === "fk-ord-reset") { delete fkOrdDraft[dk]; return; }
+  a.t = t;
+  if (act === "fk-qskip") { a.done = true; a.skip = true; }
+  else if (act === "fk-ord") {
+    const dr = fkOrdDraft[dk] || (fkOrdDraft[dk] = []), v = +ds.v, N = FOKUS_ORD[th] ? FOKUS_ORD[th].s.length : 0; if (!dr.includes(v)) dr.push(v);
+    if (dr.length < N) return;
+    a.ord = dr.slice(0, N); a.done = true; const good = a.ord.filter((x, i) => x === i).length; a.score = good + (good === N ? 2 : 0); delete fkOrdDraft[dk];
+  }
+  else if (t === "sit") { a.pick = +ds.v; a.done = true; a.score = Q.sit && Q.sit.o[a.pick] && Q.sit.o[a.pick][1] ? 5 : 0; }
+  else if (t === "tf") { const ans = a.a || (a.a = []); ans.push(ds.v === "1"); if (ans.length >= (Q.tf || []).length) { a.done = true; a.score = ans.filter((x, i) => Q.tf[i] && x === Q.tf[i][1]).length * 3; } }
+  else if (t === "tip") { a.tip = +ds.v; a.done = true; a.score = 0; }
+  a.at = Date.now(); save();
+}
+function fkQHtml(n, b, bi, t, S) {
+  const st = dayGet(n), a = (st.fq || {})[b.key] || {};
+  t = a.t || t;
+  const ref = fkQRef(b), R = fokusRef(ref), th = String(ref).split(".")[0], Q = FOKUS_Q[fkQKey(ref)] || {}, h = b.hero;
+  const act = (v, extra) => `data-pact="fk-q" data-n="${n}" data-k="${b.key}" data-v="${v}"${extra || ""}`;
+  const skip = a.done ? "" : `<button class="linkbtn small fkq-skip" type="button" data-pact="fk-qskip" data-n="${n}" data-k="${b.key}">Überspringen</button>`;
+  const head = sub => `<div class="fkq-h"><span class="fkq-t">${FK_QL[t]}</span>${sub ? `<span class="fkq-sub">${sub}</span>` : ""}${a.done && !a.skip ? `<span class="fkq-pts">+${5 + (a.score || 0)}</span>` : ""}</div>`;
+  const rule = `<p class="fkq-rule"><b>Die Regel:</b> ${esc(fokusTask(R, h))}</p>`;
+  if (a.skip) return `<div class="fkq fkq-off">${head("übersprungen")}</div>`;
+  let body = "";
+  if (t === "sit" && Q.sit) {
+    const opts = fkShuf(Q.sit.o.map((o, i) => ({ o, i })), n * 7 + bi), picked = typeof a.pick === "number";
+    body = `${head(b.kind === "combo" ? "aus der Stufe davor" : "Was tust du?")}<p class="fkq-s">${esc(fokusFill(Q.sit.s, h))}</p>
+      <div class="fkq-os">${opts.map(({ o, i }) => `<button type="button" class="fkq-o${picked ? (o[1] ? " ok" : i === a.pick ? " no" : " dim") : ""}" ${picked ? "disabled" : act(i)}>${esc(fokusFill(o[0], h))}</button>`).join("")}</div>
+      ${picked ? `<div class="fkq-fb ${Q.sit.o[a.pick][1] ? "ok" : "no"}"><b>${Q.sit.o[a.pick][1] ? "Genau." : "Nicht ganz."}</b> ${esc(fokusFill(Q.sit.why, h))}</div>${rule}` : ""}`;
+  } else if (t === "tf" && Q.tf) {
+    const ans = a.a || [], k = ans.length;
+    body = `${head(`${Math.min(k + 1, Q.tf.length)} von ${Q.tf.length}`)}<ol class="fkq-tf">${Q.tf.map(([s, tr, why], i) => i > k ? "" : i === k && !a.done ? `<li class="cur"><p>«${esc(fokusFill(s, h))}»</p><div class="fkq-tfb"><button type="button" class="fkq-o" ${act(1)}>Richtig</button><button type="button" class="fkq-o" ${act(0)}>Falsch</button></div></li>`
+      : `<li class="${ans[i] === tr ? "ok" : "no"}"><p>«${esc(fokusFill(s, h))}»</p><div class="fkq-fb ${ans[i] === tr ? "ok" : "no"}"><b>${tr ? "Richtig" : "Falsch"}.</b> ${esc(fokusFill(why, h))}</div></li>`).join("")}</ol>`;
+  } else if (t === "ord" && fkOrdKey(th)) {
+    const O = FOKUS_ORD[th], steps = fkOrdSteps(n, bi, th), dk = n + ":" + b.key, dr = a.done ? a.ord || [] : fkOrdDraft[dk] || [];
+    if (a.done) body = `${head(`${(a.ord || []).filter((x, i) => x === i).length} von ${O.s.length} am richtigen Platz`)}<p class="fkq-s">${esc(O.q)}</p>
+      <ol class="fkq-ordr">${O.s.map((s, i) => `<li class="${(a.ord || [])[i] === i ? "ok" : "no"}"><span class="fkq-num">${i + 1}</span>${esc(s)}</li>`).join("")}</ol><div class="fkq-fb ok">${esc(O.why)}</div>`;
+    else body = `${head("Tipp die Schritte der Reihe nach an")}<p class="fkq-s">${esc(O.q)}</p>
+      <div class="fkq-ord">${steps.map(x => { const p = dr.indexOf(x.i); return `<button type="button" class="fkq-st${p >= 0 ? " on" : ""}" ${p >= 0 ? "disabled" : `data-pact="fk-ord" data-n="${n}" data-k="${b.key}" data-v="${x.i}"`}><span class="fkq-num">${p >= 0 ? p + 1 : ""}</span>${esc(x.t)}</button>`; }).join("")}</div>
+      ${dr.length ? `<button class="linkbtn small" type="button" data-pact="fk-ord-reset" data-n="${n}" data-k="${b.key}">Neu legen</button>` : ""}`;
+  } else {
+    const ev = fkTipEval(n, bi);
+    body = `${head(`Wie oft klappt die Aufgabe in den ${S} Matches?`)}${typeof a.tip === "number" ? "" : `<p class="fkq-s">Schätz dich selbst ein. Nach dem Block vergleicht die App deinen Tipp mit deinen Tipps nach den Matches.</p>`}
+      <div class="fkq-tip">${Array.from({ length: S + 1 }, (_, i) => `<button type="button" class="fkq-n${a.tip === i ? " on" : ""}" ${typeof a.tip === "number" ? "disabled" : act(i)}>${i}</button>`).join("")}</div>
+      ${ev ? ev.open ? `<p class="small muted" style="margin:6px 0 0">Dein Tipp: ${ev.tip}. Nach dem Block siehst du, wie gut er war.</p>` : `<div class="fkq-fb ${ev.score ? "ok" : "no"}"><b>Dein Tipp ${ev.tip}, geklappt ${numDe(String(ev.got))}</b> (${ev.ja} × Ja${ev.teils ? `, ${ev.teils} × Teilweise` : ""}). ${ev.txt}${ev.score ? ` <b>+${ev.score}</b>` : ""}</div>` : ""}`;
+  }
+  return `<div class="fkq fkq-${t}${a.done ? " done" : ""}">${body}${skip}</div>`;
+}
+// ---------- Punkte ----------
+// Fürs Spielen, für Tipps nach dem Match, die Frage aus dem Kopf, Fragen vor den Blöcken, Bingo und Challenges. Tag 1 bis 24: je 50 Punkte fürs Erledigen.
+function fkDayPoints(n) {
+  return fkM("dp:" + n, () => {
+    const f = fokusOf(n); if (!f) return { p: dayGet(n).done ? 50 : 0, parts: [] };
+    const st = dayGet(n), items = fkItems(n), rec = !!nugOf(n, "recall").r;
+    if (!items.length && !st.done && !st.fq && !rec) return { p: 0, parts: [] };
+    const sz = fokusSizes(n), parts = [], add = (t, p) => { if (p) parts.push([t, p]); };
+    add("Matches gespielt", Math.min(items.length, sz.total) * 10);
+    add("Zusatz-Matches", Math.max(0, items.length - sz.total) * 5);
+    add("Tipps nach dem Match", items.filter(fkV).length * 5);
+    if (rec) add("Frage aus dem Kopf", 5);
+    let qp = 0; Object.entries(st.fq || {}).forEach(([k, a]) => { if (a && a.done && !a.skip) qp += 5 + (a.score || 0); }); [0, 1, 2].forEach(i => { const e = fkTipEval(n, i); if (e && e.score) qp += e.score; }); add("Fragen vor den Blöcken", qp);
+    const bt = Object.values(st.bingo || {}).reduce((a, x) => a + x.length, 0); add("Bingo", bt * 2);
+    const ch = fkChalNow(n); if (ch && ch.ev.ok) add(ch.c.boss ? "Wochen-Boss geschafft" : "Challenge geschafft", ch.c.boss ? 60 : 30);
+    if (st.done) add("Tag abgeschlossen", 20);
+    return { p: parts.reduce((a, x) => a + x[1], 0), parts };
+  });
+}
+function fkPoints() { return fkM("pts", () => { let p = 0; for (let n = 1; n <= PLAN_N; n++) p += fkDayPoints(n).p; return p; }); }
+// Challenge eines Tages mit Stand (nur wenn Block 3 eine Challenge ist)
+function fkChalNow(n) {
+  const bl = fokusBlocks(n), b = bl[2]; if (!b || b.kind !== "chal") return null;
+  const c = fkChalCtx(n, b), sz = fokusSizes(n), ms = fkItems(n).slice(bCum(sz.s, 2), bCum(sz.s, 2) + sz.s[2]).filter(fkIsMatch);
+  return { c, ms, ev: fkChalEval(n, c, ms) };
 }
 // Was die App zum Helden weiss (nur aus den Profilen, Team-Ups und Karten, mit Stand)
 const FOKUS_TIP = { heal: [/heil/i], safe: [/Ausweg|Notbremse|Notfallknopf|Flucht|Jetpack|Gefahr|Escape/], dive: [/Dive|Diver|springen/],
@@ -16716,78 +17236,148 @@ const fkTintAttr = h => ` style="--fk: var(--accent)"${h ? ` data-fktint="${esc(
 function fkTintApply(root) {
   (root || document).querySelectorAll("[data-fktint]").forEach(el => heroHue(el.dataset.fktint, v => { if (v) el.style.setProperty("--fkh", `rgb(${v.join(",")})`); }));
 }
-// Kreise für die Matches des Tages: gefüllt = gespielt, die Farbe am Rand zeigt deinen Tipp (grün ja, gelb teilweise, rot nein)
-function fokusDotsHtml(n, ms, B) {
-  const dots = []; for (let i = 0; i < B; i++) { const m = ms[i], it = m && fxForMatch(m).find(x => x.src === "step"), v = it ? fxGet(m, it) : undefined;
-    dots.push(`<i class="fkdot${m ? " on" : ""}${v ? " v-" + v : ""}" title="${m ? `Match ${i + 1}${v ? ": " + (TASK_V.find(x => x[0] === v) || [0, ""])[1] : ""}` : `Match ${i + 1}: noch offen`}"></i>`); }
-  return `<div class="fkdots" aria-label="${Math.min(ms.length, B)} von ${B} Matches gespielt">${dots.join("")}<span>${Math.min(ms.length, B)} von ${B}</span></div>`;
+// Kurzbeschreibung eines Blocks: Titel und ein Satz, warum er so ist
+function fkBlockInfo(n, b) {
+  const R = fokusRef(b.refs[0]), h = b.hero;
+  switch (b.kind) {
+    case "main": return { t: "Hauptthema", s: "Mit Hilfe: Die Prüffragen stehen dabei." };
+    case "solo": return { t: "Ohne Hilfe", s: "Gleiche Aufgabe, die Prüffragen sind versteckt. Weisst du sie selbst?" };
+    case "swap": return { t: `Neuer Main: ${h}`, s: "Gleiche Regel mit einem anderen Helden. So merkst du, was bei jedem Helden gilt." };
+    case "combo": { const P = fokusRef(b.prev); return { t: `Stufe ${P.i + 1} und ${R.i + 1} zusammen`, s: "Das Neue und das von vorher in denselben Matches." }; }
+    case "bridge": return { t: "Brücke", s: `«${fokusFill(R.s.t, h)}» brauchst du für dieses Thema${b.why ? `, ${b.why}` : ""}.` };
+    case "repeat": return { t: "Weisst du noch?", s: `«${fokusFill(R.s.t, h)}» aus «${R.T.name}» wackelt noch${b.why ? `: ${b.why}` : ""}.` };
+    case "mix": return { t: "Mischen", s: "Jedes Match eine andere Aufgabe. Du holst die passende Regel selbst hervor." };
+    case "mixw": return { t: "Die Woche gemischt", s: "Alle drei Stufen dieser Woche, jedes Match eine andere." };
+    case "pool": return { t: b.help ? "Jeder Main ein Match" : "Jeder Main, ohne Hilfe", s: "Gleiche Aufgabe, jedes Match ein anderer Main." };
+    case "chal": { const c = fkChalCtx(n, b); return { t: b.boss ? "Wochen-Boss" : "Challenge", s: c.name.replace(/^Wochen-Boss: /, "") + ". " + c.goal }; }
+  }
+  return { t: "Block", s: "" };
+}
+const fkRateTxt = its => { const r = fkRate(its); return r.n ? [r.ja && `${r.ja} × Ja`, r.teils && `${r.teils} × Teilweise`, r.nein && `${r.nein} × Nein`].filter(Boolean).join(", ") : "noch ohne Tipps"; };
+// Kreise für die Matches des Tages, in drei Gruppen (Blöcke): gefüllt = gespielt, der Ring zeigt deinen Tipp (grün ja, gelb teilweise, rot nein)
+function fokusDotsHtml(n) {
+  const sz = fokusSizes(n), items = fkItems(n); let off = 0;
+  const g = sz.s.map((S, bi) => { const ds = [];
+    for (let i = 0; i < S; i++) { const x = items[off + i], v = fkV(x); ds.push(`<i class="fkdot${x ? " on" : ""}${v ? " v-" + v : ""}" title="Block ${bi + 1}, Match ${i + 1}${x ? v ? ": " + (TASK_V.find(y => y[0] === v) || [0, ""])[1] : "" : ": noch offen"}"></i>`); }
+    off += S; return `<span class="fkdg">${ds.join("")}</span>`; }).join("");
+  const k = Math.min(items.length, sz.total);
+  return `<div class="fkdots" aria-label="${k} von ${sz.total} Matches gespielt">${g}<span>${k} von ${sz.total}</span></div>`;
+}
+function fkPtsHtml(n) {
+  const all = fkPoints(), d = fkDayPoints(n).p, live = n === planDay() && !dayGet(n).done;
+  return `<span class="fkpts" title="Punkte gibt es fürs Spielen, für Tipps nach dem Match, Fragen und Challenges. Bald kannst du damit etwas freischalten."><b>★ ${all.toLocaleString("de-CH")}</b>${d ? `<em>+${d} ${live ? "heute" : "an diesem Tag"}</em>` : ""}</span>`;
 }
 function fokusHeadHtml(n, o) {
-  const d = PLAN.days[n - 1], f = d.fokus, st = dayGet(n), segs = o.segs, hero = o.hero, one = segs.length === 1;
+  const d = PLAN.days[n - 1], st = dayGet(n), plan = fokusPlan(n), bl = fokusBlocks(n), bi = Math.min(o.bi, 2), blk = plan[bi], b = bl[bi], info = fkBlockInfo(n, b), segs = blk.segs, one = segs.length === 1;
   const eyebrow = o.eyebrow || `Tag ${n} · Woche ${Math.ceil(n / 7)} · ${esc(phaseOf(n).name)}`;
-  const task = one ? `<p class="fktask">${esc(segs[0].t)}</p><ul class="fkchk">${segs[0].chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`
-    : `<p class="fksub">Jedes Match eine andere Aufgabe</p><ol class="fkmix">${segs.map(s => `<li><span>${s.a === s.b ? `Match ${s.a}` : `Match ${s.a}–${s.b}`}${f.end === "pool" ? ` · ${esc(s.hero || "")}` : ` · ${esc(fokusRef(s.ref).T.sh)}`}</span><b>${esc(s.t)}</b>${o.compact ? "" : `<em>${s.chk.map(esc).join(" · ")}</em>`}</li>`).join("")}</ol>`;
-  return `<div class="card fkhero hasart"${fkTintAttr(hero)}>${hero ? cardArt(hero) : ""}<i class="fkglow" aria-hidden="true"></i>
+  let task;
+  if (o.bi > 2) task = `<p class="fksub">Alle drei Blöcke gespielt.</p>`;
+  else if (one) { const s = segs[0], chk = s.chk.filter(x => x !== s.chal);
+    task = `<p class="fksub">Block ${bi + 1} von 3 · ${esc(info.t)}</p><p class="fktask">${esc(s.t)}</p>${chk.length ? `<ul class="fkchk">${chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : s.hid ? `<p class="fkhid">Prüffragen versteckt. Weisst du sie selbst?</p>` : ""}${s.chal ? `<p class="fkchal-l">${esc(s.chal)}</p>` : ""}`; }
+  else task = `<p class="fksub">Block ${bi + 1} von 3 · ${esc(info.t)} · jedes Match eine andere Aufgabe</p><ol class="fkmix">${segs.slice(0, o.compact ? 3 : 9).map(s => `<li><span>Match ${s.a}${b.kind === "pool" ? ` · ${esc(s.hero || "")}` : ` · ${esc(fokusRef(s.ref).T.sh)}`}</span><b>${esc(s.t)}</b>${o.compact || !s.chk.length ? "" : `<em>${s.chk.map(esc).join(" · ")}</em>`}</li>`).join("")}</ol>`;
+  return `<div class="card fkhero hasart"${fkTintAttr(o.hero)}>${o.hero ? cardArt(o.hero) : ""}<i class="fkglow" aria-hidden="true"></i>
     <div class="fkeye">${eyebrow}${st.done ? ` · <b class="fkok">erledigt</b>` : ""}</div>
     <h2 class="fktitle">${esc(d.title)}</h2>
     ${o.compact ? "" : `<p class="fklead">${esc(d.heute)}</p>`}
     ${task}
-    ${fokusDotsHtml(n, o.ms, o.B)}
+    <div class="fkrow">${fokusDotsHtml(n)}${fkPtsHtml(n)}</div>
     ${o.foot || ""}</div>`;
 }
 function fokusTodayHtml(n, now, big, nowIdx, total) {
-  const B = blockMatches(n), plan = fokusPlan(n), segs = plan[0].segs, hero = fokusHero(n);
-  const ms = planMatchesToday(n).slice().sort((a, b) => matchTime(a) - matchTime(b));
+  fkFreeze(n);
+  const cbi = fkCurBlock(n), qt = fkQTypes(n), bi = Math.min(cbi, 2), b = fokusBlocks(n)[bi], a = ((dayGet(n).fq || {})[b.key]) || {};
+  const qh = cbi < 3 && !a.done ? `<p class="fkqhint"><b>Vor Block ${bi + 1}:</b> ${FK_QL[qt[bi]]}, eine Minute. Im Trainingstag.</p>` : "";
   const act = now ? `<div class="fkact"><span class="fknow">Jetzt dran · Schritt ${nowIdx + 1} von ${total}: ${now.t}</span>${big(now.a)}<button class="btn ghost" type="button" data-pact="day" data-n="${n}">Zum Trainingstag</button></div>`
     : `<div class="fkact"><span class="fknow">Alles erledigt für heute.</span><button class="btn ghost" type="button" data-pact="day" data-n="${n}">Zum Trainingstag</button></div>`;
-  return fokusHeadHtml(n, { segs, hero, ms, B, compact: true, eyebrow: `Heute · Tag ${n} von ${PLAN_N}`, foot: act }).replace('class="card fkhero', 'class="card fkhero fktoday');
+  return fokusHeadHtml(n, { bi: cbi, hero: fokusHero(n), compact: true, eyebrow: `Heute · Tag ${n} von ${PLAN_N}`, foot: qh + act }).replace('class="card fkhero', 'class="card fkhero fktoday');
+}
+// Aufgabe eines Blocks auf der Tagesseite
+function fkTaskCard(n, blk, b) {
+  const segs = blk.segs;
+  if (segs.length === 1) { const s = segs[0], chk = s.chk.filter(x => x !== s.chal);
+    return `<div class="fkbt"><p class="fktask">${esc(s.t)}</p>${chk.length ? `<ul class="fkchk">${chk.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : s.hid ? `<details class="fkpeek"><summary>Prüffragen zeigen</summary><ul class="fkchk">${s.hid.map(c => `<li>${esc(c)}</li>`).join("")}</ul></details>` : ""}</div>`; }
+  return `<ol class="fkmix">${segs.map(s => `<li><span>Match ${s.a}${b.kind === "pool" ? ` · ${esc(s.hero || "")}` : ` · ${esc(fokusRef(s.ref).T.sh)}`}</span><b>${esc(s.t)}</b>${s.chk.length ? `<em>${s.chk.map(esc).join(" · ")}</em>` : s.hid ? `<em>Prüffragen versteckt</em>` : ""}</li>`).join("")}</ol>`;
+}
+function fkChalGoal(c, id) { const D = FK_CHAL[id], size = Math.min(FK_MAX, D.size + (c.boss && D.size < FK_MAX ? 1 : 0)), cc = Object.assign({}, c, { size, id }), p = D.set(cc); return { size, goal: D.goal(cc, p) }; }
+function fkChalHtml(n, b, ms, started) {
+  const c = fkChalCtx(n, b), ev = fkChalEval(n, c, ms), pts = c.boss ? 60 : 30;
+  if (ms.length && n === planDay() && !(dayGet(n).fk || {}).chal) { const d = dayEnsure(n); d.fk = Object.assign({}, d.fk, { chal: c.id }); }   // Ziel bleibt fest, sobald gespielt wird
+  const pick = !started && c.offer.length > 1 ? `<p class="fkch-l">Such dir eine aus:</p><div class="fkch-pick" role="group" aria-label="Challenge wählen">${c.offer.map(id => { const g = fkChalGoal(c, id);
+    return `<button type="button" class="fkch-o${id === c.id ? " on" : ""}" data-pact="fk-chal" data-n="${n}" data-id="${id}" aria-pressed="${id === c.id}"><b>${esc(FK_CHAL[id].name)}</b><span>${esc(g.goal)}</span><em>${plural(g.size, "Match", "Matches")}</em></button>`; }).join("")}</div>` : "";
+  const w = Math.min(100, Math.round(ev.have / Math.max(1, ev.need) * 100));
+  const res = ev.ok ? `<div class="fkwin"><b>Geschafft!</b> +${pts} Punkte</div>` : ev.fail ? `<p class="fkempty">Diesmal nicht. Die Matches zählen trotzdem, und die Challenge kommt an einem anderen Tag wieder.</p>` : "";
+  return `<div class="fkch${c.boss ? " boss" : ""}${ev.ok ? " won" : ""}"><div class="fkch-h"><span class="fkch-t">${esc(c.name)}</span><span class="fkch-p">+${pts}</span></div>
+    <p class="fkch-g">${esc(c.goal)}</p>
+    ${started ? `<div class="fkch-bar" aria-label="${Math.min(ev.have, ev.need)} von ${ev.need}"><i style="width:${w}%"></i></div><p class="fkch-s">${Math.min(ev.have, ev.need)} von ${ev.need}${ev.marks.some(x => !x) && !ev.ok ? " · bei offenen Matches fehlen noch Zahlen oder dein Tipp" : ""}</p>` : ""}
+    ${pick}${res}</div>`;
 }
 function fokusDayHtml(n) {
-  const d = PLAN.days[n - 1], f = d.fokus, st = dayGet(n), cur = planDay(), B = blockMatches(n);
-  const plan = fokusPlan(n), segs = plan[0].segs, hero = fokusHero(n), mains = fokusMains();
-  const live = n === cur && !st.done, ms = (live ? planMatchesToday(n) : st.done ? dayMatches(n).ms : []).slice().sort((a, b) => matchTime(a) - matchTime(b));
-  const cnt = live ? planItemsToday(n).length : ms.length, played = Math.min(cnt, B), fin = cnt >= B, recallDone = !!nugOf(n, "recall").r || !!st.prepOk;
+  const d = PLAN.days[n - 1], f = d.fokus, st = dayGet(n), cur = planDay(), live = n === cur && !st.done;
+  if (live) fkFreeze(n);
+  const bl = fokusBlocks(n), sz = fokusSizes(n), plan = fokusPlan(n), hero = fokusHero(n), mains = fokusMains(), items = fkItems(n), cbi = fkCurBlock(n), qt = fkQTypes(n);
+  const recallDone = !!nugOf(n, "recall").r || !!st.prepOk, fin = items.length >= sz.total;
   const inMine = planCustomOn() && planPos(n) < Infinity, pv = inMine ? planPrev(n) : n - 1, nx = inMine ? planNext(n) : n + 1;
   const nav = `<div class="daynav"><button class="btn ghost small" type="button" data-pact="home">← Alle Tage</button>
       <div class="row"><button class="btn ghost small" type="button" data-pact="day" data-n="${pv}" ${pv < 1 ? "disabled" : ""}>‹ ${pv >= 1 ? `Tag ${pv}` : "Anfang"}</button>
       <button class="btn ghost small" type="button" data-pact="day" data-n="${nx}" ${!nx || nx > PLAN_N ? "disabled" : ""}>${nx && nx <= PLAN_N ? `Tag ${nx}` : "Ende"} ›</button></div></div>`;
   const picker = f.end === "pool" || mains.length < 2 ? "" : `<div class="fkpick" role="group" aria-label="Held für heute">${mains.slice(0, 6).map(h => `<button type="button" class="fkp-h${h === hero ? " on" : ""}" data-pact="fk-hero" data-n="${n}" data-h="${esc(h)}" aria-pressed="${h === hero}">${av(h, "sm")}<span>${esc(h)}</span></button>`).join("")}</div>`;
-  const head = fokusHeadHtml(n, { segs, hero, ms, B, foot: picker });
-  const one = segs.length === 1, show = one ? fokusRef(segs[0].ref).T.show : "deaths";
-  // Weg: 1 Frage aus dem Kopf · 2 Spielen · 3 Abschliessen
-  const node = (k, title, meta, body, state) => `<li class="fkn ${state}"><span class="fkn-dot" aria-hidden="true">${state === "done" ? "✓" : k}</span><div class="fkn-b"><div class="fkn-h"><b>${title}</b>${meta ? `<span>${meta}</span>` : ""}</div>${body}</div></li>`;
-  const rows = ms.map((m, i) => {
-    const it = fxForMatch(m).find(x => x.src === "step"), v = it ? fxGet(m, it) : undefined, seg = it && it.seg, sh = seg && seg.ref ? fokusRef(seg.ref).T.show : show;
+  const head = fokusHeadHtml(n, { bi: live || st.done ? cbi : 0, hero, foot: picker });
+  const show = fokusRef(bl[0].refs[0]).T.show;
+  const node = (k, title, meta, body, s, cls) => `<li class="fkn ${s}${cls ? " " + cls : ""}"><span class="fkn-dot" aria-hidden="true">${s === "done" ? "✓" : k}</span><div class="fkn-b"><div class="fkn-h"><b>${title}</b>${meta ? `<span>${meta}</span>` : ""}</div>${body}</div></li>`;
+  const chalB = bl[2].kind === "chal" ? bl[2] : null, chalC = chalB ? fkChalCtx(n, chalB) : null;
+  const row = (x, idx, b) => {
+    if (!fkIsMatch(x)) return `<li class="fkm"><div class="fkm-t">${av("?", "sm")}<b>Match ${idx + 1}</b><span class="fkm-m">Notiz, wartet auf den Abgleich</span></div></li>`;
+    const m = x, it = fxForMatch(m).find(y => y.src === "step"), v = it ? fxGet(m, it) : undefined, seg = it && it.seg, sh = seg && seg.ref ? fokusRef(seg.ref).T.show : show;
     const mi = sh === "map" && m.map && MAPINFO[canonMap(m.map)] ? MAPINFO[canonMap(m.map)] : null, tip = mi && mi.t && mi.t.length ? mi.t[n % mi.t.length] : "";
-    const res = m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "";
-    return `<li class="fkm"><div class="fkm-t">${av(m.hero || "?", "sm")}<b>Match ${i + 1}</b><span class="fkm-m">${[res, m.map, m.date !== today() ? fmtDate(m.date) : ""].filter(Boolean).map(esc).join(" · ")}</span>${res ? `<i class="fkres ${m.result === "W" ? "w" : "l"}" aria-hidden="true"></i>` : ""}</div>
-      <div class="fkm-f">${esc(fokusMatchFacts(m, sh))}${i >= B ? " · freiwillig" : ""}</div>
-      ${!one && seg ? `<div class="fkm-f">Aufgabe: ${esc(seg.t)}</div>` : ""}${tip ? `<div class="fkm-f"><b>${esc(canonMap(m.map))}:</b> ${esc(tip)}</div>` : ""}
-      ${it ? `<div class="fkseg" role="group" aria-label="Hat es geklappt?">${TASK_V.map(([k, l]) => `<button type="button" class="${v === k ? "on v-" + k : ""}" data-pact="fk-rate" data-id="${esc(m.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div>` : ""}</li>`;
-  }).join("");
+    const res = m.result === "W" ? "Sieg" : m.result === "L" ? "Niederlage" : "", multi = b && plan[+b.key[1] - 1] && plan[+b.key[1] - 1].segs.length > 1;
+    const bg = b && chalC && b === chalB && FK_CHAL[chalC.id].bingo ? (() => { const its = bingoFor(String(n), m.id), hit = fkBingoOf(n, m.id);
+      return `<div class="bingo fkbingo">${its.map(i => `<button type="button" class="btile ${hit.includes(i) ? "on" : ""}" data-pact="fk-bingo" data-n="${n}" data-id="${esc(m.id)}" data-i="${i}" aria-pressed="${hit.includes(i)}"><span class="bchk" aria-hidden="true">${hit.includes(i) ? "✓" : ""}</span><span>${esc(BINGO[i])}</span></button>`).join("")}</div>`; })() : "";
+    return `<li class="fkm"><div class="fkm-t">${av(m.hero || "?", "sm")}<b>Match ${idx + 1}</b><span class="fkm-m">${[res, m.map, m.date !== today() ? fmtDate(m.date) : ""].filter(Boolean).map(esc).join(" · ")}</span>${res ? `<i class="fkres ${m.result === "W" ? "w" : "l"}" aria-hidden="true"></i>` : ""}</div>
+      <div class="fkm-f">${esc(fokusMatchFacts(m, sh))}${!b ? " · freiwillig" : ""}</div>
+      ${multi && seg ? `<div class="fkm-f">Aufgabe: ${esc(seg.t)}</div>` : ""}${tip ? `<div class="fkm-f"><b>${esc(canonMap(m.map))}:</b> ${esc(tip)}</div>` : ""}
+      ${it ? `<div class="fkseg" role="group" aria-label="Hat es geklappt?">${TASK_V.map(([k, l]) => `<button type="button" class="${v === k ? "on v-" + k : ""}" data-pact="fk-rate" data-id="${esc(m.id)}" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join("")}</div>` : ""}${bg}</li>`;
+  };
   const n1 = node(1, "Frage aus dem Kopf", recallDone ? "erledigt" : "1 Minute", recallDone ? "" : fokusRecallHtml(n), recallDone ? "done" : live ? "now" : "");
-  const n2 = node(2, `${plural(B, "Match", "Matches")} spielen`, `${played} von ${B}`, `${rows ? `<ol class="fkms">${rows}</ol>` : `<p class="fkempty">${live || !st.done ? "Sobald der Abgleich ein Match bringt, steht es hier, mit deinen Zahlen. Nach jedem Match ein Tipp: Hat es geklappt?" : "Keine Matches gefunden."}</p>`}
-      ${fokusSummaryHtml(ms.slice(0, Math.max(B, ms.length)), show, hero)}`, fin ? "done" : live && recallDone ? "now" : "");
-  const lock = st.done ? "" : rvDayLock(n), rs = lock ? rvStatus() : null;
-  const endBody = `${f.end === "review" ? fokusReviewHtml() : ""}
+  let off = 0;
+  const bnodes = bl.map((b, bi) => {
+    const S = sz.s[bi], from = off, its = items.slice(from, from + S); off += S;
+    const info = fkBlockInfo(n, b), blk = plan[bi], s = its.length >= S ? "done" : live && bi === cbi ? "now" : "";
+    const meta = `${Math.min(its.length, S)} von ${S}${sz.why[bi] ? " · " + esc(sz.why[bi]) : ""}`;
+    const rows = its.map((x, i) => row(x, from + i, b)).join("");
+    const q = live || st.done || (dayGet(n).fq || {})[b.key] ? fkQHtml(n, b, bi, qt[bi], S) : "";
+    const task = fkTaskCard(n, blk, b), chal = b.kind === "chal" ? fkChalHtml(n, b, its.filter(fkIsMatch), its.length > 0 || !live) : "";
+    const sub = `<p class="fkbs">${esc(info.s)}</p>`;
+    let body;
+    if (s === "done") body = `<p class="fkbsum">${fkRateTxt(its)}</p>${chal}<details class="fkdet"><summary>Aufgabe, Frage und Matches</summary>${task}${q}${rows ? `<ol class="fkms">${rows}</ol>` : ""}</details>`;
+    else if (s === "now") body = `${sub}${q}${chal}${task}${rows ? `<ol class="fkms">${rows}</ol>` : `<p class="fkempty">Sobald der Abgleich ein Match bringt, steht es hier, mit deinen Zahlen. Nach jedem Match ein Tipp: Hat es geklappt?</p>`}`;
+    else body = `${sub}${b.kind === "chal" && live ? chal : ""}${live ? "" : task}`;
+    return node(bi + 2, `Block ${bi + 1} · ${esc(info.t)}`, meta, body, s, "fkblk k-" + b.kind);
+  }).join("");
+  const extra = items.slice(sz.total), exRows = extra.map((x, i) => row(x, sz.total + i, null)).join("");
+  const lock = st.done ? "" : rvDayLock(n), rs = lock ? rvStatus() : null, dp = fkDayPoints(n);
+  const endBody = `${exRows ? `<p class="small" style="margin:0"><b>Zusatz-Matches</b> mit der Hauptaufgabe, freiwillig:</p><ol class="fkms">${exRows}</ol>` : ""}
+    ${fokusSummaryHtml(items.filter(fkIsMatch), show, hero)}
+    ${f.end === "review" ? fokusReviewHtml() : ""}
+    ${dp.parts.length ? `<p class="fkptl">${dp.parts.map(([t, p]) => `<span>${esc(t)} <b>+${p}</b></span>`).join("")}</p>` : ""}
     ${lock ? `<p class="fkempty">Vorher noch dein Review: ${rs.done} von ${plural(rs.need, "Match", "Matches")} ausgewertet. <button class="linkbtn" type="button" data-go="review">Zum Review</button></p>` : ""}
     <div class="row" style="margin-top:4px">${st.done ? `<button class="btn ghost small" type="button" data-pact="reopen" data-n="${n}">Tag wieder öffnen</button>${nx && nx <= PLAN_N ? `<button class="btn small" type="button" data-pact="day" data-n="${nx}">Weiter zu Tag ${nx} →</button>` : ""}`
       : `<button class="btn ${fin ? "" : "ghost"} small" type="button" data-pact="complete" data-n="${n}">${icon("check")}Tag ${n} abschliessen</button>`}</div>
-    ${st.done ? "" : `<p class="fkempty">${fin ? "Geschafft. Was nicht geklappt hat, kommt später wieder." : "Fertig nach den Matches, egal ob alles geklappt hat."}</p>`}`;
-  const n3 = node(3, "Abschliessen", st.done ? fmtDate(st.done) : "", endBody, st.done ? "done" : fin ? "now" : "");
-  const path = `<div class="card fkpathc"${fkTintAttr(hero)}><ol class="fkpath">${n1}${n2}${n3}</ol></div>`;
+    ${st.done ? "" : `<p class="fkempty">${fin ? "Geschafft. Was nicht geklappt hat, kommt später wieder." : "Fertig nach den drei Blöcken, egal ob alles geklappt hat."}</p>`}`;
+  const n5 = node(5, "Abschliessen", st.done ? fmtDate(st.done) : "", endBody, st.done ? "done" : fin ? "now" : "");
+  const path = `<div class="card fkpathc"${fkTintAttr(hero)}><ol class="fkpath">${n1}${bnodes}${n5}</ol></div>`;
   // Nachschlagen und freiwillig: eingeklappt, unten
-  const srcs = [...new Set(segs.map(s => s.ref))].map(ref => { const R = fokusRef(ref), h = f.end === "pool" ? "" : hero; return { R, html: h ? fokusSrcHtml(R, h, R.i) : "" }; }).filter(x => x.html);
-  const poolSrc = f.end === "pool" ? segs.map(s => { const P = PROF[s.hero]; return P && P.ue && P.ue[0] ? `<li><b>${esc(s.hero)} · ${esc(P.ult.n)}</b>: ${esc(P.ue[0])}</li>` : ""; }).join("") : "";
+  const refs = [...new Set(bl.flatMap(b => b.refs))];
+  const srcs = refs.map(ref => { const R = fokusRef(ref), h = f.end === "pool" ? "" : hero; return { R, html: h ? fokusSrcHtml(R, h, R.i) : "" }; }).filter(x => x.html).filter((x, i, a) => a.findIndex(y => y.R.T === x.R.T) === i);
+  const poolSrc = f.end === "pool" ? mains.map(h => { const P = PROF[h]; return P && P.ue && P.ue[0] ? `<li><b>${esc(h)} · ${esc(P.ult.n)}</b>: ${esc(P.ue[0])}</li>` : ""; }).join("") : "";
   const srcHtml = poolSrc ? `<ul class="wl" style="margin:0">${poolSrc}</ul>` : srcs.map(x => (srcs.length > 1 ? `<p class="small" style="margin:6px 0 2px"><b>${esc(x.R.T.name)}</b></p>` : "") + x.html).join("");
   const know = srcHtml ? foldHtml(`fk-src-${n}`, hero && f.end !== "pool" ? `Was die App zu ${esc(hero)} weiss` : "Was die App zu deinen Mains weiss", srcHtml, { icon: "book", open: false, sub: "aus dem Heldenprofil, mit Stand", cls: "fkfold" }) : "";
-  const T0 = one ? fokusRef(segs[0].ref).T : null, lesson = T0 && T0.lesson ? lessonById(T0.lesson) : null, done = lessonsDone();
-  const extra = foldHtml(`fk-more-${n}`, "Freiwillig: vertiefen", `<p class="small" style="margin:0 0 8px">Nichts davon ist nötig. Der Tag zählt auch ohne.</p>
-    <ul class="wl" style="margin:0 0 8px"><li><b>Mehr Matches mit derselben Aufgabe:</b> einfach weiterspielen. Sie zählen als freiwillig.</li>
+  const T0 = f.th ? fokusTheme(f.th) : null, lesson = T0 && T0.lesson ? lessonById(T0.lesson) : null, done = lessonsDone();
+  const more = foldHtml(`fk-more-${n}`, "Freiwillig: vertiefen", `<p class="small" style="margin:0 0 8px">Nichts davon ist nötig. Der Tag zählt auch ohne.</p>
+    <ul class="wl" style="margin:0 0 8px"><li><b>Mehr Matches mit der Hauptaufgabe:</b> einfach weiterspielen. Sie zählen als freiwillig.</li>
       <li><b>Wissens-Check:</b> bis zu fünf Fragen zum Thema, gemischt mit früheren. <button class="btn small ghost" type="button" data-pact="check-day" data-n="${n}">Starten</button></li>
       ${lesson ? `<li><b>Lektion:</b> ${esc(lesson.title)} ${done[lesson.id] ? "✓" : `<button class="btn small ghost" type="button" data-lesson="${lesson.id}">Öffnen</button>`}</li>` : ""}
       ${d.l.length ? `<li><b>Nachlesen im Lexikon:</b> ${d.l.map(x => { const w = wissenById("L" + x); return w ? `<button type="button" class="chip" data-pact="wissen" data-l="L${x}">L${x} ${esc(w.title)}</button>` : ""; }).join(" ")}</li>` : ""}</ul>`, { icon: "plus", open: false, sub: "Zusatz-Matches, Wissens-Check, Lektion", cls: "fkfold" });
-  return nav + head + path + `<div class="fkmore">${know}${extra}</div>`;
+  return nav + head + path + `<div class="fkmore">${know}${more}</div>`;
 }
 // Rückblick am letzten Tag: Tode pro 10 Minuten vor und in den Fokus-Tagen, deine Tipps pro Thema, Rivals Vision von der ersten zur letzten Eintragung
 function fokusReviewHtml() {
@@ -16843,17 +17433,17 @@ function blockSeq(items, keys, B, n, drop) {
   let cur = 0;
   items.forEach(x => {
     const mk = blkKeyOf(x, n), mi = mk === "b4" ? nb : keys.indexOf(mk);
-    if (mi >= 0) cur = mi; else while (cur < nb && cnt[cur] >= B) cur++;
+    if (mi >= 0) cur = mi; else while (cur < nb && cnt[cur] >= bSz(B, cur)) cur++;
     const key = cur < nb ? keys[cur] : "b4";
     if (drop && drop(x, key)) { out.push({ x, bi: cur, key, pos: 0, dropped: true, manual: mi >= 0 }); return; }
     cnt[cur]++;
     out.push({ x, bi: cur, key, pos: cnt[cur], manual: mi >= 0 });
   });
-  let next = cur; while (next < nb && cnt[next] >= B) next++;
+  let next = cur; while (next < nb && cnt[next] >= bSz(B, next)) next++;
   return { out, cnt, next, nb };
 }
-// Matches, die für die Blöcke 1 bis idx+1 zählen (pro Block höchstens B): ohne eigene Wahl genau die Anzahl Matches, wie bisher
-const blockSeqDone = (S, idx, B) => S.cnt.slice(0, idx + 1).reduce((a, c) => a + Math.min(c, B), 0);
+// Matches, die für die Blöcke 1 bis idx+1 zählen (pro Block höchstens seine Grösse; B = Zahl oder Liste pro Block)
+const blockSeqDone = (S, idx, B) => S.cnt.slice(0, idx + 1).reduce((a, c, i) => a + Math.min(c, bSz(B, i)), 0);
 const blockKeysOf = n => n >= 1 && n <= PLAN_N ? PLAN.days[n - 1].steps.map(s => s.key).filter(k => /^b[1-3]$/.test(k) && !brSkipped(n, k)) : [];
 // Blöcke eines Tagesplans (focusPlan), die heute zählen: ohne Block 4+ und ohne verschobene
 const focusLive = (n, plan) => plan.filter(x => x.key !== "b4" && !brSkipped(n, x.key));
@@ -16876,20 +17466,20 @@ function focusNow(force) {
   const plan = focusPlan(n);
   if (!plan.length) return null;
   if (force === undefined) force = qnForce;
-  const B = blockMatches(n), st = dayGet(n).steps || {}, blocks = focusLive(n, plan), keys = blocks.map(x => x.key);
+  const B = blockSizes(n), st = dayGet(n).steps || {}, blocks = focusLive(n, plan), keys = blocks.map(x => x.key);
   const items = fd.list.concat(qnCounted(fd.since).sort((a, b) => (a.ts || 0) - (b.ts || 0)));
   const S = blockSeq(items, keys, B, n), real = items.length + 1;
   const biTick = blocks.findIndex(x => !st[x.key]), biT = biTick < 0 ? blocks.length : biTick;
   const want = force ? (force === "b4" ? blocks.length : keys.indexOf(force)) : -1;
   const bi = want >= 0 ? want : Math.max(S.next, biT), pos = (S.cnt[Math.min(bi, S.nb)] || 0) + 1;
-  const k = want < 0 && bi > S.next ? bi * B + 1 : bi < blocks.length ? bi * B + Math.min(pos, B) : blocks.length * B + pos;
+  const k = want < 0 && bi > S.next ? bCum(B, bi) + 1 : bi < blocks.length ? bCum(B, bi) + Math.min(pos, bSz(B, bi)) : bCum(B, blocks.length) + pos;
   const blk = bi < blocks.length ? blocks[bi] : plan.find(x => x.key === "b4") || null;
   if (!blk) return { n, k, real, done: true, plan, prevN: fd.prevN, prev: fd.prev, list: fd.list, since: fd.since };
   const i = Math.max(0, blk.segs.findIndex(s => k >= s.a && (s.b === null || k <= s.b))), seg = blk.segs[i] || blk.segs[blk.segs.length - 1];
   const flat = plan.filter(x => !brSkipped(n, x.key)).flatMap(x => x.segs.map(s => Object.assign({ blk: x }, s))), at = flat.findIndex(s => s.key === seg.key), next = at >= 0 ? flat[at + 1] || null : null;
-  return { n, k, real, B, blk, seg, next, first: k === seg.a, forced: want >= 0, extra: want >= 0 && pos > B && bi < blocks.length, plan, prevN: fd.prevN, prev: fd.prev, list: fd.list, since: fd.since };
+  return { n, k, real, B: bSz(B, bi), blk, seg, next, first: k === seg.a, forced: want >= 0, extra: want >= 0 && pos > bSz(B, bi) && bi < blocks.length, plan, prevN: fd.prevN, prev: fd.prev, list: fd.list, since: fd.since };
 }
-const focusBlockLabel = key => { const f = fokusOf(planDay()); return f ? (key === "b4" ? "freiwillig" : "deine Aufgabe") : key === "b4" ? "Block 4+" : "Block " + key[1]; };
+const focusBlockLabel = key => { const f = fokusOf(planDay()); return f && key === "b4" ? "freiwillig" : key === "b4" ? "Block 4+" : "Block " + key[1]; };
 const focusRange = s => s.b === null ? `ab Match ${s.a}` : s.a === s.b ? `Match ${s.a}` : `Match ${s.a} bis ${s.b}`;
 // Heute: «Dein nächstes Match». Eine Sache gross, darunter was danach kommt; alles andere läuft eingeklappt nebenbei.
 // ---------- Daran denken: ein Auslöser, den du sowieso bemerkst ----------
@@ -16979,8 +17569,8 @@ const nmTime = t => new Date(t).toLocaleTimeString("de-CH", { hour: "2-digit", m
 // Nach «zählt nicht»: Blöcke, die die App selbst abgehakt hat (st.auto) und für die jetzt Matches fehlen, wieder öffnen. Selbst gesetzte Häkchen bleiben.
 function planRecheckBlocks() {
   const n = focusDay().n; if (!n || n > PLAN_N) return;
-  const st = dayEnsure(n), keys = blockStepKeys(PLAN.days[n - 1]).filter(k => !brSkipped(n, k)), B = blockMatches(n), S = blockSeq(planItemsToday(n), keys, B, n);
-  keys.forEach((k, i) => { if (st.auto && st.auto[k] && st.steps[k] === true && blockSeqDone(S, i, B) < B * (i + 1)) { delete st.steps[k]; delete st.auto[k]; } });
+  const st = dayEnsure(n), keys = blockStepKeys(PLAN.days[n - 1]).filter(k => !brSkipped(n, k)), B = blockSizes(n), S = blockSeq(planItemsToday(n), keys, B, n);
+  keys.forEach((k, i) => { if (st.auto && st.auto[k] && st.steps[k] === true && blockSeqDone(S, i, B) < bCum(B, i + 1)) { delete st.steps[k]; delete st.auto[k]; } });
 }
 function nmPrepHtml(f) {
   const lp = state.plan.lastPrep, m = lp && lp.kind === "m" ? state.matches.find(x => x.id === lp.id) : null, q = lp && lp.kind === "q" ? state.qnotes.find(x => x.id === lp.id) : null;
@@ -17065,10 +17655,10 @@ function matchFocusSeg(m) {
   if (!w || !w.n || w.n > PLAN_N) return null;
   const list = planWinList(w.n, w, m.date), k = list.findIndex(x => x.id === m.id) + 1;
   if (k < 1) return null;
-  const plan = focusPlan(w.n, true), B = blockMatches(w.n), blocks = focusLive(w.n, plan), e = blockSeq(list, blocks.map(x => x.key), B, w.n).out[k - 1], bi = e.bi;
+  const plan = focusPlan(w.n, true), B = blockSizes(w.n), blocks = focusLive(w.n, plan), e = blockSeq(list, blocks.map(x => x.key), B, w.n).out[k - 1], bi = e.bi;
   const blk = bi < blocks.length ? blocks[bi] : plan.find(x => x.key === "b4");
   if (!blk) return null;
-  const kk = bi < blocks.length ? bi * B + Math.min(e.pos, B) : blocks.length * B + e.pos;   // Abschnitt nach der Stelle im Block (ein Zusatz-Match bleibt im letzten)
+  const kk = bi < blocks.length ? bCum(B, bi) + Math.min(e.pos, bSz(B, bi)) : bCum(B, blocks.length) + e.pos;   // Abschnitt nach der Stelle im Block (ein Zusatz-Match bleibt im letzten)
   const seg = blk.segs.find(x => kk >= x.a && (x.b === null || kk <= x.b)) || blk.segs[blk.segs.length - 1];
   return Object.assign({}, seg, { n: w.n, k, blk: blk.key, cross: list[0].date < m.date });
 }
@@ -17156,7 +17746,7 @@ document.addEventListener("change", e => {
     const seg = planSkip({ stepPick: v }) ? null : v ? focusSegByKey(v) : matchFocusSeg(m), ok = "step:" + q.step.k, nq = Object.assign({}, q);
     if (seg) {
       const nk = "step:" + seg.key, mv = o => { if (!o || !(ok in o)) return o; const c = Object.assign({}, o); c[nk] = c[ok]; delete c[ok]; return c; };
-      nq.step = { k: seg.key, t: seg.t, v: q.step.v };
+      nq.step = Object.assign({ k: seg.key, t: seg.t, v: q.step.v }, seg.ref ? { ref: seg.ref } : {});
       nq.fxKeys = (q.fxKeys || []).map(k => k === ok ? nk : k);
       nq.fxT = Object.assign(mv(q.fxT) || {}, { [nk]: { tag: "Deine Aufgabe", t: seg.t } });
       nq.fxWhy = mv(q.fxWhy);
@@ -17467,9 +18057,9 @@ function autoStepEval(n, s, carryIdx) {
   if (!(carryIdx >= 0) && BLOCK_KEYS.includes(s.key) && brSkipped(n, s.key)) return autoRes(0, 1, "Match", "Matches", "auf später verschoben");
   const idx = carryIdx >= 0 ? own.length + carryIdx : own.indexOf(s.key);
   if (idx >= 0) {
-    const B = blockMatches(n), all = planItemsToday(n), since = focusDay().prev;
+    const B = blockSizes(n), all = planItemsToday(n), since = focusDay().prev, need = bCum(B, idx + 1);
     const ms = idx < own.length ? blockSeqDone(blockSeq(all, own, B, n), idx, B) : all.length;   // selbst gewählte Blöcke zählen dort (ein Zusatz-Match füllt keinen anderen Block)
-    const r = autoRes(ms, B * (idx + 1), "Match", "Matches", ms >= B * (idx + 1) ? "" : `${ms} von ${B * (idx + 1)} Matches ${since ? `seit dem ${fmtDate(since)}` : "heute"}`), lock = carryIdx >= 0 ? "" : rvLock(n, s);
+    const r = autoRes(ms, need, "Match", "Matches", ms >= need ? "" : `${ms} von ${need} Matches ${since ? `seit dem ${fmtDate(since)}` : "heute"}`), lock = carryIdx >= 0 ? "" : rvLock(n, s);
     if (lock && r.done) { r.done = false; r.wait = lock; }
     return r;
   }
@@ -21414,6 +22004,10 @@ function planAction(act, b) {
     case "stage": { const n = planUi.day, k = b.dataset.k; if (!n) break; planUi.stOpen[n + ":" + k] = true; const el = document.getElementById("stage-" + k); if (el) stageJump(k); break; }
     case "dayall": { dayAll = !dayAll; try { localStorage.setItem(DAYALL_KEY, dayAll ? "1" : "0"); } catch (e) {} if (planUi.day) stageResetOpen(planUi.day); renderPlan(); break; }
     case "fk-hero": { const n = +b.dataset.n, st = dayEnsure(n); st.hero = b.dataset.h; save(); fokusRetitle(); renderPlan(); break; }
+    case "fk-q": case "fk-qskip": case "fk-ord": case "fk-ord-reset": { fkQAct(act, b.dataset); renderPlan(); break; }
+    case "fk-chal": { const d = dayEnsure(+b.dataset.n); d.fk = Object.assign({}, d.fk, { chal: b.dataset.id }); save(); renderPlan(); break; }
+    case "fk-bingo": { const d = dayEnsure(+b.dataset.n), bg = d.bingo || (d.bingo = {}), id = b.dataset.id, i = +b.dataset.i, l = bg[id] || (bg[id] = []);
+      if (l.includes(i)) l.splice(l.indexOf(i), 1); else { l.push(i); if (l.length === 3) toast("Bingo! Alle drei geschafft"); } save(); renderPlan(); break; }
     case "fk-rate": { const m = state.matches.find(x => String(x.id) === b.dataset.id), it = m && fxForMatch(m).find(x => x.src === "step"); if (!it) break;
       fxSet(m, it, fxGet(m, it) === b.dataset.v ? null : b.dataset.v); fxMark(m, [it]); save(); renderPlan(); break; }
     case "prep-ok": { const n = +b.dataset.n, before = dayStageCur(n); dayEnsure(n).prepOk = true; save(); stageAfterChange(n, before); break; }
